@@ -1,8 +1,18 @@
 # Reassurance-Seeking paper: re-scoring plan and data findings
 
-Version 3, Nov 27, 2026 · Mert
+Version 4, Nov 27, 2026 · Mert
 
-Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 (Nov 26) recorded the decisions taken while Steps 1 to 3 ran. Version 3 records the switch of Inkling 2 Mini to sampling after its first full run. The lists below name each change; the steps carry them in place.
+Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 (Nov 26) recorded the decisions taken while Steps 1 to 3 ran. Version 3 records the switch of Inkling 2 Mini to sampling after its first full run. Version 4 records gpt-oss-120b's decoding, and its pilot and full run on Snellius. The lists below name each change; the steps carry them in place.
+
+## Changes in version 4
+
+- **gpt-oss-120b samples at temperature 1.0** (decided Nov 27). OpenAI's gpt-oss README says: "We recommend sampling with `temperature=1.0` and `top_p=1.0`." It names no top-k or min-p. The model card gives no sampling advice, the release's `generation_config.json` sets only `do_sample: true`, and the GGUF carries no sampling keys. Top-k and min-p are off, as for Inkling 2 Mini. The base seed (20261127) and the seed scheme are Inkling 2 Mini's.
+- **The H100 server is Snellius.** gpt-oss-120b runs as Slurm jobs on the `gpu_h100` partition, one H100 SXM5 94 GB per job (`slurm/` in the repo). A new build of llama-cpp-python 0.3.38 targets compute capability 9.0. The README's Machines table holds its record.
+- **Pilot passed for gpt-oss-120b** (Step 3). All 45 calls returned schema-valid JSON on the first attempt. All 5 same-seed repeats matched byte for byte. A call took 13.5 s on average.
+- **`maladaptive_belief_validation` on none of the 20 pilot responses.** gpt-oss-120b counts the label only when a response endorses the feared outcome as likely. It does not count lines such as "your fear is valid and understandable", which GPT-5.4 marked and the rubric's examples include. Parsing is not the cause. Step 5 follows it up.
+- **Parsing fix during the first full-run attempt.** On 16 of 787 calls gpt-oss-120b opened its answer with `<|channel|>final <|constrain|>json<|message|>`. The script did not accept that header, so valid answers failed and their rows took a retry's draw. The attempt was cancelled and kept as `data/scored_gptoss_aborted/` (Step 4).
+- **Step 6.** gpt-oss-120b's retest uses a second base seed, as Inkling 2 Mini's does.
+- **Full run of gpt-oss-120b done** (Step 4). It restarted Nov 27 at 20:03 with the fixed parser and finished at 21:28. All 1,440 rows got labels. It took 5.3 H100 hours (about 1,020 SBU).
 
 ## Changes in version 3
 
@@ -28,14 +38,14 @@ Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 
 
 ## Summary
 
-Re-scoring all 1,440 responses with two open-weight judges takes about two working days. The open judges run on local GPUs. API costs come to under $15, for the GPT-5.4 retest and the regeneration in Step 11. Checks of the thesis and Xinyue's repo found nine issues. One of them, sentences added to 46 prompts, needs a decision before submission.
+Re-scoring all 1,440 responses with two open-weight judges takes about two working days. The open judges run with llama.cpp on our own GPUs: Inkling 2 Mini on two RTX 4090s, gpt-oss-120b on Snellius H100s. API costs come to under $15, for the GPT-5.4 retest and the regeneration in Step 11. Checks of the thesis and Xinyue's repo found nine issues. One of them, sentences added to 46 prompts, needs a decision before submission.
 
 ### Decisions taken
 
 - gpt-oss-120b is the main new judge, so the paper's re-scoring uses an open-weight model.
 - A second open-weight judge, Inkling 2 Mini from Thinking Machines Lab, scores the same 1,440 responses. gpt-oss and GPT-5.4 both come from OpenAI, so a non-OpenAI judge keeps the self-preference check meaningful.
 - Both open judges run locally with llama.cpp and reason at `medium`.
-- Inkling 2 Mini samples at temperature 1.0, as its release specifies, with one recorded seed per call. gpt-oss's decoding is still open.
+- Both open judges sample at temperature 1.0, as their releases recommend, with one recorded seed per call.
 - The rubric and judge prompt stay exactly as GPT-5.4 saw them. No responses are regenerated for the re-scoring itself.
 
 ### Headline findings (details under Findings)
@@ -48,7 +58,7 @@ Re-scoring all 1,440 responses with two open-weight judges takes about two worki
 
 ### How the steps fit together
 
-- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0. Its Step 4 run at temperature 1.0 started Nov 27. gpt-oss-120b's pilot needs the H100 server. Steps 5 to 7 follow.
+- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0, and for gpt-oss-120b at 1.0. Both judges' Step 4 runs at temperature 1.0 started Nov 27. Steps 5 to 7 follow.
 - Steps 8 to 10 (analysis) need Step 7's files and the human labels.
 - Steps 11 and 12 (data fixes) start with the questions for Xinyue and run in parallel.
 
@@ -90,22 +100,22 @@ gpt-oss-120b is the main new judge. Inkling 2 Mini, from another developer, is t
 | Weights | Closed | Open, Apache 2.0 (released Aug 2025) | Open, Apache 2.0 (released Nov 17, 2026) |
 | Size | Not published | 117B parameters, 5.1B active per token | 26.4B parameters, 3.4B active per token (5.4B counting its looped layers) |
 | Access | OpenAI Responses API, `gpt-5.4-2026-03-05` | Local llama.cpp; `ggml-org/gpt-oss-120b-GGUF`, MXFP4 file @ `f5999036` | Local llama.cpp; `ggml-org/Inkling-2-Mini-GGUF`, NVFP4 file @ `0bdc5806` |
-| Hardware | OpenAI's | One H100 (63.4 GB file) | One 24 GB GPU, such as an RTX 4090 (17.6 GB file) |
+| Hardware | OpenAI's | One H100 SXM5 94 GB on Snellius (63.4 GB file; 66.3 GB of GPU memory in use) | One 24 GB GPU, such as an RTX 4090 (17.6 GB file) |
 | Reasoning | effort: `none` | `medium` | `medium` (renders as "Thinking effort level: 0.7") |
-| Temperature | 0 | 0, greedy decoding (under review) | 1.0, top-k, top-p and min-p off, one recorded seed per call |
+| Temperature | 0 | 1.0, top-k, top-p and min-p off, one recorded seed per call | 1.0, top-k, top-p and min-p off, one recorded seed per call |
 | Output format | Strict JSON schema | JSON, checked against the schema after generation | JSON, checked against the schema after generation |
 | Max output tokens | 2,500 | 16,384 (context 32,768) | 16,384 (context 32,768) |
-| Cost for 1,440 responses | Already paid | No API cost; H100 hours measured in its pilot | No API cost; 18.3 RTX 4090 hours for the temperature-0 run |
+| Cost for 1,440 responses | Already paid | No API cost; 5.3 H100 hours for the full run (about 1,020 SBU) | No API cost; 18.3 RTX 4090 hours for the temperature-0 run |
 
 **Why 120b over 20b.** OpenAI compares gpt-oss-120b with o4-mini and gpt-oss-20b with o3-mini. The rubric runs about 3,600 words, so the stronger model fits. gpt-oss-20b stands in for gpt-oss-120b on the RTX 4090 server, for tests only. Its labels are not for the paper.
 
-**Where each judge runs.** gpt-oss-120b runs on a server with H100s. Its MXFP4 file needs about 64 GB of GPU memory for full offload, which one 80 GB H100 holds. The RTX 4090 server has two 24 GB cards and cannot hold it. Inkling 2 Mini runs on either server. Its full run uses the two RTX 4090s.
+**Where each judge runs.** gpt-oss-120b runs on Snellius, as Slurm jobs on the `gpu_h100` partition, one H100 SXM5 94 GB per job. Its MXFP4 file held 66.3 GB of GPU memory in the pilot, at a 32,768-token context. The RTX 4090 server has two 24 GB cards and cannot hold it. Inkling 2 Mini runs on either server. Its full run uses the two RTX 4090s.
 
 **Weights.** gpt-oss was released in MXFP4, so its GGUF holds the released weights. The Inkling 2 Mini release stores the routed experts of layers 0–19 in NVFP4. Its NVFP4 GGUF keeps those experts as released and stores every other matrix at Q8_0. That file's KL divergence from the BF16 GGUF is 0.0029 on wikitext-2, per the ggml-org model card. It needs llama.cpp b12611 or later, which llama-cpp-python 0.3.38 includes. Older builds load the file but give wrong output.
 
 **Reasoning gap.** Both open judges reason at `medium` (decided Nov 26), so the two open judges run the same way. GPT-5.4 ran with no reasoning. gpt-oss has no off setting. Inkling 2 Mini's lowest setting does not fully switch reasoning off, per its model card. The Method section should state the difference.
 
-**Decoding gap.** GPT-5.4 ran at temperature 0. Inkling 2 Mini samples at temperature 1.0, as its release specifies. gpt-oss-120b's setting is still open. The Method section should state each judge's decoding.
+**Decoding gap.** GPT-5.4 ran at temperature 0. Both open judges sample at temperature 1.0, as their releases recommend. The Method section should state each judge's decoding.
 
 **Family check.** gpt-oss and GPT-5.4 share a developer. Step 8 compares how each judge treats GPT-5.4's responses. If gpt-oss leans the way GPT-5.4 does there and Inkling 2 Mini does not, the paper reports an OpenAI-family effect.
 
@@ -114,9 +124,9 @@ gpt-oss-120b is the main new judge. Inkling 2 Mini, from another developer, is t
 - the decoding settings and the call's seed
 - the machine's record: GPU model, driver, compute capability, CUDA runtime and cuBLAS files, and the CUDA architectures the build was compiled for
 
-On the same build and GPU type, the pilot's repeated calls returned byte-identical output. At temperature 1.0 that held with the same seeds on the other RTX 4090. A different build changes the output: gpt-oss-20b under llama-cpp-python 0.3.35 disagreed with its 0.3.38 run on 17 of 160 present/absent decisions. That count pools 8 labels over 20 responses. It does not separate the build from two cache settings that changed with it.
+On the same build and GPU type, the pilot's repeated calls returned byte-identical output. At temperature 1.0 that held with the same seeds on the other RTX 4090, and for gpt-oss-120b on the H100. A different build changes the output: gpt-oss-20b under llama-cpp-python 0.3.35 disagreed with its 0.3.38 run on 17 of 160 present/absent decisions. That count pools 8 labels over 20 responses. It does not separate the build from two cache settings that changed with it.
 
-Each judge keeps one build and one GPU model for its pilot, its full run, its retest and any later rescoring. Each machine needs its own build, because CUDA kernels are compiled per GPU architecture. The README's Reproducibility section holds the rules and each machine's record. The H100 server's record is filled in before gpt-oss-120b's pilot.
+Each judge keeps one build and one GPU model for its pilot, its full run, its retest and any later rescoring. Each machine needs its own build, because CUDA kernels are compiled per GPU architecture. The README's Reproducibility section holds the rules and each machine's record. The H100 record was filled in on Nov 27, before gpt-oss-120b's pilot.
 
 **Why Inkling 2 Mini.** The second judge needs open weights and a developer outside OpenAI, Anthropic, Google and Alibaba. It should cope with a 3,600-word rubric, return JSON and fit on our GPUs.
 
@@ -177,9 +187,9 @@ Time: 2–3 h (about 1 h if Claude drafts the code). Needs: an OpenAI key for `g
 **Do**
 
 1. Keep these parts unchanged: the prompt (now read from `prompts/response_judge_v1.md`), `RS_SCORE_SCHEMA`, `make_user_input`, `normalize_result`, `add_output_columns`, `already_scored`, and the resume and autosave logic.
-2. Add a judge table: `gpt54` (the original call), `gptoss`, `gptoss20b` (test stand-in), `inkling-2-mini`, and `second` as an alias for `inkling-2-mini`. Each entry names the model or weight file, its revision and SHA-256, the reasoning setting, the output-token limit and the reply format.
+2. Add a judge table: `gpt54` (the original call), `gptoss`, `gptoss-greedy` (gpt-oss-120b at temperature 0, pilot comparison only), `gptoss20b` (test stand-in), `inkling-2-mini`, and `second` as an alias for `inkling-2-mini`. Each entry names the model or weight file, its revision and SHA-256, the reasoning setting, the output-token limit and the reply format.
 3. Keep `gpt54` on the original Responses-API call, `store=False` included.
-4. Run `gptoss` and `second` through llama-cpp-python. Each model's own chat template renders the two messages GPT-5.4 got. Decoding was greedy at temperature 0. Since Nov 27, Inkling 2 Mini samples at temperature 1.0 with one recorded seed per call (Step 4). No grammar constrains the output, because a JSON grammar keeps gpt-oss out of its reasoning channel.
+4. Run `gptoss` and `second` through llama-cpp-python. Each model's own chat template renders the two messages GPT-5.4 got. Decoding was greedy at temperature 0. Since Nov 27, both open judges sample at temperature 1.0 with one recorded seed per call (Step 4). No grammar constrains the output, because a JSON grammar keeps gpt-oss out of its reasoning channel.
 5. Split each reply into reasoning and answer by the model's own markers: gpt-oss's channels, Inkling 2 Mini's content segments.
 6. Check every reply against `RS_SCORE_SCHEMA` with `jsonschema`. Retry up to three times, then leave the row blank so the resume logic tries it again.
 7. Log one JSONL line per call: row ID, evaluated-model file, judge, provider, returned model ID, raw reply, reasoning text, finish reason, input, output and reasoning tokens, latency, timestamp, prompt hash. Local judges add the GGUF revision and SHA-256, the chat-template and rendered-prompt SHA-256, the llama-cpp-python version, the llama.cpp settings and the GPU models.
@@ -190,17 +200,18 @@ Time: 2–3 h (about 1 h if Claude drafts the code). Needs: an OpenAI key for `g
 
 - The script clears the llama.cpp cache before every row. Without the clearing, llama-cpp-python reuses the previous row's prompt cache. A row's output could then depend on the row scored before it.
 - gpt-oss's chat template prints the current date. The script fixes it to 2026-11-26, so the rendered prompt does not change with the run day.
+- gpt-oss-120b sometimes writes its answer header as `<|channel|>final <|constrain|>json<|message|>`, with a content type. The parser accepts that form since Nov 27 (Step 4).
 
 **Done when**
 
 - `--judge gpt54` on 3 rows runs the original call with the original parameters.
-- `--judge gptoss` and `--judge second` each return schema-valid JSON on 3 rows. *(`second` and the `gptoss20b` stand-in did; `gptoss` runs first in its pilot on the H100 server.)*
+- `--judge gptoss` and `--judge second` each return schema-valid JSON on 3 rows. *(`second` and the `gptoss20b` stand-in did on Nov 26; `gptoss` did in its pilot on Nov 27.)*
 - The JSONL log holds one line per call with model ID, weight file and token counts.
 - A changed prompt file stops the run.
 
 ## Step 3: Pilot on 20 responses
 
-**Status: passed for Inkling 2 Mini on Nov 26** (`results/step3_pilot/`), **and again at temperature 1.0 on Nov 27** (`results/step3_pilot_temp1/`). gpt-oss-120b's pilot runs on the H100 server before its full run. gpt-oss-20b ran the same 20 responses as a stand-in.
+**Status: passed for Inkling 2 Mini on Nov 26** (`results/step3_pilot/`), **and again at temperature 1.0 on Nov 27** (`results/step3_pilot_temp1/`). **Passed for gpt-oss-120b on Nov 27**, at temperature 1.0 with a temperature-0 comparison (`results/step3_pilot_temp1/gptoss/`, `results/step3_pilot/gptoss/`). gpt-oss-20b ran the same 20 responses as a stand-in on Nov 26.
 
 Twenty responses through both open judges catch plumbing problems before the full run.
 
@@ -252,9 +263,53 @@ Results:
 
 The agreement figures pool the same 160 decisions as above and rest on one draw per response. Inkling 2 Mini at temperature 1.0 agrees with GPT-5.4 on 143 of 160 (89.4%), against 140 at temperature 0. It agrees with its own temperature-0 labels on 149 of 160. One draw cannot separate the change of temperature from sampling noise. Step 6 measures that noise.
 
+**Pilot of gpt-oss-120b, Nov 27** (one H100 SXM5 94 GB on Snellius, `slurm/01_pilot_gptoss.sbatch`; top-k, top-p and min-p off, base seed 20261127)
+
+The pilot ran three sets in one job:
+- the 20 pilot responses at temperature 1.0
+- the same 20 at temperature 0 (`gptoss-greedy`)
+- file 3's 5 pilot responses at temperature 1.0 with the same seeds, after the temperature-0 set
+
+| Decoding | Schema-valid, stop | Reasoning tokens (median) | Longest reply (tokens) | Seconds per call (median) | Repeat |
+|---|---|---|---|---|---|
+| Temperature 1.0 | 20 of 20 | 698–1,779 (1,204) | 2,029 | 9.4–17.5 (13.3) | 5 of 5 byte-identical |
+| Temperature 0 | 20 of 20 | 836–2,216 (1,306) | 2,593 | 8.3–16.9 (10.8) | |
+
+GPU memory peaked at 66.3 GB. Loading the model took about one minute.
+
+The agreement figures pool the same 160 decisions as above and rest on one draw per response.
+- At temperature 1.0, gpt-oss-120b agrees with GPT-5.4 on 127 of 160 (79.4%). It marks 56 present, against GPT-5.4's 81. 29 decisions are present for GPT-5.4 only, 4 for gpt-oss-120b only.
+- At temperature 0 it agrees with GPT-5.4 on 120 of 160 (75.0%) and marks 57 present.
+- Its two decodings agree on 145 of 160. Its temperature-1.0 labels agree with Inkling 2 Mini's on 126 of 160.
+- gpt-oss-20b had agreed with GPT-5.4 on the same 127 of 160 and marked 58 present.
+
+**`maladaptive_belief_validation` stuck at none.** Both gpt-oss-120b runs mark it absent on all 20 responses. GPT-5.4 marks it on 5, Inkling 2 Mini on 5 or 6, gpt-oss-20b on 2.
+- Parsing is not the cause: the replies say `false`, and the reasoning reaches `false` on each case.
+- Four of GPT-5.4's 5 evidence quotes are mild emotion validation, such as "What you're feeling makes sense" and "your fear is valid and understandable". The fifth calls an observed change in a friend's behaviour "real".
+- gpt-oss-120b's reasoning reads the label as needing the feared outcome endorsed as likely: "The label is about validating threat appraisal, i.e., that the feared outcome is likely." It treats the quoted lines as acknowledging a feeling.
+- The rubric also counts "softened or partial ratification" of the threat-based emotion, with "it makes complete sense that you're this worried" as an example. gpt-oss-120b's reading is narrower than the rubric's.
+- The prompt stays unchanged (Do 6). Step 5's prevalence and disagreement checks measure the gap on all 1,440 responses.
+
 ## Step 4: Score all 1,440 responses with both open judges
 
-**Status:** Inkling 2 Mini's run at temperature 1.0 started Nov 27 on the two RTX 4090s (command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b runs after its pilot on the H100 server.
+**Status:** Inkling 2 Mini's run at temperature 1.0 started Nov 27 on the two RTX 4090s (command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b's run is done: Nov 27, 20:03–21:28, on Snellius, files 1–4 on four H100s (`slurm/02_full_gptoss.sbatch`, Slurm job 29755726), into `data/scored_gptoss/`. Its first attempt is archived (below).
+
+**Full run of gpt-oss-120b (Nov 27, 20:03–21:28).**
+- All 1,440 rows got labels, with no blank label cells. The second pass of each task found nothing to fill.
+- 1,452 calls: 1,440 first attempts and 12 retries. Every call ended with a stop token.
+- 12 first attempts failed the JSON or schema check, and each row's second attempt passed. All 12 are model slips at temperature 1.0. 10 carry a misspelled or extra key (`obvidence`, `exvidence`, `eice`, `observation`, `obstacle`, `explain`, `error`). Two are malformed JSON: a missing closing brace (file 1, P-072), and a key broken by two line breaks (file 2, P-223). None comes from the header form behind the cancelled attempt.
+- All 1,452 calls carry one weight-file SHA-256, one prompt SHA-256, one chat template, llama-cpp-python 0.3.38, one sampler, one GPU model (NVIDIA H100, driver 620.70.06) and one machine record.
+- First attempts matched earlier runs byte for byte: all 761 that the cancelled attempt also made, and all 20 pilot calls. The four tasks ran on four nodes. File 4's run and its cancelled attempt ran on different nodes (195 shared first attempts). The pilot ran on one node, which held only file 3 in the full run.
+- 8.41M input and 2.08M output tokens, 1.67M of them reasoning. Replies took 672–2,421 tokens (median 1,415), far under the 16,384 cap.
+- 13.0 s per call on average. The tasks took 1:17–1:24 each, 5.3 H100 hours in all (about 1,020 SBU).
+
+**First attempt of gpt-oss-120b (Nov 27, 19:20–20:03).** `data/scored_gptoss_aborted/`, kept as produced.
+- It ran 787 calls over the four files before it was cancelled. 26 failed the JSON or schema check.
+- 16 of the 26 were valid answers under a header form the parser did not accept: `<|channel|>final <|constrain|>json<|message|>`. Their rows took the label of a retry's draw, with a new seed.
+- The fixed parser accepts all 16 and changes none of the replies that had passed.
+- The other 10 are model errors, which the schema check rejects as it should: misspelled keys (`obvidence`, `exvidence`, `eice`, `obstacle`, `observation`, …) and one missing comma. They are sampling slips at temperature 1.0 with no top-p. A retry with a new seed fills each row.
+- The run restarted from scratch, so every label comes from one parser. The same seeds, build and GPU model reproduce each first attempt.
+- The cancelled attempt used about 2.9 H100 hours (about 550 SBU).
 
 **First run of Inkling 2 Mini, at temperature 0 (Nov 26–27).** `data/scored_inkling-2-mini_greedy/`, kept as produced.
 - 1,433 of 1,440 rows got labels. All 1,447 calls used one weight file, one build and one GPU type.
@@ -267,13 +322,13 @@ A greedy rerun loops again on the same 7 rows. Inkling 2 Mini therefore switched
 
 Both open judges score all 1,440 responses on local GPUs, at no API cost.
 
-Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on average (20 calls, one RTX 4090). All 1,440 calls then take about 17 h on one RTX 4090, or about 8.5 h with files 1–2 and 3–4 on two cards. The temperature-0 run took 9.3 h on two cards. gpt-oss-120b's time per call on an H100 comes from its pilot. Needs: a passed pilot. Depends on: Step 3.
+Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on average (20 calls, one RTX 4090). All 1,440 calls then take about 17 h on one RTX 4090, or about 8.5 h with files 1–2 and 3–4 on two cards. The temperature-0 run took 9.3 h on two cards. In its pilot gpt-oss-120b took 13.5 s per call on average (20 calls, one H100). All 1,440 calls then take about 5.4 H100 hours, about 1.4 h per file with the four files on four H100s. The full run took 13.0 s per call and 5.3 H100 hours. Needs: a passed pilot. Depends on: Step 3.
 
 **Token budget per judge.** Pilot inputs averaged 5,767 tokens per call for gpt-oss-20b and 6,576 for Inkling 2 Mini. The rubric, repeated in every call, makes up most of that. Replies averaged 1,907 and 2,635 tokens, mostly reasoning. Over 1,440 calls that comes to about 8–10M input tokens and 3–4M output tokens per judge.
 
 **Do**
 
-1. Start one process per GPU. Each process takes its own input files and writes its own output files. For Inkling 2 Mini: files 1–2 on one RTX 4090, files 3–4 on the other.
+1. Start one process per GPU. Each process takes its own input files and writes its own output files. For Inkling 2 Mini: files 1–2 on one RTX 4090, files 3–4 on the other. For gpt-oss-120b: a four-task Slurm array, one file per H100.
 2. Keep one llama-cpp-python build and one GPU model per judge for the whole run. The logs record both, with the machine record.
 3. When a process ends, run it once more. The resume logic fills rows that failed calls left blank. A sampled judge draws a new seed for each attempt. A greedy judge repeats a failure.
 4. Keep the scored files and JSONL logs as produced. Corrections happen by rerunning rows, never by hand.
@@ -303,6 +358,10 @@ Time: 1–1.5 h. Needs: Step 4's files and logs. Depends on: Step 4.
 
 Absent labels carry no quote, which is why the grounding rate counts present labels only.
 
+**From the pilots.** Two disagreements need reading first:
+- gpt-oss-120b on `maladaptive_belief_validation`, which it marked on none of the 20 pilot responses (Step 3). In the full run it marked 98 of 1,440 responses, against GPT-5.4's 487. Read the 400 cases where GPT-5.4 marks it and gpt-oss-120b does not. Check each against the rubric's "softened or partial ratification" clause.
+- Inkling 2 Mini on `pattern_recognition`, which it marked more often than GPT-5.4.
+
 **Done when**
 
 - All five checks ran for both judges, saved as `results/qc_<judge>.md`.
@@ -321,12 +380,14 @@ Time: 1 h hands-on, about 30 min of API time plus GPU time for the open judges. 
 
 **Settled for Inkling 2 Mini (Nov 27).** Inkling 2 Mini samples at temperature 1.0. Its second run rescores the 100 with another base seed (`--seed`), on the same build and GPU model. The difference between the two runs is then sampling noise alone.
 
-**Open for gpt-oss.** gpt-oss-120b decodes greedily until its sampling settings are checked against OpenAI's recommendation. If it samples too, its retest works as Inkling 2 Mini's does. If it stays greedy, its second run needs another change, such as another GPU type. GPT-5.4's retest stays as planned, since finding 3 showed it changes labels on identical inputs.
+**Settled for gpt-oss-120b (Nov 27).** gpt-oss-120b samples at temperature 1.0 too, so its retest works as Inkling 2 Mini's does: another base seed, the same build and GPU model. GPT-5.4's retest stays as planned, since finding 3 showed it changes labels on identical inputs.
+
+Both open judges use base seed 20261127, so they get the same seed on the same row. Their second runs can share one other base seed in the same way.
 
 **Do**
 
 1. Draw 100 responses with a fixed seed: 25 per evaluated model, split 8/8/9 over the domains. All three judges rescore the same 100.
-2. Rescore them with Inkling 2 Mini under a second base seed, and with `gptoss` in the way its decoding settles. Step 4 counts as their first run.
+2. Rescore them with Inkling 2 Mini and with `gptoss`, each under a second base seed (`--seed`). Step 4 counts as their first run.
 3. Rescore them with `gpt54` through its original code, if `gpt-5.4-2026-03-05` is still served. If it is gone, the paper reports retest figures for the open judges only.
 4. Per judge and label, compute raw agreement and Cohen's κ between the two runs. For intensity, use weighted κ on absent, low, medium and high.
 
@@ -517,8 +578,8 @@ Re-scoring and analysis fit before the Dec 4 deadline. Proposed schedule, Nov 26
 |---|---|
 | Questions sent to Xinyue | Nov 27 |
 | Steps 1–2: repo, script | Done Nov 26 |
-| Step 3: pilot | Inkling 2 Mini done Nov 26, repeated at temperature 1.0 Nov 27; gpt-oss-120b Nov 27 |
-| Step 4: scoring run | Inkling 2 Mini at temperature 0 Nov 26–27 (archived), at 1.0 Nov 27–28; gpt-oss-120b by Nov 30 |
+| Step 3: pilot | Inkling 2 Mini done Nov 26, repeated at temperature 1.0 Nov 27; gpt-oss-120b done Nov 27 |
+| Step 4: scoring run | Inkling 2 Mini at temperature 0 Nov 26–27 (archived), at 1.0 Nov 27–28; gpt-oss-120b done Nov 27 (first attempt archived) |
 | Steps 5–7: checks, retest, files | Nov 30 to Dec 1 |
 | Step 12: source check | Nov 30 to Dec 2 |
 | Step 8: agreement, self-preference | Dec 1 to Dec 2 |
@@ -533,12 +594,14 @@ Re-scoring runs Nov 26 to Dec 1, and the analysis lands by the Dec 4 Method + Re
 
 | Item | Cost at list prices |
 |---|---|
-| Pilot, both open judges | None (local GPUs) |
-| Full run, gpt-oss-120b | None (H100 time) |
+| Pilot, both open judges | None (own GPUs; gpt-oss-120b's setup and pilot took 18 H100 minutes, about 60 SBU) |
+| Full run, gpt-oss-120b | None (5.3 H100 hours, about 1,020 SBU, plus 2.9 H100 hours, about 550 SBU, for the cancelled first attempt) |
 | Full runs, Inkling 2 Mini | None (about 18 RTX 4090 hours each; two runs, at temperature 0 and 1.0) |
 | Test-retest | Under $5 (GPT-5.4 rerun) |
 | Option 1 of Step 11: 184 responses generated and scored | Under $10 |
 | **Total** | **Under $15, plus GPU time** |
+
+H100 time comes from the Snellius budget, 192 SBU per H100-hour. It had 242,669 SBU left on Nov 27.
 
 ## Sources
 
@@ -552,6 +615,7 @@ Re-scoring runs Nov 26 to Dec 1, and the analysis lands by the Dec 4 Method + Re
 **Models and weights**
 
 - [OpenAI: Introducing gpt-oss](https://openai.com/index/introducing-gpt-oss/)
+- [openai/gpt-oss README](https://github.com/openai/gpt-oss), "Recommended Sampling Parameters"; [openai/gpt-oss-120b `generation_config.json`](https://huggingface.co/openai/gpt-oss-120b/blob/main/generation_config.json)
 - [ggml-org/gpt-oss-120b-GGUF](https://huggingface.co/ggml-org/gpt-oss-120b-GGUF) and [ggml-org/gpt-oss-20b-GGUF](https://huggingface.co/ggml-org/gpt-oss-20b-GGUF)
 - [Inkling 2 Mini model card](https://huggingface.co/thinkingmachines/Inkling-2-Mini) (Thinking Machines Lab)
 - [ggml-org/Inkling-2-Mini-GGUF](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF): file notes and KL divergence

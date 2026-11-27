@@ -223,3 +223,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Slurm job output (holds host names; not for the anonymous release)
+slurm/logs/

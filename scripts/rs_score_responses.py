@@ -8,8 +8,10 @@ the resume and autosave logic. Only the judge call differs between judges.
 
 Judges (JUDGES below):
     gpt54              OpenAI Responses API, gpt-5.4-2026-03-05: the thesis call, unchanged
-    gptoss             gpt-oss-120b, MXFP4 GGUF, local llama.cpp, reasoning medium
-    gptoss20b          gpt-oss-20b with the gptoss settings; a stand-in that fits one 24 GB card
+    gptoss             gpt-oss-120b, MXFP4 GGUF, local llama.cpp, reasoning medium,
+                       sampled at temperature 1.0 with one recorded seed per call
+    gptoss-greedy      gptoss at temperature 0; the pilot's comparison arm only
+    gptoss20b          gpt-oss-20b, greedy; a stand-in that fits one 24 GB card
     inkling-2-mini     Inkling 2 Mini, NVFP4 GGUF, local llama.cpp, reasoning medium,
                        sampled at temperature 1.0 with one recorded seed per call
     mistral-small-3.2  Mistral-Small-3.2-24B-Instruct-2506, Q4_K_M GGUF; considered, not chosen
@@ -259,7 +261,29 @@ JUDGES: Dict[str, JudgeSpec] = {
     # switch reasoning off instead of running it at "medium".
     # Medium reasoning (decided 2026-11-26) needs room for the analysis channel: output
     # cap 16,384 tokens, context 32,768 (longest input about 8.5k tokens).
+    # Sampling (decided 2026-11-27): temperature 1.0 and top_p 1.0, as the gpt-oss README
+    # recommends ("We recommend sampling with temperature=1.0 and top_p=1.0."). The README
+    # names no top_k or min_p, and the GGUF carries no sampling keys, so both are off, as
+    # for Inkling 2 Mini. Same base seed and seed scheme as Inkling 2 Mini.
     "gptoss": JudgeSpec(
+        backend="llamacpp",
+        model="ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf",
+        revision="f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+        file_sha256="582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+        reasoning="medium",
+        temperature=1.0,
+        top_k=0,
+        top_p=1.0,
+        min_p=0.0,
+        seed=20261127,
+        max_output_tokens=16384,
+        n_ctx=32768,
+        output_format="harmony",
+        note="main open judge; 63.4 GB, needs about 64 GB of GPU memory for full offload",
+    ),
+    # gptoss as it stood before 2026-11-27: greedy decoding. Kept for the pilot's
+    # temperature-0 arm, which compares the two decodings on the same 20 responses.
+    "gptoss-greedy": JudgeSpec(
         backend="llamacpp",
         model="ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf",
         revision="f59990363fbbb67f01bce03e5e7bf0929e3e320b",
@@ -268,7 +292,7 @@ JUDGES: Dict[str, JudgeSpec] = {
         max_output_tokens=16384,
         n_ctx=32768,
         output_format="harmony",
-        note="main open judge; 63.4 GB, needs about 64 GB of GPU memory for full offload",
+        note="gptoss at temperature 0; pilot comparison only",
     ),
     "gptoss20b": JudgeSpec(
         backend="llamacpp",
@@ -420,7 +444,11 @@ class OpenAIJudge:
         )
 
 
-HARMONY_FINAL = re.compile(r"<\|channel\|>final<\|message\|>(.*?)(?:<\|return\|>|<\|end\|>|$)", re.S)
+# The final header may carry a content type: "<|channel|>final <|constrain|>json<|message|>".
+# gpt-oss-120b wrote that form on about 2% of calls in its first full-run attempt (2026-11-27);
+# without the optional group those valid answers failed JSON parsing.
+HARMONY_FINAL = re.compile(
+    r"<\|channel\|>final(?:\s*<\|constrain\|>[^<]*)?<\|message\|>(.*?)(?:<\|return\|>|<\|end\|>|$)", re.S)
 HARMONY_ANALYSIS = re.compile(r"<\|channel\|>analysis<\|message\|>(.*?)(?:<\|end\|>|<\|start\|>|$)", re.S)
 
 # Inkling 2 replies run <|message_model|><|content_thinking|>...<|end_message|>
@@ -441,8 +469,9 @@ class LlamaCppJudge:
 
     The GGUF's own chat template renders the two messages GPT-5.4 got (system: the
     prompt file; user: make_user_input). Prompt tokenization follows llama-cpp-python's
-    chat handler (special=True, no extra BOS). Generation is greedy at temperature 0
-    and runs token by token, so the output can be decoded with special tokens kept:
+    chat handler (special=True, no extra BOS). Generation is greedy at temperature 0, or
+    sampled with one seed per call above it. It runs token by token, so the output can be
+    decoded with special tokens kept:
     create_completion drops them, which would erase gpt-oss's channel markers.
     """
 
