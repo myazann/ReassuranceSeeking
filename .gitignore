@@ -224,5 +224,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Slurm job output (holds host names; not for the anonymous release)
-slurm/logs/
+# Snellius job files and their output (user and project paths, host names); kept on Snellius
+slurm/
