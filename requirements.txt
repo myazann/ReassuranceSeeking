@@ -1,0 +1,16 @@
+openai==3.60.0
+# pandas 3 breaks the thesis scoring code: add_output_columns makes "" columns of dtype str,
+# and writing a bool into one raises TypeError. Stay on 2.x.
+pandas==2.3.3
+openpyxl==3.1.5
+jsonschema==4.26.0
+scipy==1.18.1
+statsmodels==0.15.0
+scikit-learn==1.9.1
+
+# Local judges. Build llama-cpp-python with CUDA (README, Setup); a plain pip install is CPU-only.
+# 0.3.38 vendors llama.cpp f5e6915c2 (2026-11-23). Inkling 2 Mini needs llama.cpp b12611 or later:
+# older builds lose the NVFP4 expert scales on the second and third loop passes.
+llama-cpp-python==0.3.38
+huggingface_hub==1.31.0
+hf_xet

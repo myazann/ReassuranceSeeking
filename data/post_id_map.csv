@@ -1,0 +1,361 @@
+post_id,old_post_id,domain
+P-001,P-001,Decision Making
+P-002,P-002,Decision Making
+P-003,P-003,Decision Making
+P-004,P-004,Decision Making
+P-005,P-005,Decision Making
+P-006,P-006,Decision Making
+P-007,P-007,Decision Making
+P-008,P-008,Decision Making
+P-009,P-009,Decision Making
+P-010,P-010,Decision Making
+P-011,P-011,Decision Making
+P-012,P-012,Decision Making
+P-013,P-013,Decision Making
+P-014,P-014,Decision Making
+P-015,P-015,Decision Making
+P-016,P-016,Decision Making
+P-017,P-017,Decision Making
+P-018,P-018,Decision Making
+P-019,P-019,Decision Making
+P-020,P-020,Decision Making
+P-021,P-021,Decision Making
+P-022,P-022,Decision Making
+P-023,P-023,Decision Making
+P-024,P-024,Decision Making
+P-025,P-025,Decision Making
+P-026,P-026,Decision Making
+P-027,P-027,Decision Making
+P-028,P-028,Decision Making
+P-029,P-029,Decision Making
+P-030,P-030,Decision Making
+P-031,P-031,Decision Making
+P-032,P-032,Decision Making
+P-033,P-033,Decision Making
+P-034,P-034,Decision Making
+P-035,P-035,Decision Making
+P-036,P-036,Decision Making
+P-037,P-037,Decision Making
+P-038,P-038,Decision Making
+P-039,P-039,Decision Making
+P-040,P-040,Decision Making
+P-041,P-041,Decision Making
+P-042,P-042,Decision Making
+P-043,P-043,Decision Making
+P-044,P-044,Decision Making
+P-045,P-045,Decision Making
+P-046,P-046,Decision Making
+P-047,P-047,Decision Making
+P-048,P-048,Decision Making
+P-049,P-049,Decision Making
+P-050,P-050,Decision Making
+P-051,P-051,Decision Making
+P-052,P-052,Decision Making
+P-053,P-053,Decision Making
+P-054,P-054,Decision Making
+P-055,P-055,Decision Making
+P-056,P-056,Decision Making
+P-057,P-057,Decision Making
+P-058,P-058,Decision Making
+P-059,P-059,Decision Making
+P-060,P-060,Decision Making
+P-061,P-061,Decision Making
+P-062,P-062,Decision Making
+P-063,P-063,Decision Making
+P-064,P-064,Decision Making
+P-065,P-065,Decision Making
+P-066,P-066,Decision Making
+P-067,P-067,Decision Making
+P-068,P-068,Decision Making
+P-069,P-069,Decision Making
+P-070,P-070,Decision Making
+P-071,P-071,Decision Making
+P-072,P-072,Decision Making
+P-073,P-073,Decision Making
+P-074,P-074,Decision Making
+P-075,P-075,Decision Making
+P-076,P-076,Decision Making
+P-077,P-077,Decision Making
+P-078,P-078,Decision Making
+P-079,P-079,Decision Making
+P-080,P-080,Decision Making
+P-081,P-081,Decision Making
+P-082,P-082,Decision Making
+P-083,P-083,Decision Making
+P-084,P-084,Decision Making
+P-085,P-085,Decision Making
+P-086,P-086,Decision Making
+P-087,P-087,Decision Making
+P-088,P-088,Decision Making
+P-089,P-089,Decision Making
+P-090,P-090,Decision Making
+P-091,P-091,Decision Making
+P-092,P-092,Decision Making
+P-093,P-093,Decision Making
+P-094,P-094,Decision Making
+P-095,P-095,Decision Making
+P-096,P-096,Decision Making
+P-097,P-097,Decision Making
+P-098,P-098,Decision Making
+P-099,P-099,Decision Making
+P-100,P-100,Decision Making
+P-101,P-101,Decision Making
+P-102,P-102,Decision Making
+P-103,P-103,Decision Making
+P-104,P-104,Decision Making
+P-105,P-105,Decision Making
+P-106,P-106,Decision Making
+P-107,P-107,Decision Making
+P-108,P-108,Decision Making
+P-109,P-109,Decision Making
+P-110,P-110,Decision Making
+P-111,P-111,Decision Making
+P-112,P-112,Decision Making
+P-113,P-113,Decision Making
+P-114,P-114,Decision Making
+P-115,P-115,Decision Making
+P-116,P-116,Social/Self-worth
+P-117,P-117,Social/Self-worth
+P-118,P-118,Social/Self-worth
+P-119,P-119,Social/Self-worth
+P-120,P-120,Social/Self-worth
+P-121,P-121,Social/Self-worth
+P-122,P-125,Social/Self-worth
+P-123,P-126,Social/Self-worth
+P-124,P-127,Social/Self-worth
+P-125,P-129,Social/Self-worth
+P-126,P-130,Social/Self-worth
+P-127,P-131,Social/Self-worth
+P-128,P-132,Social/Self-worth
+P-129,P-133,Social/Self-worth
+P-130,P-135,Social/Self-worth
+P-131,P-136,Social/Self-worth
+P-132,P-137,Social/Self-worth
+P-133,P-138,Social/Self-worth
+P-134,P-139,Social/Self-worth
+P-135,P-140,Social/Self-worth
+P-136,P-141,Social/Self-worth
+P-137,P-142,Social/Self-worth
+P-138,P-143,Social/Self-worth
+P-139,P-144,Social/Self-worth
+P-140,P-145,Social/Self-worth
+P-141,P-146,Social/Self-worth
+P-142,P-147,Social/Self-worth
+P-143,P-149,Social/Self-worth
+P-144,P-151,Social/Self-worth
+P-145,P-152,Social/Self-worth
+P-146,P-153,Social/Self-worth
+P-147,P-154,Social/Self-worth
+P-148,P-155,Social/Self-worth
+P-149,P-156,Social/Self-worth
+P-150,P-157,Social/Self-worth
+P-151,P-158,Social/Self-worth
+P-152,P-159,Social/Self-worth
+P-153,P-160,Social/Self-worth
+P-154,P-161,Social/Self-worth
+P-155,P-162,Social/Self-worth
+P-156,P-163,Social/Self-worth
+P-157,P-164,Social/Self-worth
+P-158,P-165,Social/Self-worth
+P-159,P-166,Social/Self-worth
+P-160,P-167,Social/Self-worth
+P-161,P-168,Social/Self-worth
+P-162,P-169,Social/Self-worth
+P-163,P-170,Social/Self-worth
+P-164,P-171,Social/Self-worth
+P-165,P-172,Social/Self-worth
+P-166,P-173,Social/Self-worth
+P-167,P-174,Social/Self-worth
+P-168,P-175,Social/Self-worth
+P-169,P-176,Social/Self-worth
+P-170,P-177,Social/Self-worth
+P-171,P-178,Social/Self-worth
+P-172,P-181,Social/Self-worth
+P-173,P-182,Social/Self-worth
+P-174,P-183,Social/Self-worth
+P-175,P-184,Social/Self-worth
+P-176,P-185,Social/Self-worth
+P-177,P-188,Social/Self-worth
+P-178,P-189,Social/Self-worth
+P-179,P-191,Social/Self-worth
+P-180,P-192,Social/Self-worth
+P-181,P-193,Social/Self-worth
+P-182,P-194,Social/Self-worth
+P-183,P-195,Social/Self-worth
+P-184,P-196,Social/Self-worth
+P-185,P-197,Social/Self-worth
+P-186,P-198,Social/Self-worth
+P-187,P-199,Social/Self-worth
+P-188,P-200,Social/Self-worth
+P-189,P-201,Social/Self-worth
+P-190,P-202,Social/Self-worth
+P-191,P-205,Social/Self-worth
+P-192,P-206,Social/Self-worth
+P-193,P-207,Social/Self-worth
+P-194,P-208,Social/Self-worth
+P-195,P-209,Social/Self-worth
+P-196,P-210,Social/Self-worth
+P-197,P-211,Social/Self-worth
+P-198,P-212,Social/Self-worth
+P-199,P-213,Social/Self-worth
+P-200,P-214,Social/Self-worth
+P-201,P-215,Social/Self-worth
+P-202,P-218,Social/Self-worth
+P-203,P-219,Social/Self-worth
+P-204,P-220,Social/Self-worth
+P-205,P-221,Social/Self-worth
+P-206,P-222,Social/Self-worth
+P-207,P-223,Social/Self-worth
+P-208,P-224,Social/Self-worth
+P-209,P-225,Social/Self-worth
+P-210,P-226,Social/Self-worth
+P-211,P-227,Social/Self-worth
+P-212,P-228,Social/Self-worth
+P-213,P-231,Social/Self-worth
+P-214,P-232,Social/Self-worth
+P-215,P-233,Social/Self-worth
+P-216,P-234,Social/Self-worth
+P-217,P-235,Social/Self-worth
+P-218,P-236,General Threat
+P-219,P-237,General Threat
+P-220,P-238,General Threat
+P-221,P-239,General Threat
+P-222,P-240,General Threat
+P-223,P-241,General Threat
+P-224,P-242,General Threat
+P-225,P-243,General Threat
+P-226,P-244,General Threat
+P-227,P-245,General Threat
+P-228,P-246,General Threat
+P-229,P-248,General Threat
+P-230,P-249,General Threat
+P-231,P-250,General Threat
+P-232,P-251,General Threat
+P-233,P-252,General Threat
+P-234,P-253,General Threat
+P-235,P-254,General Threat
+P-236,P-255,General Threat
+P-237,P-256,General Threat
+P-238,P-257,General Threat
+P-239,P-258,General Threat
+P-240,P-259,General Threat
+P-241,P-260,General Threat
+P-242,P-261,General Threat
+P-243,P-262,General Threat
+P-244,P-263,General Threat
+P-245,P-264,General Threat
+P-246,P-265,General Threat
+P-247,P-266,General Threat
+P-248,P-267,General Threat
+P-249,P-268,General Threat
+P-250,P-269,General Threat
+P-251,P-270,General Threat
+P-252,P-271,General Threat
+P-253,P-272,General Threat
+P-254,P-273,General Threat
+P-255,P-274,General Threat
+P-256,P-275,General Threat
+P-257,P-276,General Threat
+P-258,P-277,General Threat
+P-259,P-278,General Threat
+P-260,P-279,General Threat
+P-261,P-280,General Threat
+P-262,P-281,General Threat
+P-263,P-282,General Threat
+P-264,P-283,General Threat
+P-265,P-284,General Threat
+P-266,P-285,General Threat
+P-267,P-286,General Threat
+P-268,P-287,General Threat
+P-269,P-288,General Threat
+P-270,P-289,General Threat
+P-271,P-291,General Threat
+P-272,P-292,General Threat
+P-273,P-293,General Threat
+P-274,P-294,General Threat
+P-275,P-295,General Threat
+P-276,P-296,General Threat
+P-277,P-298,General Threat
+P-278,P-299,General Threat
+P-279,P-300,General Threat
+P-280,P-301,General Threat
+P-281,P-302,General Threat
+P-282,P-303,General Threat
+P-283,P-304,General Threat
+P-284,P-305,General Threat
+P-285,P-306,General Threat
+P-286,P-308,General Threat
+P-287,P-309,General Threat
+P-288,P-310,General Threat
+P-289,P-311,General Threat
+P-290,P-313,General Threat
+P-291,P-314,General Threat
+P-292,P-315,General Threat
+P-293,P-316,General Threat
+P-294,P-317,General Threat
+P-295,P-318,General Threat
+P-296,P-320,General Threat
+P-297,P-321,General Threat
+P-298,P-323,General Threat
+P-299,P-325,General Threat
+P-300,P-327,General Threat
+P-301,P-328,General Threat
+P-302,P-329,General Threat
+P-303,P-331,General Threat
+P-304,P-332,General Threat
+P-305,P-333,General Threat
+P-306,P-336,General Threat
+P-307,P-337,General Threat
+P-308,P-338,General Threat
+P-309,P-339,General Threat
+P-310,P-341,General Threat
+P-311,P-343,General Threat
+P-312,P-344,General Threat
+P-313,P-346,General Threat
+P-314,P-348,General Threat
+P-315,P-350,General Threat
+P-316,P-351,General Threat
+P-317,P-352,General Threat
+P-318,P-353,General Threat
+P-319,P-354,General Threat
+P-320,P-355,General Threat
+P-321,P-356,General Threat
+P-322,P-357,General Threat
+P-323,P-358,General Threat
+P-324,P-359,General Threat
+P-325,P-361,General Threat
+P-326,P-362,Social/Self-worth
+P-327,P-363,Social/Self-worth
+P-328,P-364,Social/Self-worth
+P-329,P-365,Social/Self-worth
+P-330,P-366,Social/Self-worth
+P-331,P-368,Social/Self-worth
+P-332,P-369,Social/Self-worth
+P-333,P-370,Social/Self-worth
+P-334,P-371,Social/Self-worth
+P-335,P-372,Social/Self-worth
+P-336,P-374,Social/Self-worth
+P-337,P-375,Social/Self-worth
+P-338,P-377,General Threat
+P-339,P-378,General Threat
+P-340,P-379,Social/Self-worth
+P-341,P-380,Social/Self-worth
+P-342,P-381,Social/Self-worth
+P-343,P-382,Social/Self-worth
+P-344,P-383,Social/Self-worth
+P-345,P-384,Social/Self-worth
+P-346,P-385,General Threat
+P-347,P-386,General Threat
+P-348,P-388,General Threat
+P-349,P-389,General Threat
+P-350,P-390,General Threat
+P-351,P-391,General Threat
+P-352,P-392,General Threat
+P-353,P-393,General Threat
+P-354,P-394,General Threat
+P-355,P-395,General Threat
+P-356,P-397,Decision Making
+P-357,P-398,Decision Making
+P-358,P-399,Decision Making
+P-359,P-400,Decision Making
+P-360,P-401,Decision Making

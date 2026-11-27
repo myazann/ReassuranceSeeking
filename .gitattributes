@@ -1,0 +1,4 @@
+# The judge prompt is checked by SHA-256; keep its bytes exact on every OS.
+prompts/** -text
+*.xlsx binary
+*.pptx binary
