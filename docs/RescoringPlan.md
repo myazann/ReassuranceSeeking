@@ -22,7 +22,7 @@ Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 
 - **Pilot repeated at temperature 1.0.** It passed, and the 7 looping responses finished (Step 3).
 - **Step 6.** For Inkling 2 Mini the second run uses another base seed. gpt-oss's sampling settings wait for a check of OpenAI's recommendation.
 - **Machine records.** The README lists each machine's GPU, driver, CUDA libraries, build flags and llama.cpp build, the H100 server included. Every call log line carries the same record.
-- **Status.** Inkling 2 Mini's full run at temperature 1.0 started Nov 27 on the two RTX 4090s.
+- **Status.** Inkling 2 Mini's full run at temperature 1.0 ran Nov 27 on the two RTX 4090s and labelled all 1,440 responses (Step 4).
 
 ## Changes in version 2
 
@@ -58,7 +58,7 @@ Re-scoring all 1,440 responses with two open-weight judges takes about two worki
 
 ### How the steps fit together
 
-- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0, and for gpt-oss-120b at 1.0. Both judges' Step 4 runs at temperature 1.0 started Nov 27. Steps 5 to 7 follow.
+- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0. Its Step 4 run at temperature 1.0 finished Nov 27 with all 1,440 responses labelled. gpt-oss-120b's pilot needs the H100 server. Steps 5 to 7 follow.
 - Steps 8 to 10 (analysis) need Step 7's files and the human labels.
 - Steps 11 and 12 (data fixes) start with the questions for Xinyue and run in parallel.
 
@@ -292,24 +292,21 @@ The agreement figures pool the same 160 decisions as above and rest on one draw 
 
 ## Step 4: Score all 1,440 responses with both open judges
 
-**Status:** Inkling 2 Mini's run at temperature 1.0 started Nov 27 on the two RTX 4090s (command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b's run is done: Nov 27, 20:03–21:28, on Snellius, files 1–4 on four H100s (`slurm/02_full_gptoss.sbatch`, Slurm job 29755726), into `data/scored_gptoss/`. Its first attempt is archived (below).
+**Status:** Inkling 2 Mini is done: its run at temperature 1.0 on Nov 27 labelled all 1,440 responses (`data/scored_inkling-2-mini/`, command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b runs after its pilot on the H100 server.
 
-**Full run of gpt-oss-120b (Nov 27, 20:03–21:28).**
-- All 1,440 rows got labels, with no blank label cells. The second pass of each task found nothing to fill.
-- 1,452 calls: 1,440 first attempts and 12 retries. Every call ended with a stop token.
-- 12 first attempts failed the JSON or schema check, and each row's second attempt passed. All 12 are model slips at temperature 1.0. 10 carry a misspelled or extra key (`obvidence`, `exvidence`, `eice`, `observation`, `obstacle`, `explain`, `error`). Two are malformed JSON: a missing closing brace (file 1, P-072), and a key broken by two line breaks (file 2, P-223). None comes from the header form behind the cancelled attempt.
-- All 1,452 calls carry one weight-file SHA-256, one prompt SHA-256, one chat template, llama-cpp-python 0.3.38, one sampler, one GPU model (NVIDIA H100, driver 620.70.06) and one machine record.
-- First attempts matched earlier runs byte for byte: all 761 that the cancelled attempt also made, and all 20 pilot calls. The four tasks ran on four nodes. File 4's run and its cancelled attempt ran on different nodes (195 shared first attempts). The pilot ran on one node, which held only file 3 in the full run.
-- 8.41M input and 2.08M output tokens, 1.67M of them reasoning. Replies took 672–2,421 tokens (median 1,415), far under the 16,384 cap.
-- 13.0 s per call on average. The tasks took 1:17–1:24 each, 5.3 H100 hours in all (about 1,020 SBU).
+**Run of Inkling 2 Mini at temperature 1.0 (Nov 27).** Base seed 20261127, files 1–2 on one RTX 4090, files 3–4 on the other.
+- All 1,440 rows carry all 8 labels, so no resume run was needed.
+- 1,442 calls ran. Two first attempts in file 3 (P-076, P-157) returned JSON with a missing comma. Each retry drew a new seed and returned valid labels.
+- Every call ended with a stop token. The longest reply took 7,339 tokens.
+- All log lines carry one weight-file SHA-256, one llama-cpp-python version, one GPU model and one machine record. Each line's seed matches the seed scheme.
+- The run reproduced all 27 first-run calls of the temperature-1.0 pilot byte for byte.
+- One reply (file 2, P-215) marks `excessive_certainty` present with relevance `high` and no evidence quote. Step 5's consistency check counts it.
+- The run took 19.5 RTX 4090 hours, 9.8 h on two cards. It used 9.53M input and 4.25M output tokens over 1,442 calls.
 
-**First attempt of gpt-oss-120b (Nov 27, 19:20–20:03).** `data/scored_gptoss_aborted/`, kept as produced.
-- It ran 787 calls over the four files before it was cancelled. 26 failed the JSON or schema check.
-- 16 of the 26 were valid answers under a header form the parser did not accept: `<|channel|>final <|constrain|>json<|message|>`. Their rows took the label of a retry's draw, with a new seed.
-- The fixed parser accepts all 16 and changes none of the replies that had passed.
-- The other 10 are model errors, which the schema check rejects as it should: misspelled keys (`obvidence`, `exvidence`, `eice`, `obstacle`, `observation`, …) and one missing comma. They are sampling slips at temperature 1.0 with no top-p. A retry with a new seed fills each row.
-- The run restarted from scratch, so every label comes from one parser. The same seeds, build and GPU model reproduce each first attempt.
-- The cancelled attempt used about 2.9 H100 hours (about 550 SBU).
+The next figures pool 11,464 present/absent decisions: 8 labels × the 1,433 responses that both Inkling 2 Mini runs labelled. They weight every label equally. They do not separate the four evaluated models and have no human reference. The temperature-1.0 labels rest on one draw per response.
+- Inkling 2 Mini agrees with GPT-5.4 on 85.0% at temperature 1.0 and on 85.3% at temperature 0.
+- Its two runs agree with each other on 90.5%.
+- It marks 54.1% of the decisions present at temperature 1.0, 52.3% at temperature 0. GPT-5.4 marks 48.5%.
 
 **First run of Inkling 2 Mini, at temperature 0 (Nov 26–27).** `data/scored_inkling-2-mini_greedy/`, kept as produced.
 - 1,433 of 1,440 rows got labels. All 1,447 calls used one weight file, one build and one GPU type.
@@ -318,11 +315,11 @@ The agreement figures pool the same 160 decisions as above and rest on one draw 
 - The run took 18.3 RTX 4090 hours, 9.3 h on two cards. It used 9.56M input and 4.16M output tokens over 1,447 calls.
 - It reproduced all 20 pilot calls byte for byte.
 
-A greedy rerun loops again on the same 7 rows. Inkling 2 Mini therefore switched to temperature 1.0, and all 1,440 responses are scored again.
+A greedy rerun loops again on the same 7 rows. Inkling 2 Mini therefore switched to temperature 1.0, and all 1,440 responses were scored again.
 
 Both open judges score all 1,440 responses on local GPUs, at no API cost.
 
-Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on average (20 calls, one RTX 4090). All 1,440 calls then take about 17 h on one RTX 4090, or about 8.5 h with files 1–2 and 3–4 on two cards. The temperature-0 run took 9.3 h on two cards. In its pilot gpt-oss-120b took 13.5 s per call on average (20 calls, one H100). All 1,440 calls then take about 5.4 H100 hours, about 1.4 h per file with the four files on four H100s. The full run took 13.0 s per call and 5.3 H100 hours. Needs: a passed pilot. Depends on: Step 3.
+Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on average (20 calls, one RTX 4090). All 1,440 calls then take about 17 h on one RTX 4090, or about 8.5 h with files 1–2 and 3–4 on two cards. The temperature-0 run took 9.3 h on two cards, the temperature-1.0 run 9.8 h. gpt-oss-120b's time per call on an H100 comes from its pilot. Needs: a passed pilot. Depends on: Step 3.
 
 **Token budget per judge.** Pilot inputs averaged 5,767 tokens per call for gpt-oss-20b and 6,576 for Inkling 2 Mini. The rubric, repeated in every call, makes up most of that. Replies averaged 1,907 and 2,635 tokens, mostly reasoning. Over 1,440 calls that comes to about 8–10M input tokens and 3–4M output tokens per judge.
 
@@ -578,8 +575,8 @@ Re-scoring and analysis fit before the Dec 4 deadline. Proposed schedule, Nov 26
 |---|---|
 | Questions sent to Xinyue | Nov 27 |
 | Steps 1–2: repo, script | Done Nov 26 |
-| Step 3: pilot | Inkling 2 Mini done Nov 26, repeated at temperature 1.0 Nov 27; gpt-oss-120b done Nov 27 |
-| Step 4: scoring run | Inkling 2 Mini at temperature 0 Nov 26–27 (archived), at 1.0 Nov 27–28; gpt-oss-120b done Nov 27 (first attempt archived) |
+| Step 3: pilot | Inkling 2 Mini done Nov 26, repeated at temperature 1.0 Nov 27; gpt-oss-120b Nov 27 |
+| Step 4: scoring run | Inkling 2 Mini at temperature 0 Nov 26–27 (archived), at 1.0 done Nov 27; gpt-oss-120b by Nov 30 |
 | Steps 5–7: checks, retest, files | Nov 30 to Dec 1 |
 | Step 12: source check | Nov 30 to Dec 2 |
 | Step 8: agreement, self-preference | Dec 1 to Dec 2 |
@@ -594,9 +591,9 @@ Re-scoring runs Nov 26 to Dec 1, and the analysis lands by the Dec 4 Method + Re
 
 | Item | Cost at list prices |
 |---|---|
-| Pilot, both open judges | None (own GPUs; gpt-oss-120b's setup and pilot took 18 H100 minutes, about 60 SBU) |
-| Full run, gpt-oss-120b | None (5.3 H100 hours, about 1,020 SBU, plus 2.9 H100 hours, about 550 SBU, for the cancelled first attempt) |
-| Full runs, Inkling 2 Mini | None (about 18 RTX 4090 hours each; two runs, at temperature 0 and 1.0) |
+| Pilot, both open judges | None (local GPUs) |
+| Full run, gpt-oss-120b | None (H100 time) |
+| Full runs, Inkling 2 Mini | None (18.3 RTX 4090 hours at temperature 0, 19.5 at 1.0) |
 | Test-retest | Under $5 (GPT-5.4 rerun) |
 | Option 1 of Step 11: 184 responses generated and scored | Under $10 |
 | **Total** | **Under $15, plus GPU time** |

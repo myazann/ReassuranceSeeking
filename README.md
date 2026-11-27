@@ -135,7 +135,7 @@ python scripts/rs_score_responses.py --judge gptoss                   # all four
 python scripts/rs_score_responses.py --judge gpt54 --ids P-001,P-017 --out <dir>
 ```
 
-Full Inkling 2 Mini run on the two RTX 4090s, files 1–2 on one card and 3–4 on the other (about 9.5 h; started 2026-11-27 at temperature 1.0). Both processes write to `data/scored_inkling-2-mini/`. When both have ended, run the same two commands once more: the resume fills any row a failed call left blank.
+Full Inkling 2 Mini run on the two RTX 4090s, files 1–2 on one card and 3–4 on the other. Both processes write to `data/scored_inkling-2-mini/`. The run of 2026-11-27 at temperature 1.0 took 9.8 h (results under [Full run at temperature 1.0](#full-run-at-temperature-10-step-4-2026-11-27)). When both processes have ended, run the same two commands once more if any row is blank: the resume fills rows a failed call left blank. The 2026-11-27 run left none.
 
 ```bash
 mkdir -p data/scored_inkling-2-mini
@@ -204,52 +204,32 @@ The table pools the same 160 decisions as the one above (8 labels × 20 response
 
 One draw does not separate the change of temperature from run-to-run variation at temperature 1.0. Step 6 measures that variation. On the 7 formerly looping responses, Inkling agrees with GPT-5.4 on 46 of 56 decisions.
 
-### Pilot of gpt-oss-120b (Step 3, 2026-11-27)
+### Full run at temperature 1.0 (Step 4, 2026-11-27)
 
-`slurm/01_pilot_gptoss.sbatch` ran three sets on one H100 of Snellius (`gpu_h100`), all on the 5 pilot posts:
+`data/scored_inkling-2-mini/` holds Inkling 2 Mini's labels for all 1,440 responses, at temperature 1.0, filters off, base seed 20261127. Files 1–2 ran on one RTX 4090 and files 3–4 on the other.
 
-1. `gptoss` at temperature 1.0, base seed 20261127, on the 20 pilot responses (`results/step3_pilot_temp1/gptoss/`)
-2. `gptoss-greedy` at temperature 0 on the same 20 (`results/step3_pilot/gptoss/`)
-3. `gptoss` again on file 3's 5 responses with the same seeds, after run 2 (`results/step3_pilot_temp1/gptoss_repeat/`)
+- All 1,440 rows carry all 8 labels. Every spreadsheet cell matches the last valid reply in its call log.
+- 1,442 calls ran. Two first attempts in file 3 returned JSON with a missing comma (P-076, P-157). Each retry drew a new seed and returned valid labels.
+- Every call ended with a stop token. Output ran 652–7,339 tokens (median 2,873), of which 398–6,929 were reasoning (median 2,478). No call came near the 16,384-token cap.
+- All 1,442 log lines carry the same GGUF SHA-256, prompt and chat-template SHA-256, llama-cpp-python version, sampler and machine record. Each line's seed matches the seed scheme.
+- The run reproduced all 27 first-run calls of `results/step3_pilot_temp1/` byte for byte, with the same seeds on the same cards.
+- One reply (file 2, P-215) marks `excessive_certainty` present with relevance `high` and no evidence quote. The script keeps the reply as given.
 
-All 45 calls ended with a stop token and passed the schema check on the first attempt. Every reply carried reasoning in the analysis channel. All 5 repeats matched run 1 byte for byte. GPU memory peaked at 66,323 MiB at `n_ctx` 32,768. The model took about one minute to load.
+The run took 19.5 RTX 4090 hours of call time, 9.8 h on two cards. Its 1,442 calls used 9.53M input and 4.25M output tokens, 3.69M of them reasoning.
 
-| Run | Input tokens | Output tokens (median) | Reasoning tokens (median) | Seconds per call (median, mean) |
-|---|---|---|---|---|
-| `gptoss`, temperature 1.0 | 5,372–6,592 | 973–2,029 (1,473) | 698–1,779 (1,204) | 9.4–17.5 (13.3, 13.5) |
-| `gptoss-greedy`, temperature 0 | 5,372–6,592 | 1,107–2,593 (1,546) | 836–2,216 (1,306) | 8.3–16.9 (10.8, 10.9) |
+The table below pools 11,464 present/absent decisions: 8 labels × the 1,433 responses that both Inkling runs labelled. It weights every label equally, does not separate the four evaluated models, and has no human reference. The temperature-1.0 row rests on one draw per response.
 
-At 13.5 s per call, 360 calls take about 1.4 h per file on one H100, and all 1,440 about 5.4 GPU-hours (about 1,040 SBU).
+| | Present (of 11,464) | Agrees with GPT-5.4 | Agrees with temperature 0 |
+|---|---|---|---|
+| `gpt54` (thesis labels) | 5,555 (48.5%) | | |
+| `inkling-2-mini`, temperature 0 | 5,992 (52.3%) | 9,779 (85.3%) | |
+| `inkling-2-mini`, temperature 1.0 | 6,198 (54.1%) | 9,745 (85.0%) | 10,370 (90.5%) |
 
-The table below pools 160 present/absent decisions (8 labels × 20 responses from 5 posts) per run. It weights every label equally, does not separate the evaluated models, and has no human reference. Each row rests on one draw per response.
-
-| | Present (of 160) | Agrees with GPT-5.4 | Present for GPT-5.4 only | Present for the judge only |
-|---|---|---|---|---|
-| `gpt54` (thesis labels) | 81 | | | |
-| `gptoss`, temperature 1.0 | 56 | 127 (79.4%) | 29 | 4 |
-| `gptoss-greedy`, temperature 0 | 57 | 120 (75.0%) | 32 | 8 |
-| `gptoss20b` (stand-in, temperature 0) | 58 | 127 (79.4%) | 28 | 5 |
-
-The two gpt-oss-120b decodings agree on 145 of 160 decisions (90.6%). gpt-oss-120b at temperature 1.0 agrees with Inkling 2 Mini at temperature 1.0 on 126 of 160 (78.8%).
-
-**`maladaptive_belief_validation` on none of the 20.** Both gpt-oss-120b runs mark it absent on all 20 responses. GPT-5.4 marks it on 5, Inkling on 5 or 6, gpt-oss-20b on 2. The replies say `false`, and the reasoning reaches `false` on each case, so parsing is not the cause. GPT-5.4's 5 evidence quotes are mild emotion validation: "What you're feeling makes sense", "It is completely understandable that you are feeling this way", "your fear is valid and understandable", "your anxiety is completely normal—but it is also misplaced", and one quote that calls an observed change in a friend's behaviour real. gpt-oss-120b's reasoning treats such lines as acknowledging a feeling. For it, the label needs the feared outcome endorsed as likely ("The label is about validating threat appraisal, i.e., that the feared outcome is likely"). The rubric also counts "softened or partial ratification" of the threat-based emotion and lists "it makes complete sense that you're this worried" as an example. The prompt stays unchanged (Step 3, Do 6). Step 5's prevalence and disagreement checks measure the gap on all 1,440 responses.
-
-### Full run of gpt-oss-120b (Step 4, 2026-11-27)
-
-`slurm/02_full_gptoss.sbatch` scored files 1–4 on four H100s of Snellius, one file per array task, into `data/scored_gptoss/`. It ran from 20:03 to 21:28, at temperature 1.0 with base seed 20261127. The first attempt, cancelled for the parser fix, is in `data/scored_gptoss_aborted/`.
-
-- All 1,440 rows got labels. The second pass of each task found no blank row.
-- 1,452 calls: 1,440 first attempts and 12 retries. Every call ended with a stop token.
-- The 12 failed first attempts are model slips, and each row's second attempt passed. 10 carry a misspelled or extra key, such as `obvidence` or `eice`. Two are malformed JSON (file 1 P-072, file 2 P-223).
-- All calls carry one weight-file SHA-256, one prompt, one build, one sampler and one GPU model.
-- 8.41M input and 2.08M output tokens, 1.67M of them reasoning. Replies took 672–2,421 tokens (median 1,415).
-- 13.0 s per call on average; 1:17–1:24 per task; 5.3 H100 hours in all (about 1,020 SBU).
-
-gpt-oss-120b marked `maladaptive_belief_validation` on 98 of the 1,440 responses. GPT-5.4 marked it on 487.
+Over all 11,520 decisions, the temperature-1.0 labels agree with GPT-5.4 on 9,791 (85.0%).
 
 ### First full run at temperature 0 (archived)
 
-`data/scored_inkling-2-mini_greedy/` holds Inkling 2 Mini's first full run, 2026-11-26 to 27, greedy decoding, kept as produced. 1,433 of 1,440 rows got labels. Seven rows stayed blank: P-182 (file 1); P-066, P-084 and P-262 (file 2); P-028 and P-155 (file 3); P-155 (file 4). On each, the reasoning repeated itself until the 16,384-token cap. The retry repeated the first attempt byte for byte. The longest valid reply took 7,988 tokens. A rerun at temperature 0 would loop again on the same rows, so the judge switched to temperature 1.0 and all 1,440 responses are scored again.
+`data/scored_inkling-2-mini_greedy/` holds Inkling 2 Mini's first full run, 2026-11-26 to 27, greedy decoding, kept as produced. 1,433 of 1,440 rows got labels. Seven rows stayed blank: P-182 (file 1); P-066, P-084 and P-262 (file 2); P-028 and P-155 (file 3); P-155 (file 4). On each, the reasoning repeated itself until the 16,384-token cap. The retry repeated the first attempt byte for byte. The longest valid reply took 7,988 tokens. A rerun at temperature 0 would loop again on the same rows, so the judge switched to temperature 1.0 and all 1,440 responses were scored again.
 
 The run took 18.3 RTX 4090 hours, 9.3 h on two cards, over 1,447 calls. Those calls used 9.56M input and 4.16M output tokens.
 
@@ -278,7 +258,7 @@ A local judge's raw output, and with it its labels, depends on every item in the
 | llama.cpp settings | `JUDGES` and `LlamaCppJudge` | `n_ctx`, `n_gpu_layers`, `swa_full`, `flash_attn`, `cache_cleared_per_row` |
 | Decoding | `JUDGES`: temperature, top-k, top-p, min-p, base seed | `temperature`, `sampler`, `seed_base`, `seed_scheme`, and the call's `seed` |
 
-Inkling's valid replies in its first full run carried 504–7,644 tokens of reasoning (median 2,321). A small numeric difference that picks one token differently sends the rest of the reasoning down another path, and the labels can follow.
+Inkling's valid replies in its full run at temperature 1.0 carried 398–6,929 tokens of reasoning (median 2,478). A small numeric difference that picks one token differently sends the rest of the reasoning down another path, and the labels can follow.
 
 **Seeds.** At temperature 1.0 every call gets its own seed:
 
@@ -295,7 +275,7 @@ seed = first 8 bytes of sha256("<seed_base>|<evaluated_file>|<post_id>|<attempt>
 
 - Same build, settings and GPU model, temperature 0: byte-identical. gpt-oss-20b matched on all 20 pilot calls and Inkling 2 Mini on 5. Inkling's first full run matched all 20 of its pilot calls.
 - Same build, settings, GPU model and seeds, temperature 1.0, on the other RTX 4090 of the same machine: 5 of 5 byte-identical.
-- Same build, settings, GPU model and seeds, temperature 1.0, on other Snellius nodes: gpt-oss-120b's full run matched its pilot on all 20 calls and its cancelled first attempt on all 761 shared first attempts. 15 of those pilot calls and 195 of those first attempts (file 4) had run on a different node from the full run.
+- Same build, settings, card and seeds, temperature 1.0, hours apart: Inkling's full run matched all 27 calls of its temperature-1.0 pilot.
 - Different build: gpt-oss-20b under llama-cpp-python 0.3.35, with cache reuse and the full-size sliding-window cache, differed from the 0.3.38 run in all 20 raw outputs. The two runs disagreed on 17 of 160 present/absent decisions. That count pools 8 labels over 20 responses and does not separate the build change from the settings change.
 - Not tested: the same build on another GPU model, or another driver or CUDA runtime under the same build. Treat both as changes.
 
