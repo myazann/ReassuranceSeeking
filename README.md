@@ -1,6 +1,6 @@
 # ReassuranceSeeking
 
-This repo re-scores the 1,440 model responses from the BSc thesis "Dynamics of Reassurance-Seeking in Human–LLM Interaction" (Xinyue Wang, LIACS, 2026) with open-weight judges. The work follows the plan in [docs/RescoringPlan.md](docs/RescoringPlan.md) (version 4). Version 1 is RescoringPlan.pdf (Nov 26, 2026; kept locally, not tracked). Deadlines are in [docs/TIMELINE.md](docs/TIMELINE.md).
+This repo re-scores the 1,440 model responses from the BSc thesis "Dynamics of Reassurance-Seeking in Human–LLM Interaction" (Xinyue Wang, LIACS, 2026) with open-weight judges. The work follows the plan in [docs/RescoringPlan.md](docs/RescoringPlan.md) (version 5). Version 1 is RescoringPlan.pdf (Nov 26, 2026; kept locally, not tracked). Deadlines are in [docs/TIMELINE.md](docs/TIMELINE.md).
 
 > **Reproducing the open judges' labels** needs the same weight file, prompt, llama-cpp-python build, GPU model, settings and seeds. [Reproducibility](#reproducibility) lists each item, what was tested, and each machine's versions and GPUs, the H100 nodes of Snellius for gpt-oss-120b included.
 
@@ -37,10 +37,14 @@ The script refuses to overwrite a file whose content differs, unless it gets `--
 | `scripts/thesis/` | The four thesis scripts, unchanged | thesis repo |
 | `scripts/rs_score_responses.py` | Response judge with the GPT-5.4 call and the local open judges | Step 2 |
 | `scripts/build_frozen_inputs.py` | Step 1 freeze | Step 1 |
+| `scripts/qc_scores.py` | Quality checks per open judge; `--sample` draws check 5's blind disagreement cases | Step 5 |
 | `results/thesis/rs_chi2_results.xlsx` | Thesis chi-square output | thesis `data and scripts/` |
 | `results/step2_smoke/` | Three-row test runs for each judge backend | Step 2 |
 | `results/step3_pilot/` | Pilot: gpt-oss-20b, Inkling 2 Mini and gpt-oss-120b (`gptoss/`, run as `gptoss-greedy`) on 20 responses (5 posts × 4 evaluated models), temperature 0 | Step 3 |
 | `results/step3_pilot_temp1/` | Inkling 2 Mini's pilot repeated at temperature 1.0, plus the 7 responses that looped at temperature 0 and a same-seed repeat; gpt-oss-120b's pilot at temperature 1.0 (`gptoss/`, `gptoss_repeat/`) | Step 3 |
+| `results/qc_{gptoss,inkling-2-mini}.md` | Quality checks 1–5 per open judge | Step 5 |
+| `results/qc_{gptoss,inkling-2-mini}_ungrounded.csv` | Evidence quotes that failed the grounding check, with their missing pieces | Step 5 |
+| `results/qc_disagreements/` | Check 5: blind case packets, their key, the readings, and the sort of GPT-5.4's `maladaptive_belief_validation` quotes | Step 5 |
 | `slurm/` | Snellius job files for gpt-oss-120b: setup, pilot, full run. Ignored by git (see [Running on Snellius](#running-on-snellius-slurm)) | Steps 3, 4 |
 | `SHA256SUMS` | Checksums of the 24 frozen files | built |
 
