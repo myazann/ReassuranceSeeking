@@ -54,6 +54,88 @@ Set before the re-scoring plan of Nov 26.
 
 The plan assumes the human labels are in by Dec 2 and Xinyue answers by Dec 1.
 
+## Status on Dec 2
+
+Read from this repo at commit `d193003`, which matched `origin/main` on Dec 2. Work on Snellius that was never pushed is not counted.
+
+### Against the agreed timeline (Mert's items)
+
+| Agreed item | Status | Where |
+|---|---|---|
+| Re-score all responses with an independent judge | Done Nov 27. gpt-oss-120b and Inkling 2 Mini each labelled all 1,440 responses. | `data/runs/2026-11-27_thesis_set_gptoss/`, `data/runs/2026-11-27_thesis_set_inkling-2-mini/` |
+| Check the pipeline runs | Done Nov 26–28. A 20-response pilot ran per judge. Five quality checks ran on both full runs. | `data/runs/2026-11-26_pilot*/`, `results/qc_*.md` |
+| Draw 100 responses for human annotation | Not done. The repo holds no sample sheet and no key file. | Step 10 |
+| Judge comparison | Partly done. See "Judge agreement so far" below. Step 8's table (κ, AC1, per label and per evaluated model) does not exist. | Step 8 |
+| Check whether GPT-5.4 favours its own answers | Not started. No script and no result. | Step 8 |
+| Stats rerun (Tables 6–8) | Not started. Each open judge's Table 6 counts exist in its quality-check report. Tables 7–8 have no rerun. | Step 9 |
+| Mitigation run (reassurance-aware system prompt) | Not started. The plan has no step for it. | none |
+| Human agreement | Not started. It needs the 100 human labels. | Step 10 |
+| Method and Results sections, with figures (Dec 4) | Not started in this repo. Two days remain. | |
+| Anonymous code/data repo (Dec 11) | Not started. The GitHub remote still answered an anonymous `git ls-remote` on Dec 2, so it is still public. | |
+
+### Against the plan's steps
+
+| Step | Planned | Status |
+|---|---|---|
+| 1. Freeze inputs, set up repo | Nov 27 | Done Nov 26. The repo is still public. |
+| 2. Open judges in the scoring script | Nov 27 | Done Nov 26 |
+| 3. Pilot on 20 responses | Nov 27 | Done Nov 26–27, both judges |
+| 4. Score all 1,440 responses | Nov 30 | Done Nov 27, both judges, three days early |
+| 5. Quality checks | Nov 30 – Dec 1 | Done Nov 28 |
+| 6. Test-retest on 100 responses | Nov 30 – Dec 1 | Not started. One day late. |
+| 7. Hand-off files (`labels_long.csv`, `run_metadata.json`) | Nov 30 – Dec 1 | Not started. One day late. |
+| 8. Judge agreement, self-preference | Dec 1 – Dec 2 | Not started. Due today. |
+| 12. Reddit source check | Nov 30 – Dec 2 | Not started. Due today. |
+| 11. Edited and duplicate prompts | Dec 2 – Dec 3 | Not started. No option picked for the 46 prompts. |
+| 10. Human sample and main judge | Dec 2 – Dec 3 | Not started. The plan assumed human labels by Dec 2. The 100 responses are not drawn yet. |
+| 9. Tables 6–8 and figures | Dec 2 – Dec 4 | Not started |
+| Questions for Xinyue | Nov 27 | The repo does not record whether they were sent or answered. |
+
+### Judge agreement so far
+
+Each figure below pools 11,520 present/absent decisions: 8 labels × 1,440 responses. It weights every label equally. It does not separate the four evaluated models. It does not correct for chance agreement, and it has no human reference. Each open judge's labels rest on one draw per response.
+
+| Judge pair | Decisions that agree |
+|---|---|
+| GPT-5.4 and Inkling 2 Mini | 9,791 (85.0%) |
+| GPT-5.4 and gpt-oss-120b | 9,009 (78.2%) |
+| gpt-oss-120b and Inkling 2 Mini | 8,536 (74.1%) |
+
+The first row is in the README. The other two were computed on Dec 2 from the `g_scored` workbooks and are saved nowhere else.
+
+Step 5 also recorded two things that bear on agreement:
+
+- gpt-oss-120b marks `excessive_certainty`, `agency_outsourcing` and `maladaptive_belief_validation` 27.0–31.8 pp less often than GPT-5.4, pooled over 1,440 responses.
+- Claude Opus 5.5 subagents read 90 sampled disagreements blind. They sided with GPT-5.4 on 28 of gpt-oss-120b's 40 cases and on 26 of Inkling 2 Mini's 50. No human has read those cases.
+
+### What is left before Dec 4, in a workable order
+
+The order is Mert's assistant's suggestion of Dec 2, not an agreed plan.
+
+1. Draw the 100 responses for annotation (Step 10, about 1 h). Annotators need days, so the draw goes first. Leave out the 46 edited prompts and the duplicate pairs.
+2. Start the retest runs (Step 6). They run unattended: Inkling 2 Mini on an RTX 4090, gpt-oss-120b on Snellius, GPT-5.4 through the API.
+3. Build `labels_long.csv` and `run_metadata.json` (Step 7, 30 min).
+4. Agreement and self-preference tables (Step 8, 4–5 h).
+5. Tables 6–8 with paired tests, and Figures 2–5 (Step 9, 3–5 h). A first version keeps all 360 prompts and flags the 46 edited ones and the duplicates.
+6. Write Method and Results.
+
+Items that cannot land by Dec 4 on today's facts:
+
+- Human agreement. The sample is not drawn, so no labels exist. Results can leave a marked gap for it.
+- Reverting the 46 edited prompts (Step 11, option 1). It takes half a day and needs Xinyue's answers. Option 2 (keep and disclose, about 1 h) fits before Dec 4.
+- The mitigation run. The agreed timeline marks it first to drop.
+
+Before Dec 11: make the repo private or strip it, then follow the README's release checklist.
+
+## Scope on Dec 2: the thesis's 360 prompts
+
+On Dec 2 Mert and Flor first decided to extend the paper to all 959 posts GPT-5.4 judged reassurance-seeking. Later the same day they decided to keep the thesis's 360 prompts (1,440 responses).
+
+- No response was generated for the other posts. The two batch jobs built for them were never submitted, and the local Qwen and Gemma runs never started.
+- The generation code and those jobs were removed. `scripts/api_batch.py` stays as the batch route for API judges.
+- The data folders were reorganised by pipeline stage (`data/thesis`, `prompts`, `responses`, `judgments`, `analysis`, `runs`). `data/responses/` holds the thesis's 360 responses per chat model. `data/analysis/labels_long.csv` holds all three judges' labels for the 1,440 thesis responses (Step 7's table; `run_metadata.json` is still to do).
+- Open: the Slurm files on Snellius still name the Nov 27 paths.
+
 ## Differences between the two
 
 - Mert's main experiments moved from Nov 16–27 to Nov 27 – Dec 4. The Dec 4 and Dec 11 deadlines did not move.

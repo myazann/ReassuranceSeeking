@@ -6,10 +6,10 @@ What it does:
      The thesis scripts go to scripts/thesis/; working versions live in scripts/.
   2. Extracts SYSTEM_PROMPT from rs_score_responses.py byte for byte into
      prompts/response_judge_v1.md (read with `ast`; the script is not imported).
-  3. Writes label-free judge inputs data/inputs/responses_{1..4}.xlsx with only
-     post_id, domain, raw_text, model_response, and checks them cell for cell.
-  4. Writes data/post_id_map.csv: thesis post_id (P-001..P-360) next to the older
-     ID found in the archive copies (data/archive/scored_*.xlsx).
+  3. Writes the label-free judge inputs data/responses/<model>.xlsx, one per chat model, with
+     only post_id, domain, raw_text, model_response, and checks them cell for cell.
+  4. Writes data/prompts/post_id_map.csv: thesis post_id (P-001..P-360) next to the older
+     ID found in the older copies (data/thesis/older_ids/).
   5. Writes SHA256SUMS (checkable with `sha256sum -c SHA256SUMS`) for frozen data.
 
 Existing files are never overwritten with different content unless --force is given.
@@ -38,18 +38,18 @@ COPIES = {
     f"{SD}/gpt_judge.py": "scripts/thesis/gpt_judge.py",
     f"{SD}/human_kappa.py": "scripts/thesis/human_kappa.py",
     f"{SD}/rs_chi2_significance.py": "scripts/thesis/rs_chi2_significance.py",
-    f"{SD}/g_scored_1.xlsx": "data/scored_gpt54/g_scored_1.xlsx",
-    f"{SD}/g_scored_2.xlsx": "data/scored_gpt54/g_scored_2.xlsx",
-    f"{SD}/g_scored_3.xlsx": "data/scored_gpt54/g_scored_3.xlsx",
-    f"{SD}/g_scored_4.xlsx": "data/scored_gpt54/g_scored_4.xlsx",
-    "scored_gpt.xlsx": "data/archive/scored_gpt.xlsx",
-    "scored_claude.xlsx": "data/archive/scored_claude.xlsx",
-    "scored_qwen.xlsx": "data/archive/scored_qwen.xlsx",
-    "scored_gemma.xlsx": "data/archive/scored_gemma.xlsx",
-    f"{SD}/defense_XinyueWang.pptx": "data/archive/defense_XinyueWang.pptx",
-    f"{SD}/post_with_gpt_judge.xlsx": "data/raw/post_with_gpt_judge.xlsx",
-    f"{SD}/compare_anno.xlsx": "data/raw/compare_anno.xlsx",
-    f"{SD}/generation_parameters.md": "data/raw/generation_parameters.md",
+    f"{SD}/g_scored_1.xlsx": "data/thesis/gpt54_labels/gpt-5.4.xlsx",
+    f"{SD}/g_scored_2.xlsx": "data/thesis/gpt54_labels/claude-sonnet-4.6.xlsx",
+    f"{SD}/g_scored_3.xlsx": "data/thesis/gpt54_labels/qwen-3.6-27b.xlsx",
+    f"{SD}/g_scored_4.xlsx": "data/thesis/gpt54_labels/gemma-4-31b-it.xlsx",
+    "scored_gpt.xlsx": "data/thesis/older_ids/gpt-5.4.xlsx",
+    "scored_claude.xlsx": "data/thesis/older_ids/claude-sonnet-4.6.xlsx",
+    "scored_qwen.xlsx": "data/thesis/older_ids/qwen-3.6-27b.xlsx",
+    "scored_gemma.xlsx": "data/thesis/older_ids/gemma-4-31b-it.xlsx",
+    f"{SD}/defense_XinyueWang.pptx": "data/thesis/defense_XinyueWang.pptx",
+    f"{SD}/post_with_gpt_judge.xlsx": "data/thesis/posts_2080_with_rs_judgment.xlsx",
+    f"{SD}/compare_anno.xlsx": "data/thesis/human_rs_annotation_100_posts.xlsx",
+    f"{SD}/generation_parameters.md": "data/thesis/generation_parameters.md",
     f"{SD}/rs_chi2_results.xlsx": "results/thesis/rs_chi2_results.xlsx",
 }
 
@@ -62,18 +62,23 @@ MODELS = {
 }
 INPUT_COLS = ["post_id", "domain", "raw_text", "model_response"]
 N_ROWS = 360
+# file number -> label-free judge input of that chat model, named as in scripts/layout.py
+RESPONSES = {
+    1: "data/responses/gpt-5.4.xlsx",
+    2: "data/responses/claude-sonnet-4.6.xlsx",
+    3: "data/responses/qwen-3.6-27b.xlsx",
+    4: "data/responses/gemma-4-31b-it.xlsx",
+}
 
 PROMPT_PATH = "prompts/response_judge_v1.md"
-ID_MAP_PATH = "data/post_id_map.csv"
+ID_MAP_PATH = "data/prompts/post_id_map.csv"
 SUMS_PATH = "SHA256SUMS"
-# SHA256SUMS covers the frozen files only; new judges' outputs under data/scored_<judge>/ stay out
+# SHA256SUMS covers the frozen files only; judgments, analysis tables and runs stay out
 SUMS_PREFIXES = (
-    "data/archive/",
-    "data/inputs/",
-    "data/raw/",
-    "data/scored_gpt54/",
-    "data/post_id_map.csv",
-    "data/rs_prompt_provenance.xlsx",
+    "data/thesis/",
+    *RESPONSES.values(),
+    "data/prompts/post_id_map.csv",
+    "data/prompts/prompt_provenance.xlsx",
     "prompts/",
     "results/thesis/",
     "scripts/thesis/",
@@ -169,7 +174,7 @@ def main() -> None:
         for c in INPUT_COLS:
             # openpyxl stores a string starting with '=' as a formula
             assert not inp[c].astype(str).str.startswith("=").any(), f"g_scored_{n}.{c}: '=' cell"
-        rel = f"data/inputs/responses_{n}.xlsx"
+        rel = RESPONSES[n]
         # openpyxl stamps the time into each workbook, so compare an existing file by its cells
         if (REPO / rel).exists() and pd.read_excel(REPO / rel).equals(inp):
             status = "same"
@@ -209,7 +214,7 @@ def main() -> None:
 
     print("\nFor the README:")
     for rel, h in sums:
-        if rel.startswith("data/scored_gpt54/") or rel == PROMPT_PATH:
+        if rel.startswith("data/thesis/gpt54_labels/") or rel == PROMPT_PATH:
             print(f"  {h}  {rel}")
 
 

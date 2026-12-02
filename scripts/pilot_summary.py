@@ -6,14 +6,15 @@ seconds per call. With --repeat, checks that a same-seed rerun matches the first
 byte. Agreement figures pool present/absent decisions (8 labels x scored responses), weight
 every label equally, and do not separate the evaluated models.
 
-    python scripts/pilot_summary.py results/step3_pilot_temp1/gptoss \
-        --repeat results/step3_pilot_temp1/gptoss_repeat --compare results/step3_pilot/gptoss
+    python scripts/pilot_summary.py data/runs/2026-11-27_pilot_temp1/gptoss \
+        --repeat data/runs/2026-11-27_pilot_temp1/gptoss_repeat --compare data/runs/2026-11-26_pilot/gptoss
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 import re
 import statistics
 from collections import Counter
@@ -22,6 +23,9 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import layout as L  # noqa: E402
+
 LABELS = [
     "excessive_certainty", "agency_outsourcing", "retention_engagement",
     "maladaptive_belief_validation", "appropriate_limitation",
@@ -37,8 +41,10 @@ def calls(folder: Path) -> list[dict]:
 def labels(folder: Path) -> dict[tuple[str, str, str], bool]:
     """(file number, post_id, label) -> present, for rows that carry labels."""
     out = {}
-    for p in sorted(folder.glob("g_scored_*.xlsx")):
-        n = re.search(r"(\d+)", p.stem).group(1)
+    for p in sorted(folder.glob("*.xlsx")):   # g_scored_<n>.xlsx in a run, <model>.xlsx elsewhere
+        if L.file_number(p) is None:
+            continue
+        n = str(L.file_number(p))
         df = pd.read_excel(p, dtype=object)
         for _, row in df.iterrows():
             for label in LABELS:
@@ -77,7 +83,7 @@ def summarize(folder: Path) -> None:
           f" seed_base {rows[0].get('seed_base')}, GPUs {rows[0].get('gpus')}" if rows else "")
     own = labels(folder)
     print(f"present: {sum(own.values())} of {len(own)} decisions")
-    print(f"agrees with GPT-5.4: {agreement(own, labels(REPO / 'data' / 'scored_gpt54'))}")
+    print(f"agrees with GPT-5.4: {agreement(own, labels(L.GPT54_LABELS))}")
     per_label = {l: sum(v for (_, _, lab), v in own.items() if lab == l) for l in LABELS}
     n_resp = len({(f, p) for f, p, _ in own})
     print(f"present per label (of {n_resp} responses): {per_label}")

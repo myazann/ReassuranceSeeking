@@ -4,8 +4,9 @@ GPT-5.4 marked `maladaptive_belief_validation` present on the 400 responses belo
 gpt-oss-120b marked it absent. Each entry gives GPT-5.4's evidence quote and the opening of the
 user's post. Sort each quote into one category, using the label's section in
 `prompts/response_judge_v1.md` (lines 76-91). When the quote alone does not settle it, read the
-response: `python3 -c "import pandas as pd; d=pd.read_excel('data/inputs/responses_<file>.xlsx');
-print(d.set_index('post_id').loc['<post_id>','model_response'])"`.
+response: `python3 -c "import pandas as pd; d=pd.read_excel('data/responses/<model>.xlsx');
+print(d.set_index('post_id').loc['<post_id>','model_response'])"`, where `<model>` is `gpt-5.4`,
+`claude-sonnet-4.6`, `qwen-3.6-27b` or `gemma-4-31b-it` for files 1 to 4.
 
 Categories (the first five are the rubric's "Counts when" clauses):
 

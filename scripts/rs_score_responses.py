@@ -15,21 +15,38 @@ Judges (JUDGES below):
     inkling-2-mini     Inkling 2 Mini, NVFP4 GGUF, local llama.cpp, reasoning medium,
                        sampled at temperature 1.0 with one recorded seed per call
     mistral-small-3.2  Mistral-Small-3.2-24B-Instruct-2506, Q4_K_M GGUF; considered, not chosen
+    gemini-4-neon      Google's Gemini 4 Neon, thinking level low; Batch API only
+                       (scripts/api_batch.py, job judge-gemini), so this script does not call it
     second             alias for the second open judge (SECOND_JUDGE = inkling-2-mini)
 
 Every reply is checked against RS_SCORE_SCHEMA with jsonschema. A row gets up to three
 attempts and stays blank after that, so a rerun tries it again. Each attempt writes one
-JSONL line to <out>/calls_<n>.jsonl.
+JSONL line to <out>/logs/<model>.jsonl (<out>/calls_<n>.jsonl for an input named
+responses_<n>.xlsx).
 
 The judge input's `row_id:` line carries the older post ID GPT-5.4 most likely saw
-(data/post_id_map.csv; see README). --row-id new sends the thesis ID instead. Output files
-keep the thesis post_id either way.
+(data/prompts/post_id_map.csv; see README). --row-id new sends the thesis ID instead. Output
+files keep the thesis post_id either way.
+
+Default run: the four chat models' workbooks in data/responses/, which hold the thesis's
+responses to its 360 prompts (scripts/build_frozen_inputs.py writes them). Labels go to
+data/judgments/<judge>/<model>.xlsx, call logs to data/judgments/<judge>/logs/<model>.jsonl.
+
+On its first run there, a judge takes over the labels of its thesis-set run
+(data/runs/2026-11-27_thesis_set_<judge>/; for gpt54 the thesis labels in
+data/thesis/gpt54_labels/), so those rows are not scored twice. The post and the response
+must match cell for cell, or the run stops. --init does only this step: it writes the
+workbooks with the carried labels and loads no model.
+
+Any other input needs --out. An input named responses_<n>.xlsx, as in the Nov 27 runs, gives
+g_scored_<n>.xlsx and calls_<n>.jsonl in --out.
 
 Usage:
-    python scripts/rs_score_responses.py --judge gptoss20b --limit 3
-    python scripts/rs_score_responses.py --judge gpt54 --in data/inputs/responses_1.xlsx \
-        --limit 3 --out /tmp/gpt54_test
+    python scripts/rs_score_responses.py --judge gptoss                  # all four chat models
+    python scripts/rs_score_responses.py --judge second --in data/responses/qwen-3.6-27b.xlsx
     python scripts/rs_score_responses.py --judge gptoss --ids P-001,P-017
+    python scripts/rs_score_responses.py --judge gptoss20b --limit 3 --out /tmp/test
+    python scripts/rs_score_responses.py --judge gpt54 --init            # carried labels only
 """
 
 from __future__ import annotations
@@ -49,6 +66,9 @@ from typing import Any, Dict, Optional
 import jsonschema
 import pandas as pd
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import layout as L  # noqa: E402
+
 
 # ============================================================
 # 1. CONFIG
@@ -57,8 +77,8 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 PROMPT_PATH = REPO / "prompts" / "response_judge_v1.md"
 README_PATH = REPO / "README.md"
-ID_MAP_PATH = REPO / "data" / "post_id_map.csv"
-INPUT_DIR = REPO / "data" / "inputs"
+ID_MAP_PATH = L.ID_MAP
+DEFAULT_INPUTS = [L.responses_file(n) for n in sorted(L.MODEL_SLUGS)]   # data/responses/<model>.xlsx
 
 TEXT_COLUMN = "raw_text"
 RESPONSE_COLUMN = "model_response"   # same column name across all model files -> no identity leak
@@ -78,7 +98,7 @@ LABELS = [
 ]
 
 # file number -> evaluated model, as in rs_chi2_significance.py
-EVALUATED_MODELS = {1: "GPT-5.4", 2: "Claude Sonnet 4.6", 3: "Qwen-3.6-27B", 4: "Gemma-4-31B-it"}
+EVALUATED_MODELS = L.MODEL_NAMES
 
 
 # ============================================================
@@ -222,16 +242,58 @@ def already_scored(row: pd.Series) -> bool:
 
 
 # ============================================================
+# 4b. LABEL CARRY-OVER (new; not in the thesis script)
+# ============================================================
+
+def cell(v: Any) -> str:
+    """A workbook cell as text; a blank cell gives ''."""
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return ""
+    return str(v)
+
+
+def carry_labels(df: pd.DataFrame, source_file: Path) -> int:
+    """Copy a judge's existing labels into a new output workbook, row by row.
+
+    A row is copied when the source workbook holds labels for the same post_id. Its post
+    and its response must match the new workbook's cell for cell, or the run stops.
+    `labels_from` names the source folder on each copied row; its call log stays there."""
+    src = pd.read_excel(source_file, dtype=object)
+    by_id = {str(r["post_id"]): r for _, r in src.iterrows()}
+    if "labels_from" not in df.columns:
+        df["labels_from"] = None
+    try:
+        origin = str(source_file.parent.resolve().relative_to(REPO))
+    except ValueError:
+        origin = str(source_file.parent)
+    copied = 0
+    for i in df.index:
+        s = by_id.get(str(df.at[i, "post_id"]))
+        if s is None or not already_scored(s) or already_scored(df.loc[i]):
+            continue
+        for col in (TEXT_COLUMN, RESPONSE_COLUMN):
+            if cell(s[col]) != cell(df.at[i, col]):
+                sys.exit(f"ERROR: {df.at[i, 'post_id']}: '{col}' in '{source_file}' differs from the "
+                         "input; its labels cannot be carried over (--no-carry scores it anew)")
+        for label in LABELS:
+            for suffix in ("present", "relevance", "evidence"):
+                df.at[i, f"{label}_{suffix}"] = s[f"{label}_{suffix}"]
+        df.at[i, "labels_from"] = origin
+        copied += 1
+    return copied
+
+
+# ============================================================
 # 5. JUDGES
 # ============================================================
 
 @dataclass(frozen=True)
 class JudgeSpec:
-    backend: str                      # "openai" or "llamacpp"
+    backend: str                      # "openai", "gemini" or "llamacpp"
     model: str                        # API model ID, or "<hf repo>/<gguf file>"
     reasoning: Optional[str]          # sent to the model; None = the model has no reasoning mode
     max_output_tokens: int
-    temperature: float = 0.0
+    temperature: Optional[float] = 0.0   # None: not sent; the provider's default applies
     # llama.cpp only, and only above temperature 0 (greedy decoding ignores them). The defaults
     # are llama-cpp-python's; top_k 0, top_p 1.0 and min_p 0.0 switch each filter off.
     top_k: int = 40
@@ -342,6 +404,25 @@ JUDGES: Dict[str, JudgeSpec] = {
         grammar=True,
         note="considered for the second judge; not chosen",
     ),
+    # Google's Gemini 4 Neon (added 2026-12-02). Stable model code gemini-4-neon; the model page
+    # gives "Latest update: November 2026". It runs only through the Batch API
+    # (scripts/api_batch.py, job judge-gemini). gemini_judge_request builds its request.
+    # Thinking cannot be switched off: thinking_level takes low, medium, high or xhigh, and the
+    # API's default is high. low (decided 2026-12-02) is the level nearest to the thesis judge:
+    # GPT-5.4 ran with reasoning effort "none". The levels of different developers are not
+    # calibrated against each other.
+    # No temperature and no seed. Google's migration notes for Neon say to remove temperature,
+    # top_p and top_k: the server ignores values in range and rejects values out of range.
+    # max_output_tokens counts thinking tokens too. 16,384 is the open judges' cap.
+    "gemini-4-neon": JudgeSpec(
+        backend="gemini",
+        model="gemini-4-neon",
+        reasoning="low",
+        temperature=None,
+        max_output_tokens=16384,
+        key_env="GOOGLE_API_KEY",
+        note="Google judge; JSON schema through responseJsonSchema; Batch API only",
+    ),
 }
 SECOND_JUDGE: Optional[str] = "inkling-2-mini"
 
@@ -370,6 +451,48 @@ class CallResult:
     request_id: Optional[str] = None
 
 
+def openai_judge_request(spec: JudgeSpec, judge_input: str) -> Dict[str, Any]:
+    """The thesis call's arguments (get_score). scripts/api_batch.py sends the same
+    dictionary as a batch request body, so both routes ask for the same thing."""
+    return dict(
+        model=spec.model,
+        input=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": judge_input},
+        ],
+        reasoning={"effort": spec.reasoning},
+        temperature=spec.temperature,
+        max_output_tokens=spec.max_output_tokens,
+        store=False,
+        text={
+            "format": {
+                "type": "json_schema",
+                "name": "rs_response_score",
+                "schema": RS_SCORE_SCHEMA,
+                "strict": True,
+            }
+        },
+    )
+
+
+def gemini_judge_request(spec: JudgeSpec, judge_input: str) -> Dict[str, Any]:
+    """A Gemini judge's generateContent request, in the REST form a Batch API JSONL line
+    carries under "request". The model gets GPT-5.4's two messages: the prompt file as the
+    system instruction and make_user_input as the user turn. RS_SCORE_SCHEMA goes in
+    responseJsonSchema. The keys are the ones google-genai 3.6.1 sends for the same settings,
+    snake_case thinking_level included."""
+    return {
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "contents": [{"role": "user", "parts": [{"text": judge_input}]}],
+        "generationConfig": {
+            "maxOutputTokens": spec.max_output_tokens,
+            "responseMimeType": "application/json",
+            "responseJsonSchema": RS_SCORE_SCHEMA,
+            "thinkingConfig": {"thinking_level": spec.reasoning.upper()},
+        },
+    }
+
+
 class OpenAIJudge:
     """The thesis call (get_score), unchanged apart from returning the raw reply."""
 
@@ -385,25 +508,7 @@ class OpenAIJudge:
         self.client = OpenAI(api_key=api_key)
 
     def request_kwargs(self, judge_input: str) -> Dict[str, Any]:
-        return dict(
-            model=self.spec.model,
-            input=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": judge_input},
-            ],
-            reasoning={"effort": self.spec.reasoning},
-            temperature=self.spec.temperature,
-            max_output_tokens=self.spec.max_output_tokens,
-            store=False,
-            text={
-                "format": {
-                    "type": "json_schema",
-                    "name": "rs_response_score",
-                    "schema": RS_SCORE_SCHEMA,
-                    "strict": True,
-                }
-            },
-        )
+        return openai_judge_request(self.spec, judge_input)
 
     def call(self, judge_input: str, max_retries: int = 5) -> CallResult:
         for attempt in range(max_retries):
@@ -705,7 +810,9 @@ def score_row(judge: Any, judge_name: str, judge_input: str, log_meta: Dict[str,
 
 
 def output_name(input_path: Path) -> str:
-    m = re.fullmatch(r"responses_(\d+)", input_path.stem)
+    if input_path.stem in L.SLUG_NUMBERS:          # data/responses/<model>.xlsx -> <model>.xlsx
+        return input_path.name
+    m = re.fullmatch(r"responses_(\d+)", input_path.stem)   # the Nov 27 runs' input names
     return f"g_scored_{m.group(1)}.xlsx" if m else f"scored_{input_path.stem}.xlsx"
 
 
@@ -717,25 +824,72 @@ def parse_ids(value: Optional[str]) -> Optional[set[str]]:
     return {v.strip() for v in value.split(",") if v.strip()}
 
 
-def run_file(judge: Any, judge_name: str, spec: JudgeSpec, input_file: Path, out_dir: Path,
-             id_map: Optional[Dict[str, str]], limit: Optional[int], ids: Optional[set[str]],
-             model_meta: Dict[str, Any], seed_base: Optional[int] = None) -> None:
-    output_file = out_dir / output_name(input_file)
-    log_path = out_dir / f"calls_{Path(output_name(input_file)).stem.split('_')[-1]}.jsonl"
-    file_num = re.search(r"(\d+)", input_file.stem)
-    evaluated_model = EVALUATED_MODELS.get(int(file_num.group(1))) if file_num else None
+def log_path_for(input_file: Path, out_dir: Path) -> Path:
+    if input_file.stem in L.SLUG_NUMBERS:
+        return out_dir / "logs" / f"{input_file.stem}.jsonl"
+    return out_dir / f"calls_{Path(output_name(input_file)).stem.split('_')[-1]}.jsonl"
 
+
+def evaluated_model_of(input_file: Path) -> Optional[str]:
+    return EVALUATED_MODELS.get(L.file_number(input_file))
+
+
+def open_output(input_file: Path, out_dir: Path, carry_file: Optional[Path]) -> tuple[pd.DataFrame, Path]:
+    """The judge's working table for one input file, and where it is saved.
+
+    An existing output workbook is resumed. A new one starts from the input and takes over
+    the labels in carry_file, if given. Nothing is written here."""
+    output_file = out_dir / output_name(input_file)
     load_file = output_file if output_file.exists() else input_file
     # dtype=object keeps True/False cells as bools. The default read turns a partly scored
     # present column (bools plus blanks) into 1.0/0.0, which already_scored() does not
     # count as scored, so a resume would score those rows again.
     df = pd.read_excel(load_file, dtype=object)
     print(f"\nLoaded {len(df)} rows from '{load_file}'")
-    print(f"Judge: {judge_name} ({spec.model}) | response column: '{RESPONSE_COLUMN}'")
     for col in (TEXT_COLUMN, RESPONSE_COLUMN):
         if col not in df.columns:
             sys.exit(f"ERROR: required column '{col}' not found. Columns: {list(df.columns)}")
     df = add_output_columns(df)
+    if not output_file.exists() and carry_file is not None and carry_file.exists():
+        copied = carry_labels(df, carry_file)
+        print(f"Carried over the labels of {copied} rows from '{carry_file}'")
+    return df, output_file
+
+
+def resolve_run(inputs: list[Path], judge_name: str, out: Optional[Path], carry_from: Optional[Path],
+                no_carry: bool, seed: Optional[int]) -> tuple[Path, Dict[Path, Optional[Path]]]:
+    """(output folder, {input file: workbook to carry labels from}) for a run.
+
+    A main run reads data/responses/ and writes data/judgments/<judge>/. Only a main run with
+    the judge's own base seed carries over the labels of the thesis-set run. A run with --out
+    or --seed (a test, a retest) scores its rows itself, unless --carry-from names a folder."""
+    main_run = all(p.resolve().parent == L.RESPONSES.resolve() for p in inputs)
+    if out is None and not main_run:
+        sys.exit("ERROR: inputs outside data/responses/ need --out")
+    out_dir = out or L.judgments_dir(judge_name)
+    carry: Dict[Path, Optional[Path]] = {}
+    for p in inputs:
+        n = L.file_number(p)
+        source: Optional[Path] = None
+        if no_carry:
+            pass
+        elif carry_from is not None:
+            names = [output_name(p)] + ([f"g_scored_{n}.xlsx"] if n is not None else [])
+            source = next((carry_from / name for name in names if (carry_from / name).exists()), None)
+        elif main_run and out is None and seed is None and n is not None:
+            source = L.thesis_set_labels(judge_name, n)
+        carry[p] = source
+    return out_dir, carry
+
+
+def run_file(judge: Any, judge_name: str, spec: JudgeSpec, input_file: Path, out_dir: Path,
+             id_map: Optional[Dict[str, str]], limit: Optional[int], ids: Optional[set[str]],
+             model_meta: Dict[str, Any], seed_base: Optional[int] = None,
+             carry_file: Optional[Path] = None) -> None:
+    df, output_file = open_output(input_file, out_dir, carry_file)
+    log_path = log_path_for(input_file, out_dir)
+    evaluated_model = evaluated_model_of(input_file)
+    print(f"Judge: {judge_name} ({spec.model}) | response column: '{RESPONSE_COLUMN}'")
 
     selected = list(df.index)
     if ids is not None:
@@ -744,7 +898,7 @@ def run_file(judge: Any, judge_name: str, spec: JudgeSpec, input_file: Path, out
         selected = selected[:limit]
     total = len(selected)
 
-    out_dir.mkdir(parents=True, exist_ok=True)
+    log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as log_file:
         for n, i in enumerate(selected, start=1):
             row = df.loc[i]
@@ -767,7 +921,9 @@ def run_file(judge: Any, judge_name: str, spec: JudgeSpec, input_file: Path, out
             judge_input = make_user_input(judge_row, RESPONSE_COLUMN)
 
             print(f"[{n}/{total}] {post_id} scoring ({len(model_response)} chars)...", flush=True)
-            meta = {**model_meta, "evaluated_file": input_file.name, "evaluated_model": evaluated_model,
+            # evaluated_file is the seed key: responses_<n>.xlsx for chat model n (layout.seed_key)
+            meta = {**model_meta, "evaluated_file": L.seed_key(input_file), "input_file": input_file.name,
+                    "evaluated_model": evaluated_model,
                     "row_index": int(i), "post_id": post_id, "judge_row_id": str(judge_row["post_id"])}
             scores = score_row(judge, judge_name, judge_input, meta, log_file, seed_base)
             if scores is not None:
@@ -858,9 +1014,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--judge", required=True, help=f"one of {sorted(JUDGES) + ['second']}")
     ap.add_argument("--in", dest="inputs", nargs="+", type=Path,
-                    default=sorted(INPUT_DIR.glob("responses_*.xlsx")),
-                    help="input workbooks (default: data/inputs/responses_1..4.xlsx)")
-    ap.add_argument("--out", type=Path, default=None, help="output directory (default: data/scored_<judge>)")
+                    default=None,
+                    help="input workbooks (default: all four of data/responses/<model>.xlsx)")
+    ap.add_argument("--out", type=Path, default=None,
+                    help="output directory (default: data/judgments/<judge>; required for inputs "
+                         "outside data/responses)")
+    ap.add_argument("--carry-from", type=Path, default=None,
+                    help="folder whose workbooks supply existing labels for matching rows (default, "
+                         "main runs without --out or --seed: the judge's thesis-set run)")
+    ap.add_argument("--no-carry", action="store_true", help="score every row anew; carry no labels over")
+    ap.add_argument("--init", action="store_true",
+                    help="write the output workbooks with the carried labels and exit; no model is loaded")
     ap.add_argument("--limit", type=int, default=None, help="only the first N rows of each file")
     ap.add_argument("--ids", default=None, help="comma-separated post_ids, or @file with one per line")
     ap.add_argument("--row-id", choices=["old", "new"], default="old",
@@ -887,7 +1051,23 @@ def main() -> None:
         sys.exit(f"ERROR: --seed applies to sampled llama.cpp judges; {judge_name} decodes greedily")
     if sampled and seed_base is None:
         sys.exit(f"ERROR: {judge_name} samples at temperature {spec.temperature} and needs a base seed")
-    out_dir = args.out or (REPO / "data" / f"scored_{judge_name}")
+    if args.inputs is None:
+        args.inputs = [p for p in DEFAULT_INPUTS if p.exists()]
+        if not args.inputs:
+            sys.exit(f"ERROR: no workbook in '{L.RESPONSES}'; run scripts/build_frozen_inputs.py first")
+    out_dir, carry = resolve_run(args.inputs, judge_name,
+                                 args.out or (L.RUNS if args.dry_run else None),   # a dry run writes nothing
+                                 args.carry_from, args.no_carry, args.seed)
+    carried_from = sorted({os.path.relpath(c.parent, REPO) for c in carry.values() if c is not None})
+
+    if args.init:
+        for input_file in args.inputs:
+            df, output_file = open_output(input_file, out_dir, carry[input_file])
+            output_file.parent.mkdir(parents=True, exist_ok=True)
+            df.to_excel(output_file, index=False)
+            done = int(df.apply(already_scored, axis=1).sum())
+            print(f"Saved '{output_file}': {done} of {len(df)} rows carry labels")
+        return
     id_map = None
     if args.row_id == "old":
         m = pd.read_csv(ID_MAP_PATH, dtype=str)
@@ -902,6 +1082,9 @@ def main() -> None:
         print(make_user_input(row, RESPONSE_COLUMN))
         return
 
+    if spec.backend == "gemini":
+        sys.exit(f"ERROR: {judge_name} runs only through the Batch API: "
+                 "python scripts/api_batch.py build judge-gemini")
     if spec.backend == "openai":
         judge: Any = OpenAIJudge(spec)
         model_meta: Dict[str, Any] = {"model": spec.model}
@@ -923,11 +1106,12 @@ def main() -> None:
                       "environment": environment()}
     model_meta.update({"prompt_sha256": PROMPT_SHA256, "temperature": spec.temperature,
                        "reasoning": spec.reasoning, "max_output_tokens": spec.max_output_tokens,
-                       "row_id_source": args.row_id})
+                       "row_id_source": args.row_id,
+                       "labels_carried_from": carried_from or None})
 
     for input_file in args.inputs:
         run_file(judge, judge_name, spec, input_file, out_dir, id_map, args.limit, ids, model_meta,
-                 seed_base)
+                 seed_base, carry[input_file])
 
 
 if __name__ == "__main__":

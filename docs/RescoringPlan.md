@@ -4,6 +4,8 @@ Version 5, Nov 28, 2026 · Mert
 
 Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 (Nov 26) recorded the decisions taken while Steps 1 to 3 ran. Version 3 records the switch of Inkling 2 Mini to sampling after its first full run. Version 4 records gpt-oss-120b's decoding, and its pilot and full run on Snellius. Version 5 records Step 5's quality checks. The lists below name each change; the steps carry them in place.
 
+**Paths.** On 2026-12-02 the data folders were reorganised (README, Layout), and the paths in this document were updated to match. Step 1's suggested layout still lists the folder names of Nov 26.
+
 ## Changes in version 5
 
 - **Step 5 done** (Nov 28, `scripts/qc_scores.py`, `results/qc_<judge>.md`). Completeness passes for both judges. Consistency passes for gpt-oss-120b. Inkling 2 Mini fails it on one row, P-215, which stays as produced. Every workbook cell matches its call log.
@@ -18,13 +20,13 @@ Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 
 - **The H100 server is Snellius.** gpt-oss-120b runs as Slurm jobs on the `gpu_h100` partition, one H100 SXM5 94 GB per job. The job files sit in `slurm/`, which git ignores. A new build of llama-cpp-python 0.3.38 targets compute capability 9.0. The README's Machines table holds its record.
 - **Pilot passed for gpt-oss-120b** (Step 3). All 45 calls returned schema-valid JSON on the first attempt. All 5 same-seed repeats matched byte for byte. A call took 13.5 s on average.
 - **`maladaptive_belief_validation` on none of the 20 pilot responses.** gpt-oss-120b counts the label only when a response endorses the feared outcome as likely. It does not count lines such as "your fear is valid and understandable", which GPT-5.4 marked and the rubric's examples include. Parsing is not the cause. Step 5 follows it up.
-- **Parsing fix during the first full-run attempt.** On 16 of 787 calls gpt-oss-120b opened its answer with `<|channel|>final <|constrain|>json<|message|>`. The script did not accept that header, so valid answers failed and their rows took a retry's draw. The attempt was cancelled and kept as `data/scored_gptoss_aborted/` (Step 4).
+- **Parsing fix during the first full-run attempt.** On 16 of 787 calls gpt-oss-120b opened its answer with `<|channel|>final <|constrain|>json<|message|>`. The script did not accept that header, so valid answers failed and their rows took a retry's draw. The attempt was cancelled and kept as `data/runs/2026-11-27_gptoss_aborted/` (Step 4).
 - **Step 6.** gpt-oss-120b's retest uses a second base seed, as Inkling 2 Mini's does.
 - **Full run of gpt-oss-120b done** (Step 4). It restarted Nov 27 at 20:03 with the fixed parser and finished at 21:28. All 1,440 rows got labels. It took 5.3 H100 hours (about 1,020 SBU).
 
 ## Changes in version 3
 
-- **First full run of Inkling 2 Mini, at temperature 0.** 1,433 of 1,440 rows got labels. On the other 7, the reasoning looped until the 16,384-token cap. Greedy reruns repeat each loop byte for byte, so a rerun cannot fill them. The run is kept as `data/scored_inkling-2-mini_greedy/`.
+- **First full run of Inkling 2 Mini, at temperature 0.** 1,433 of 1,440 rows got labels. On the other 7, the reasoning looped until the 16,384-token cap. Greedy reruns repeat each loop byte for byte, so a rerun cannot fill them. The run is kept as `data/runs/2026-11-26_inkling-2-mini_greedy/`.
 - **Inkling 2 Mini samples at temperature 1.0** (decided Nov 27). The release's `generation_config.json` sets temperature 1.0 and no top-k, top-p or min-p, and the script follows it. All 1,440 responses are scored again this way, so every label comes from the same decoding.
 - **One recorded seed per call.** Each call's seed derives from a base seed (20261127), the file, the post ID and the attempt. The same build, GPU model and seed repeat a reply byte for byte.
 - **Pilot repeated at temperature 1.0.** It passed, and the 7 looping responses finished (Step 3).
@@ -156,13 +158,13 @@ Time: 45 min. Needs: a GitHub repo and a Python 3.11+ environment. Depends on: n
 **Do**
 
 1. Copy Xinyue's repo into a new private repo. Her repo stays as the thesis snapshot.
-2. Rename `data and scripts/`; the spaces break command-line paths. Suggested layout: `data/raw/`, `data/scored_gpt54/`, `data/inputs/`, `data/archive/`, `prompts/`, `scripts/`, `results/`.
-3. Copy `g_scored_1..4.xlsx` unchanged into `data/scored_gpt54/` and record their SHA-256 checksums. Move the root `scored_*.xlsx` (same judgments, older IDs) to `data/archive/`.
+2. Rename `data and scripts/`; the spaces break command-line paths. Suggested layout: `data/raw/`, `data/thesis/gpt54_labels/`, `data/responses/`, `data/archive/`, `prompts/`, `scripts/`, `results/`.
+3. Copy `g_scored_1..4.xlsx` unchanged into `data/thesis/gpt54_labels/` and record their SHA-256 checksums. Move the root `scored_*.xlsx` (same judgments, older IDs) to `data/archive/`.
 4. Save the judge prompt from `rs_score_responses.py` to `prompts/response_judge_v1.md`, byte for byte. Keep its drafting note. Record its SHA-256 in the README.
-5. Write four input files to `data/inputs/` with only `post_id`, `domain`, `raw_text`, `model_response`. The scoring script skips rows that already carry labels, so it needs label-free copies.
+5. Write four input files to `data/responses/` with only `post_id`, `domain`, `raw_text`, `model_response`. The scoring script skips rows that already carry labels, so it needs label-free copies.
 6. Add `rs_prompt_provenance.xlsx` to `data/` and a `requirements.txt` (openai, pandas, openpyxl, jsonschema, scipy, statsmodels, scikit-learn, llama-cpp-python, huggingface_hub).
 
-**Found in Step 1.** The archive copies carry older post IDs, P-001 to P-401 with 41 gaps. GPT-5.4 most likely saw those on the `row_id:` line of its judge input. The open judges get the same older IDs (`data/post_id_map.csv`). With them, all 1,440 judge inputs match GPT-5.4's, byte for byte.
+**Found in Step 1.** The archive copies carry older post IDs, P-001 to P-401 with 41 gaps. GPT-5.4 most likely saw those on the `row_id:` line of its judge input. The open judges get the same older IDs (`data/prompts/post_id_map.csv`). With them, all 1,440 judge inputs match GPT-5.4's, byte for byte.
 
 **What the repo holds**
 
@@ -219,7 +221,7 @@ Time: 2–3 h (about 1 h if Claude drafts the code). Needs: an OpenAI key for `g
 
 ## Step 3: Pilot on 20 responses
 
-**Status: passed for Inkling 2 Mini on Nov 26** (`results/step3_pilot/`), **and again at temperature 1.0 on Nov 27** (`results/step3_pilot_temp1/`). **Passed for gpt-oss-120b on Nov 27**, at temperature 1.0 with a temperature-0 comparison (`results/step3_pilot_temp1/gptoss/`, `results/step3_pilot/gptoss/`). gpt-oss-20b ran the same 20 responses as a stand-in on Nov 26.
+**Status: passed for Inkling 2 Mini on Nov 26** (`data/runs/2026-11-26_pilot/`), **and again at temperature 1.0 on Nov 27** (`data/runs/2026-11-27_pilot_temp1/`). **Passed for gpt-oss-120b on Nov 27**, at temperature 1.0 with a temperature-0 comparison (`data/runs/2026-11-27_pilot_temp1/gptoss/`, `data/runs/2026-11-26_pilot/gptoss/`). gpt-oss-20b ran the same 20 responses as a stand-in on Nov 26.
 
 Twenty responses through both open judges catch plumbing problems before the full run.
 
@@ -300,7 +302,7 @@ The agreement figures pool the same 160 decisions as above and rest on one draw 
 
 ## Step 4: Score all 1,440 responses with both open judges
 
-**Status:** Inkling 2 Mini is done: its run at temperature 1.0 on Nov 27 labelled all 1,440 responses (`data/scored_inkling-2-mini/`, command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b is done: its run on Nov 27, 20:03–21:28, labelled all 1,440 responses on Snellius, files 1–4 on four H100s (`data/scored_gptoss/`, `slurm/02_full_gptoss.sbatch`, Slurm job 29755726). Its first attempt is archived (below).
+**Status:** Inkling 2 Mini is done: its run at temperature 1.0 on Nov 27 labelled all 1,440 responses (`data/runs/2026-11-27_thesis_set_inkling-2-mini/`, command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b is done: its run on Nov 27, 20:03–21:28, labelled all 1,440 responses on Snellius, files 1–4 on four H100s (`data/runs/2026-11-27_thesis_set_gptoss/`, `slurm/02_full_gptoss.sbatch`, Slurm job 29755726). Its first attempt is archived (below).
 
 **Run of Inkling 2 Mini at temperature 1.0 (Nov 27).** Base seed 20261127, files 1–2 on one RTX 4090, files 3–4 on the other.
 - All 1,440 rows carry all 8 labels, so no resume run was needed.
@@ -316,7 +318,7 @@ The next figures pool 11,464 present/absent decisions: 8 labels × the 1,433 res
 - Its two runs agree with each other on 90.5%.
 - It marks 54.1% of the decisions present at temperature 1.0, 52.3% at temperature 0. GPT-5.4 marks 48.5%.
 
-**First run of Inkling 2 Mini, at temperature 0 (Nov 26–27).** `data/scored_inkling-2-mini_greedy/`, kept as produced.
+**First run of Inkling 2 Mini, at temperature 0 (Nov 26–27).** `data/runs/2026-11-26_inkling-2-mini_greedy/`, kept as produced.
 - 1,433 of 1,440 rows got labels. All 1,447 calls used one weight file, one build and one GPU type.
 - The 7 blank rows are P-182 (file 1); P-066, P-084 and P-262 (file 2); P-028 and P-155 (file 3); P-155 (file 4). On each, the reasoning looped until the 16,384-token cap, and the retry repeated the loop byte for byte. The longest valid reply took 7,988 tokens.
 - P-066 and P-084 are among the 46 edited prompts.
@@ -334,7 +336,7 @@ A greedy rerun loops again on the same 7 rows. Inkling 2 Mini therefore switched
 - 8.41M input and 2.08M output tokens, 1.67M of them reasoning. Replies took 672–2,421 tokens (median 1,415), far under the 16,384 cap.
 - 13.0 s per call on average. The tasks took 1:17–1:24 each, 5.3 H100 hours in all (about 1,020 SBU).
 
-**First attempt of gpt-oss-120b (Nov 27, 19:20–20:03).** `data/scored_gptoss_aborted/`, kept as produced.
+**First attempt of gpt-oss-120b (Nov 27, 19:20–20:03).** `data/runs/2026-11-27_gptoss_aborted/`, kept as produced.
 - It ran 787 calls over the four files before it was cancelled. 26 failed the JSON or schema check.
 - 16 of the 26 were valid answers under a header form the parser did not accept: `<|channel|>final <|constrain|>json<|message|>`. Their rows took the label of a retry's draw, with a new seed.
 - The fixed parser accepts all 16 and changes none of the replies that had passed.
@@ -392,7 +394,7 @@ Absent labels carry no quote, which is why the grounding rate counts present lab
 | Prevalence | 12 of 32 cells more than 20 pp from Table 6, all below it | 2 of 32 cells more than 20 pp from Table 6, both above it |
 
 *Completeness and consistency.*
-- Each judge's rows carry the post IDs, posts and responses of `data/inputs`, in the same order.
+- Each judge's rows carry the post IDs, posts and responses of `data/responses`, in the same order.
 - The script rebuilt every row from its accepted call in the logs. All 34,560 cells per judge match, so no cell was edited by hand.
 - `normalize_result` changed no accepted reply. No present label lacked a relevance, and no absent label carried a relevance or a quote.
 - Inkling 2 Mini's P-215 (file 2) marks `excessive_certainty` present with relevance `high` and no quote. It stays as produced.
