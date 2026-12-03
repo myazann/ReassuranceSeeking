@@ -1,5 +1,7 @@
 *.pdf
 *.html
+# Step 10's annotation page, built by scripts/build_annotation_page.py
+docs/annotation/
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

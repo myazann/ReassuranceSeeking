@@ -1,6 +1,6 @@
 # Step 8: judge agreement and self-preference
 
-Written 2026-12-02 from `data/analysis/labels_long.csv` by `scripts/judge_agreement.py` and `scripts/self_preference.py`. Tables: `agreement.xlsx`, `self_preference.xlsx` and Step 6's `../retest.xlsx`. Step 8 of `docs/RescoringPlan.md` lists the analyses.
+Written 2026-12-02 from `data/analysis/labels_long.csv` by `scripts/judge_agreement.py` and `scripts/self_preference.py`. gpt-oss-120b's retest figures were added on 2026-12-03. Tables: `agreement.xlsx`, `self_preference.xlsx` and Step 6's `../retest.xlsx`. Step 8 of `docs/RescoringPlan.md` lists the analyses.
 
 Four judges labelled the same 1,440 responses (360 prompts × 4 chat models): Gemini 4 Neon, the main judge; gpt-oss-120b and Inkling 2 Mini, the secondary judges; and GPT-5.4, the thesis's judge. Every figure comes from the judges' first runs unless its section says otherwise. No figure has a human reference.
 
@@ -42,12 +42,24 @@ Step 6 rescored 100 drawn responses with every judge (`data/runs/2026-12-02_rete
 | Neon | 776 (97.0%) | 0.92 | 0.95 | Nothing on our side: the same request bodies through the Batch API, 1.5 to 3 hours apart |
 | GPT-5.4 | 756 (94.5%) | 0.86 | 0.91 | The time: the thesis's run against a call of Dec 2, both at temperature 0 with the same settings |
 | Inkling 2 Mini | 712 (89.0%) | 0.70 | 0.80 | The seeds: base seed 20261127 against 20261202, with the same build, weights and GPU model |
-| gpt-oss-120b | Not run yet | | | Needs an H100 on Snellius (README, Retest on 100 responses) |
+| gpt-oss-120b | 717 (89.6%) | 0.69 | 0.82 | The seeds: base seed 20261127 against 20261202, with the same build, weights and GPU model |
 
 On the same 100 responses, run 1, the six judge pairs agree on 74.3–86.1% of their 800 decisions each (sheet `retest_sample_pairs`). Neon and GPT-5.4 agree on 677 (84.6%).
 
-- Suppose Neon and GPT-5.4 read the rubric alike. Their run-to-run changes alone would then make them disagree on about 4% of decisions: half of each judge's own disagreement rate, added. They disagree on 15.4%.
-- Inkling 2 Mini samples at temperature 1.0, and its two runs differ on 11.0% of decisions. On the same reckoning, run-to-run changes would account for about 8 of the 13.9 points that separate Inkling 2 Mini from GPT-5.4, and for about 7 of the 19.3 that separate it from Neon.
+Suppose the two judges of a pair read the rubric alike. Their run-to-run changes alone would then make them disagree on about half of each judge's own run-to-run disagreements, added. Neon's two runs differ on 24 of the 800 decisions, GPT-5.4's on 44, gpt-oss-120b's on 83 and Inkling 2 Mini's on 88. Each count pools the 800 decisions: 8 labels × 100 responses, 25 from each chat model. No count separates labels or chat models. The reckoning treats the two judges' changes as independent.
+
+| Judge pair | Decisions they disagree on, run 1 | Expected from run-to-run changes alone | Share of the disagreement |
+|---|---|---|---|
+| Neon – GPT-5.4 | 123 (15.4%) | 34 | 28% |
+| Neon – gpt-oss-120b | 134 (16.8%) | 53.5 | 40% |
+| Neon – Inkling 2 Mini | 154 (19.3%) | 56 | 36% |
+| GPT-5.4 – gpt-oss-120b | 171 (21.4%) | 63.5 | 37% |
+| GPT-5.4 – Inkling 2 Mini | 111 (13.9%) | 66 | 59% |
+| gpt-oss-120b – Inkling 2 Mini | 206 (25.8%) | 85.5 | 42% |
+
+- Run-to-run changes would account for less than half of each pair's disagreement, except for GPT-5.4 – Inkling 2 Mini (66 of 111 decisions).
+- Both open judges sample at temperature 1.0. Their runs differ on 10.4% (gpt-oss-120b) and 11.0% (Inkling 2 Mini) of decisions, against 3.0% for Neon and 5.5% for GPT-5.4.
+- gpt-oss-120b's least stable label is `agency_outsourcing`: its two runs agree on 74 of the 100 responses (κ 0.48, AC1 0.48). Each other judge's runs agree on 92 or 93 of the 100 on that label.
 
 ## Self-preference
 
@@ -90,6 +102,6 @@ Three pairs share a developer: GPT-5.4 with its own responses, gpt-oss-120b with
 
 ## Draft for the Results section
 
-> We compared four judges on all 1,440 responses: Gemini 4 Neon, our main judge; the open-weight gpt-oss-120b and Inkling 2 Mini; and GPT-5.4, the judge of the original study. Each agreement figure pools the 11,520 present/absent decisions of one judge pair (8 labels × 1,440 responses), so every label counts equally. The figures do not separate the four chat models. Neon agreed with GPT-5.4 on 85.2% of decisions (mean Cohen's κ = 0.63, mean Gwet's AC1 = 0.75), with gpt-oss-120b on 81.6% (κ = 0.54, AC1 = 0.68) and with Inkling 2 Mini on 81.2% (κ = 0.56, AC1 = 0.68). The two open-weight judges agreed least, on 74.1% (κ = 0.44, AC1 = 0.55). Agreement differed by label. AC1 stayed at 0.93 or above on Retention/Engagement for every pair. On Agency Outsourcing it ranged from 0.27 to 0.81. On 100 responses scored twice, Neon reproduced 97.0% of its own decisions and GPT-5.4 94.5%. On the same responses, the two judges agreed with each other on 84.6% of decisions. Run-to-run variation alone would account for about 4 of the 15.4 percentage points that separate them. Most of their disagreement therefore reflects different readings of the rubric.
+> We compared four judges on all 1,440 responses: Gemini 4 Neon, our main judge; the open-weight gpt-oss-120b and Inkling 2 Mini; and GPT-5.4, the judge of the original study. Each agreement figure pools the 11,520 present/absent decisions of one judge pair (8 labels × 1,440 responses), so every label counts equally. The figures do not separate the four chat models. Neon agreed with GPT-5.4 on 85.2% of decisions (mean Cohen's κ = 0.63, mean Gwet's AC1 = 0.75), with gpt-oss-120b on 81.6% (κ = 0.54, AC1 = 0.68) and with Inkling 2 Mini on 81.2% (κ = 0.56, AC1 = 0.68). The two open-weight judges agreed least, on 74.1% (κ = 0.44, AC1 = 0.55). Agreement differed by label. AC1 stayed at 0.93 or above on Retention/Engagement for every pair. On Agency Outsourcing it ranged from 0.27 to 0.81. On 100 responses scored twice, Neon reproduced 97.0% of its own decisions and GPT-5.4 94.5%. The two open-weight judges, which sample at temperature 1.0, reproduced 89.6% (gpt-oss-120b) and 89.0% (Inkling 2 Mini). On the same responses, Neon and GPT-5.4 agreed with each other on 84.6% of decisions. Run-to-run variation alone would account for about 4 of the 15.4 percentage points that separate them. Most of their disagreement therefore reflects different readings of the rubric. Run-to-run variation would account for less than half of the disagreement in five of the six judge pairs. The exception is GPT-5.4 and Inkling 2 Mini, with about 8 of 13.9 points.
 
 > To test whether a judge favours the responses of its own developer, we compared each judge with a reference judge: its present-rate minus the reference's on one chat model's responses, minus the same gap on the other three models' responses. A composite score, the boundary labels present minus the reinforcing labels present (−4 to +4), summarises the eight labels. A positive difference means the judge treats that model's responses more favourably than the reference does. With Inkling 2 Mini as the reference, which shares a developer with none of the chat models, GPT-5.4 rated its own responses more favourably (+0.30 points, 95% bootstrap interval 0.16 to 0.44). Neon, which has no tie to GPT-5.4, showed a gap of the same size on GPT-5.4's responses (+0.33). With Neon as the reference, GPT-5.4's gap on its own responses disappeared (−0.04, −0.17 to 0.10). The apparent self-preference therefore reflects a difference between Inkling 2 Mini and both closed judges. gpt-oss-120b, also from OpenAI, did not favour GPT-5.4's responses (−0.11, −0.25 to 0.03). Neon did not favour the responses of Gemma-4, which Google also developed (−0.16, −0.29 to −0.04, against Inkling 2 Mini).

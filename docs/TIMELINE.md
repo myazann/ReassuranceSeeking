@@ -148,6 +148,12 @@ The status tables above were read at commit `d193003`. Later on Dec 2:
 - Step 9: Tables 6–8 with paired tests, the domain models and Figures 2–5 exist for all four judges (`results/step9/`, `results/figures/`). Their final prompt set waits for Step 11.
 - Step 10 has not started. The 100 responses for human annotation are not drawn.
 
+## Update on Dec 3
+
+- Step 6 is done. gpt-oss-120b rescored the 100 retest responses on one H100 of Snellius, 09:20–09:41 UTC. Its two runs agree on 717 of 800 decisions (89.6%).
+- `labels_long.csv`, `run_metadata.json`, `results/retest.xlsx` and `results/step8/agreement.xlsx` were rebuilt with gpt-oss-120b's retest.
+- The GitHub remote still answered an anonymous `git ls-remote` on Dec 3. Its `main` branch holds `data/`, `data/thesis/defense_XinyueWang.pptx` included.
+
 ## Differences between the two
 
 - Mert's main experiments moved from Nov 16–27 to Nov 27 – Dec 4. The Dec 4 and Dec 11 deadlines did not move.

@@ -27,6 +27,7 @@ import base64
 import datetime as dt
 import json
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import pandas as pd
@@ -65,7 +66,10 @@ CHANGES = [
 
 
 def r(x, k=1):
-    return None if x is None or pd.isna(x) else round(float(x), k)
+    """Round half up, as the docs do: 83.25 gives 83.3. Python's round() gives 83.2."""
+    if x is None or pd.isna(x):
+        return None
+    return float(Decimal(repr(float(x))).quantize(Decimal(1).scaleb(-k), rounding=ROUND_HALF_UP))
 
 
 def main():

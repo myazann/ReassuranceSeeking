@@ -249,7 +249,6 @@ footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; 
         <li>A difference in percentage points depends on how close a rate sits to 0 or 100%. On labels near either end, d and the log-odds contrast can disagree. Neon's <code>excessive_certainty</code> on Gemma-4 against Inkling 2 Mini shows d = +6.3 pp, with a log-odds contrast of 0.01 (p = 0.97).</li>
         <li>The mixed model gives each prompt one random intercept. The bootstrap intervals and the prompt-level t tests resample or test whole prompts. They hold under any dependence within a prompt.</li>
         <li>R's lme4 could not be installed on the RTX 4090 server. <code>scripts/glmm.py</code> fits the same model by maximum likelihood. Its 95% intervals covered the true values for 95.3% of 340 estimates on simulated data.</li>
-        <li>gpt-oss-120b's retest needs an H100 on Snellius. Its row in the retest comparison stays empty until then.</li>
       </ul>
     </div>
   </section>
@@ -332,8 +331,8 @@ footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; 
   const steps = [
     [1, "Freeze inputs, set up the repo", "done"], [2, "Open judges in the scoring script", "done"],
     [3, "Pilot on 20 responses", "done"], [4, "Score all 1,440 responses", "done"],
-    [5, "Quality checks", "partial", "Check 5 not run for Neon"], [6, "Retest on 100 responses", "partial", "gpt-oss-120b waits for Snellius"],
-    [7, "Hand-off files", "done"], [8, "Agreement and self-preference", "done", "gpt-oss-120b's retest row open"],
+    [5, "Quality checks", "partial", "Check 5 not run for Neon"], [6, "Retest on 100 responses", "done"],
+    [7, "Hand-off files", "done"], [8, "Agreement and self-preference", "done"],
     [9, "Tables 6–8, Figures 2–5", "partial", "Final prompt set waits for Step 11"], [10, "Human sample", "open"],
     [11, "Edited and duplicate prompts", "open", "No option picked"], [12, "Reddit metadata, data release", "open"]
   ];
@@ -364,7 +363,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; 
     "gemini-4-neon": "Nothing on our side: the same request bodies through the Batch API, 1.5 to 3 hours apart",
     "gpt-5.4": "The time: the thesis's run against a call of Dec 2, both at temperature 0",
     "inkling-2-mini": "The seeds only: base seed 20261127 against 20261202; same build, weights and GPU model",
-    "gpt-oss-120b": "Not run yet. It needs an H100 on Snellius."
+    "gpt-oss-120b": "The seeds only: base seed 20261127 against 20261202; same build, weights and GPU model"
   };
   const selfBy = Object.fromEntries(D.retest_self.map((r) => [r.judge, r]));
   $("t-retest").innerHTML = `<thead><tr><th>Judge</th><th class="num">Responses</th><th class="num">Decisions that agree with run 1</th><th class="num">Mean κ</th><th class="num">Mean AC1</th><th>What differs between the runs</th></tr></thead><tbody>` +
@@ -488,7 +487,7 @@ footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; 
   // chart: self vs pairs on the retest sample
   const selfRows = D.order.map((j) => {
     const r = selfBy[j];
-    if (!r) return { group: "Same judge, two runs", label: nm(j), value: null, na: "Not run yet: needs an H100 on Snellius" };
+    if (!r) return { group: "Same judge, two runs", label: nm(j), value: null, na: "Not run yet" };
     return {
       group: "Same judge, two runs", label: nm(j), value: r.agree_pct, color: "--accent",
       valueText: `${f1(r.agree_pct)}% · AC1 ${f2(r.ac1)}`,
@@ -502,17 +501,18 @@ footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; 
     tip: `<b>${esc(nm(p.a))} – ${esc(nm(p.b))}, first runs</b><br>${n0(p.agree)} of ${n0(p.decisions)} decisions agree (${f1(p.agree_pct)}%)<br>Mean AC1 ${f2(p.ac1)}`,
     aria: `${nm(p.a)} and ${nm(p.b)} on the retest sample: ${f1(p.agree_pct)} percent`
   }));
+  // disagreement in percent, from counts: no double rounding
+  const dis = (x) => 100 * (x.decisions - x.agree) / x.decisions;
   const sp = D.sample_pairs.find((p) => (p.a === "gemini-4-neon" && p.b === "gpt-5.4"));
   const sN = selfBy["gemini-4-neon"], sG = selfBy["gpt-5.4"];
   const notes = [];
   if (sp && sN && sG) {
-    const noise = ((100 - sN.agree_pct) + (100 - sG.agree_pct)) / 2;
-    notes.push(`Suppose Neon and GPT-5.4 read the rubric alike. Their run-to-run changes alone would then make them disagree on about ${f1(noise)}% of decisions: half of each judge's own disagreement rate, added. On these 100 responses they disagree on ${f1(100 - sp.agree_pct)}%.`);
+    notes.push(`Suppose Neon and GPT-5.4 read the rubric alike. Their run-to-run changes alone would then make them disagree on about ${f1((dis(sN) + dis(sG)) / 2)}% of decisions: half of each judge's own disagreement rate, added. On these 100 responses they disagree on ${f1(dis(sp))}%.`);
   }
   const sI = selfBy["inkling-2-mini"], spIG = D.sample_pairs.find((p) => p.a === "gpt-5.4" && p.b === "inkling-2-mini");
-  if (sI && sG && spIG) {
-    const noiseI = ((100 - sI.agree_pct) + (100 - sG.agree_pct)) / 2;
-    notes.push(`Inkling 2 Mini samples at temperature 1.0, and its two runs differ on ${f1(100 - sI.agree_pct)}% of decisions. On the same reckoning, run-to-run changes would account for about ${f1(noiseI)} of the ${f1(100 - spIG.agree_pct)} points that separate Inkling 2 Mini from GPT-5.4.`);
+  const sO = selfBy["gpt-oss-120b"], spNO = D.sample_pairs.find((p) => p.a === "gemini-4-neon" && p.b === "gpt-oss-120b");
+  if (sI && sO && sN && sG && spIG && spNO) {
+    notes.push(`Both open judges sample at temperature 1.0. Inkling 2 Mini's two runs differ on ${f1(dis(sI))}% of decisions, gpt-oss-120b's on ${f1(dis(sO))}%. On the same reckoning, run-to-run changes would account for about ${f1((dis(sI) + dis(sG)) / 2)} of the ${f1(dis(spIG))} points that separate Inkling 2 Mini from GPT-5.4. They would account for about ${f1((dis(sO) + dis(sN)) / 2)} of the ${f1(dis(spNO))} points that separate gpt-oss-120b from Neon.`);
   }
   $("n-self").textContent = notes.join(" ");
 

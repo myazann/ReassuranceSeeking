@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T22:15:20+00:00",
+  "generated": "2026-12-03T10:19:37+00:00",
   "script": "scripts/build_run_metadata.py",
   "plan": "Step 7 of docs/RescoringPlan.md: the run record, one entry per judge",
   "conventions": [
@@ -671,11 +671,258 @@
         "folder": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b",
         "draw": "scripts/draw_retest_sample.py: 100 responses, draw seed 20261202, listed in data/runs/2026-12-02_retest/sample.csv",
         "seed_base_expected": 20261202,
-        "status": "no call logs: the retest folder of this judge does not exist yet",
+        "status": "complete: 100 of 100 rows have a valid reply",
         "rows_expected": 100,
-        "calls_found": 0,
+        "calls_found": 100,
+        "rows_with_valid_reply": 100,
+        "rows_outside_sample": 0,
+        "model": "ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf",
+        "provider": "llama.cpp (local)",
+        "route": "llama-cpp-python, one call at a time (scripts/rs_score_responses.py)",
+        "sources": {
+          "call_logs": [
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b/logs/claude-sonnet-4.6.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b/logs/gemma-4-31b-it.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b/logs/gpt-5.4.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b/logs/qwen-3.6-27b.jsonl",
+              "calls": 25
+            }
+          ]
+        },
+        "labels": {
+          "folder": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b",
+          "workbooks": 4,
+          "rows": 100,
+          "rows_with_labels": 100,
+          "labels_from": null
+        },
+        "returned_model_ids": {
+          "gpt-oss-120b-MXFP4.gguf": 100
+        },
+        "settings": {
+          "reasoning": "medium",
+          "temperature": 1.0,
+          "max_output_tokens": 16384,
+          "output_format": {
+            "reply_format": "harmony",
+            "grammar": false,
+            "json": "No grammar or schema constrained generation. Each reply was parsed as JSON and checked against RS_SCORE_SCHEMA after generation.",
+            "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+          },
+          "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+          "row_id_source": "old"
+        },
+        "weights": {
+          "gguf_repo": "ggml-org/gpt-oss-120b-GGUF",
+          "gguf_file": "gpt-oss-120b-MXFP4.gguf",
+          "revision": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+          "file_sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+          "chat_template_sha256": "a4c9919cbbd4acdd51ccffe22da049264b1b73e59055fa58811a99efbd7c8146",
+          "template_date": "2026-11-26"
+        },
+        "llama_cpp": {
+          "llama_cpp_python": "0.3.38",
+          "n_ctx": 32768,
+          "n_gpu_layers": -1,
+          "swa_full": false,
+          "flash_attn": false,
+          "cache_cleared_per_row": true,
+          "main_gpu": null
+        },
+        "gpu": {
+          "model": "NVIDIA H100",
+          "gpus_listed_by_nvidia_smi": [
+            "NVIDIA H100"
+          ],
+          "cuda_visible_devices": "0"
+        },
+        "decoding": {
+          "temperature": 1.0,
+          "sampler": {
+            "min_p": 0.0,
+            "repeat_penalty": 1.0,
+            "top_k": 0,
+            "top_p": 1.0,
+            "typical_p": 1.0
+          },
+          "seed_base": 20261202,
+          "seed_scheme": "sha256('<seed_base>|<evaluated_file>|<post_id>|<attempt>'), first 8 bytes, mod 2**32 - 1",
+          "seeds": {
+            "calls_checked": 100,
+            "calls_matching_seed_scheme": 100
+          }
+        },
+        "machine": {
+          "source": "the environment record on each call log line (environment() in scripts/rs_score_responses.py)",
+          "driver": "620.70.06",
+          "compute_capability": "9.0",
+          "gpu_details": [
+            {
+              "compute_cap": "9.0",
+              "driver": "620.70.06",
+              "memory": "95830 MiB",
+              "name": "NVIDIA H100"
+            }
+          ],
+          "cuda_libs": {
+            "libcublas": "libcublas.so.12.6.0.22",
+            "libcublasLt": "libcublasLt.so.12.6.0.22",
+            "libcuda": "libcuda.so.620.70.06",
+            "libcudart": "libcudart.so.12.6.37"
+          },
+          "llama_system_info": "CUDA : ARCHS = 900 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+          "llama_cpp_python": "0.3.38",
+          "python": "3.12.3",
+          "os": "Linux-5.14.0-687.69.1.el9_8.x86_64-x86_64-with-glibc2.34",
+          "cpu": "AMD EPYC 9334 32-Core Processor",
+          "build": {
+            "source": "README.md, section Reproducibility, Machines table, column 'H100 server'. The call logs do not record build flags.",
+            "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF",
+            "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF` (`slurm/00_setup_env.sbatch`, job of 2026-11-27)",
+            "cuda_toolkit_of_build": "12.6.20 (module `CUDA/12.6.0`), host compiler GCC 13.3.0 (module `GCCcore/13.3.0`)",
+            "cuda_architecture_matches_llama_system_info": true
+          }
+        },
+        "checked_against_JUDGES": {
+          "source": "JUDGES['gptoss'] in scripts/rs_score_responses.py; expected seed_base 20261202",
+          "fields_compared": [
+            "file_sha256",
+            "grammar",
+            "max_output_tokens",
+            "min_p",
+            "model",
+            "n_ctx",
+            "output_format",
+            "reasoning",
+            "revision",
+            "seed_base",
+            "temperature",
+            "top_k",
+            "top_p"
+          ],
+          "all_agree": true,
+          "disagreements": {}
+        },
+        "dates": {
+          "first_call": "2026-12-03T09:20:14+00:00",
+          "last_call": "2026-12-03T09:40:57+00:00",
+          "timestamp_meaning": "start of the call, UTC",
+          "run_start": "2026-12-03T09:20:14+00:00",
+          "run_end": "2026-12-03T09:41:10+00:00",
+          "run_bounds_basis": "first call's start; latest end of a log's last call (start plus latency_s)"
+        },
+        "calls": {
+          "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+          "calls": 100,
+          "rows": 100,
+          "first_attempts": 100,
+          "retries": 0,
+          "attempt_field_as_logged": {
+            "1": 100
+          },
+          "finish_reasons": {
+            "stop": 100
+          },
+          "failed_attempts": 0,
+          "failed_by_error_type": {},
+          "failed_attempt_list": [],
+          "rows_without_valid_reply": 0,
+          "rows_per_evaluated_model": {
+            "Claude Sonnet 4.6": 25,
+            "Gemma-4-31B-it": 25,
+            "GPT-5.4": 25,
+            "Qwen-3.6-27B": 25
+          }
+        },
+        "tokens": {
+          "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+          "input": 578609,
+          "cached_input": null,
+          "calls_with_cached_input": null,
+          "output": 138177,
+          "reasoning": 110259,
+          "largest_output_in_one_call": 2027,
+          "calls_without_token_counts": 0
+        },
+        "gpu_hours": {
+          "gpu": "NVIDIA H100",
+          "basis": "wall_hours: per log file, the last call's start minus the first call's start, plus the last call's latency; summed over the log files. Each file ran on one GPU at a time. call_hours: the sum of latency_s over all calls. Model load comes before a log's first call. Neither figure includes it.",
+          "wall_hours": 0.349,
+          "call_hours": 0.349,
+          "mean_seconds_per_call": 12.55,
+          "mean_basis": "latency_s averaged over all 100 logged calls, failed attempts included. It does not cover model load.",
+          "per_log_file": [
+            {
+              "file": "claude-sonnet-4.6.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "0",
+              "first_call": "2026-12-03T09:25:56+00:00",
+              "last_call": "2026-12-03T09:30:54+00:00",
+              "last_call_ended": "2026-12-03T09:31:06+00:00",
+              "wall_hours": 0.086
+            },
+            {
+              "file": "gemma-4-31b-it.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "0",
+              "first_call": "2026-12-03T09:36:17+00:00",
+              "last_call": "2026-12-03T09:40:57+00:00",
+              "last_call_ended": "2026-12-03T09:41:10+00:00",
+              "wall_hours": 0.081
+            },
+            {
+              "file": "gpt-5.4.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "0",
+              "first_call": "2026-12-03T09:20:14+00:00",
+              "last_call": "2026-12-03T09:25:41+00:00",
+              "last_call_ended": "2026-12-03T09:25:55+00:00",
+              "wall_hours": 0.095
+            },
+            {
+              "file": "qwen-3.6-27b.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "0",
+              "first_call": "2026-12-03T09:31:07+00:00",
+              "last_call": "2026-12-03T09:36:02+00:00",
+              "last_call_ended": "2026-12-03T09:36:16+00:00",
+              "wall_hours": 0.086
+            }
+          ],
+          "sbu_from_wall_hours": 67,
+          "sbu_rate": "192 SBU per H100-hour (README, Running on Snellius)"
+        },
+        "consistency": {
+          "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+          "fields_checked": 34,
+          "fields_with_one_value": 34,
+          "fields_with_several_values": {},
+          "fields_missing_on_some_calls": {}
+        },
+        "matches_main_run": {
+          "compared_with": "this judge's main record",
+          "fields_compared": 37,
+          "fields_that_differ": {
+            "decoding.seed_base": {
+              "retest": 20261202,
+              "main_run": 20261127
+            }
+          }
+        },
         "null_fields": {
-          "all other fields": "No call log existed when this record was built."
+          "tokens.cached_input": "Not logged. The script clears llama.cpp's cache before every row. No row reuses cached prompt tokens.",
+          "tokens.calls_with_cached_input": "Not logged, as for tokens.cached_input.",
+          "llama_cpp.main_gpu": "Logged as null: the run set no main GPU. CUDA_VISIBLE_DEVICES chose the card."
         }
       },
       "null_fields": {

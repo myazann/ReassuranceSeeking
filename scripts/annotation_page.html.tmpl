@@ -1,0 +1,1842 @@
+<title>Reassurance Seeking Labels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Layout: a reading column for the post and the reply, a sticky label panel beside it. */
+  --paper: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #1a2230;
+  --muted: #586374;
+  --line: #d6dce5;
+  --accent: #2b5c8e;
+  --accent-soft: #e2ebf5;
+  --absent: #5b6676;
+  --ok: #2d7a4c;
+  --warn: #9a5f0c;
+  --warn-soft: #fbf1e1;
+  --bad: #b23a3a;
+  --hl: #ffd23f;
+  --hl-edge: #b8860b;
+  --hl-soft: #fff4c7;
+  --hl-other: #8ec5f7;
+  --hl-other-edge: #1f63a8;
+  --hl-other-soft: #e1effc;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-read: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --top-h: 60px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
+    --accent: #84b3e3; --accent-soft: #1d2e42; --absent: #8d97a6; --ok: #6cc28f; --warn: #e2a84e;
+    --warn-soft: #33270f; --bad: #ee8080; --hl: #7a5c00; --hl-edge: #ffd23f; --hl-soft: #3a3010;
+    --hl-other: #1f5a94; --hl-other-edge: #8ec5f7; --hl-other-soft: #172b40;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11151b; --surface: #19202a; --ink: #e5e9ef; --muted: #9ba6b5; --line: #2b3441;
+  --accent: #84b3e3; --accent-soft: #1d2e42; --absent: #8d97a6; --ok: #6cc28f; --warn: #e2a84e;
+  --warn-soft: #33270f; --bad: #ee8080; --hl: #7a5c00; --hl-edge: #ffd23f; --hl-soft: #3a3010;
+    --hl-other: #1f5a94; --hl-other-edge: #8ec5f7; --hl-other-soft: #172b40;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-ui); font-size: 15px; line-height: 1.5;
+}
+h1, h2, h3, h4, h5 { text-wrap: balance; line-height: 1.25; }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a { color: var(--accent); }
+
+/* Header */
+.top { position: sticky; top: 0; z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top-inner {
+  max-width: 1760px; margin: 0 auto; padding: 8px 16px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+}
+.brand { font-weight: 600; font-size: 15px; }
+.brand small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
+nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+nav.tabs a { text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-weight: 500; }
+nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
+.who { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--muted); font-size: 13.5px; }
+.bar { width: 140px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+
+main { max-width: 1760px; margin: 0 auto; padding: 16px 16px 64px; }
+@media (min-width: 700px) { .top-inner { padding: 8px 24px; } main { padding: 20px 24px 64px; } }
+
+/* Instructions: summary band, two cards, short rubric cards */
+.doc { display: grid; gap: 18px; }
+.intro-band {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px;
+}
+.intro-text { flex: 1 1 520px; min-width: 0; }
+.intro-text h1 { font-size: 20px; margin: 0 0 6px; }
+.intro-text p { margin: 0; max-width: 120ch; }
+.btn.primary.cta { flex: 0 0 auto; text-decoration: none; padding: 10px 28px; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.info-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.info-card h2 { font-size: 16px; margin: 0 0 6px; }
+.info-card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.addendum { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; padding: 14px 18px; }
+.addendum h2 { font-size: 16px; margin: 0 0 6px; }
+.addendum-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; max-width: 120ch; }
+.rubric-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 6px 0 -6px; }
+.rubric-title h2 { font-size: 18px; margin: 0; }
+.rubric-title a { font-weight: 500; }
+#rubric-cards { display: grid; gap: 14px; }
+.rubric-group { display: grid; gap: 8px; }
+.rubric-group h3 { font-size: 15px; margin: 0; color: var(--accent); }
+.rubric-group h3 span { font-weight: 400; color: var(--muted); }
+.rubric-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 10px; }
+.rcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; min-width: 0; }
+.rcard h4 { font-size: 15px; margin: 0 0 2px; }
+.rcard p { margin: 0; }
+.rtable { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 13.5px; line-height: 1.4; }
+.rtable th { width: 1%; white-space: nowrap; text-align: left; vertical-align: top; padding: 3px 10px 3px 0; font-weight: 600; color: var(--accent); }
+.rtable td { vertical-align: top; padding: 3px 0; }
+.cta-row { display: flex; justify-content: flex-end; }
+
+/* Full rubric: the judge's instruction, in cards and columns */
+.full-head h1 { font-size: 20px; margin: 0 0 4px; }
+.full-head p { margin: 0; color: var(--muted); }
+#full-rubric { display: grid; gap: 14px; }
+.full-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; align-items: start; }
+.full-axis { display: grid; gap: 8px; }
+.full-axis > h2 { font-size: 16px; margin: 6px 0 0; color: var(--accent); }
+.full-cols { columns: 2 520px; column-gap: 14px; }
+.full-cols .fcard { break-inside: avoid; margin-bottom: 14px; scroll-margin-top: calc(var(--top-h) + 12px); }
+.fcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+.fcard.target { outline: 2px solid var(--accent); }
+.fcard h2, .fcard h3 { font-size: 15.5px; margin: 0 0 4px; }
+.fcard h2 span, .fcard h3 code { font-weight: 400; color: var(--muted); }
+.fcard p { margin: .5em 0; }
+.fcard ul, .fcard ol { padding-left: 1.3em; margin: .4em 0; }
+.fcard li { margin: .2em 0; }
+.fcard > :last-child { margin-bottom: 0; }
+.fcard code, .lab-full code { font-size: .88em; background: var(--paper); padding: 0 4px; border-radius: 4px; }
+.fcard h2 code, .fcard h3 code { background: none; padding: 0; }
+
+/* Labelling layout */
+.rate-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(420px, 36vw, 600px); gap: 24px; align-items: start; }
+@media (max-width: 1000px) {
+  .rate-grid { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static !important; max-height: none !important; }
+}
+.reading { display: grid; gap: 14px; min-width: 0; }
+.item-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.item-head h1 { font-size: 20px; margin: 0; }
+.pill { font-size: 12px; font-weight: 600; letter-spacing: .02em; padding: 2px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.pill.practice { background: color-mix(in srgb, var(--warn) 16%, transparent); color: var(--warn); }
+.banner { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); padding: 10px 14px; border-radius: 8px; margin: 0; }
+.banner.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.block { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; min-width: 0; }
+.block-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+.post-text { font-family: var(--font-read); font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; max-width: 92ch; margin: 0; overflow-wrap: anywhere; }
+.reply { font-family: var(--font-read); font-size: 16.5px; line-height: 1.6; max-width: 92ch; overflow-wrap: anywhere; }
+.reply > :first-child { margin-top: 0; }
+.reply > :last-child { margin-bottom: 0; }
+.reply h3, .reply h4, .reply h5, .reply h6 { font-family: var(--font-ui); margin: 1.2em 0 .4em; }
+.reply h3 { font-size: 18px; } .reply h4 { font-size: 16.5px; } .reply h5, .reply h6 { font-size: 15.5px; }
+.reply p { margin: .6em 0; }
+.reply ul, .reply ol { padding-left: 1.4em; margin: .5em 0; }
+.reply li { margin: .25em 0; }
+.reply blockquote { margin: .6em 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+.reply hr { border: 0; border-top: 1px solid var(--line); margin: 1em 0; }
+.reply code { font-size: .9em; background: var(--paper); padding: 0 4px; border-radius: 4px; }
+.reply pre { background: var(--paper); padding: 8px 10px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; }
+.reply .table-wrap { overflow-x: auto; margin: .6em 0; }
+.reply table { border-collapse: collapse; font-family: var(--font-ui); font-size: 14px; }
+.reply th, .reply td { border: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+@media (min-width: 1600px) { .post-text, .reply { font-size: 17.5px; max-width: 100ch; } }
+/* Highlights: the annotator's own in yellow, other annotators' in blue, both striped */
+/* clone: each line of a wrapped highlight gets its own underline and corners */
+mark.hl {
+  background: var(--hl); color: inherit; border-radius: 2px; cursor: pointer; box-shadow: inset 0 -2px 0 var(--hl-edge);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+mark.hl.other { background: var(--hl-other); box-shadow: inset 0 -2px 0 var(--hl-other-edge); }
+mark.hl.own.other { background: linear-gradient(var(--hl) 55%, var(--hl-other) 55%); box-shadow: inset 0 -2px 0 var(--hl-other-edge); }
+mark.hl.flash { outline: 2px solid var(--accent); }
+.hl-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; max-width: 92ch; }
+.hl-list li { border-left: 5px solid var(--hl-edge); padding: 6px 10px; background: var(--hl-soft); border-radius: 0 6px 6px 0; }
+.hl-list li.other { border-left-color: var(--hl-other-edge); background: var(--hl-other-soft); }
+.hl-list li.flash { outline: 2px solid var(--accent); }
+.hl-meta { font-size: 12px; color: var(--muted); margin: 0; }
+.hl-q { font-family: var(--font-read); font-style: italic; margin: 2px 0; white-space: pre-line; overflow-wrap: anywhere; cursor: pointer; }
+.hl-c { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hl-actions { display: flex; gap: 6px; margin-top: 4px; }
+.hl-actions .btn { padding: 2px 10px; font-size: 12.5px; }
+.btn.hl-add {
+  position: absolute; z-index: 20; padding: 6px 14px; font-size: 13.5px; font-weight: 600;
+  background: var(--accent); border-color: var(--accent); color: var(--surface); box-shadow: 0 3px 12px rgb(0 0 0 / .28);
+}
+.btn.hl-add:hover { filter: brightness(1.1); }
+.hl-editor {
+  position: absolute; z-index: 21; width: min(420px, calc(100vw - 32px)); display: grid; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .22);
+}
+.hl-editor textarea {
+  width: 100%; resize: vertical; padding: 8px 10px; font-size: 13.5px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+}
+.hl-ed-quote {
+  margin: 0; font-family: var(--font-read); font-style: italic; font-size: 14px; max-height: 6.5em; overflow: auto;
+  border-left: 4px solid var(--hl-edge); padding-left: 8px; white-space: pre-line; overflow-wrap: anywhere;
+}
+.hl-ed-row { display: flex; gap: 8px; justify-content: flex-end; }
+.hl-ed-row .btn.primary { flex: 0 0 auto; }
+
+/* Label panel */
+.panel {
+  position: sticky; top: calc(var(--top-h) + 10px); max-height: calc(100vh - var(--top-h) - 20px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
+  display: grid; gap: 10px;
+}
+.panel-rule { margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
+.labs { display: grid; gap: 4px; }
+.lab-group { display: grid; }
+.group-title { font-size: 12.5px; font-weight: 600; color: var(--accent); margin: 6px 0 2px; letter-spacing: .02em; }
+.group-title span { font-weight: 400; color: var(--muted); }
+.lab { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
+.lab-head { display: flex; align-items: baseline; gap: 8px; }
+.lab-name { font-weight: 600; font-size: 14px; }
+.lab-info { margin-left: auto; font-size: 12.5px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.lab-def { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: 0; }
+.lab-full { border-left: 3px solid var(--accent-soft); padding: 0 0 2px 10px; overflow-wrap: anywhere; }
+.lab-full .rtable { margin-top: 0; font-size: 12.5px; }
+.lab-full a { font-size: 12.5px; }
+.lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label {
+  padding: 5px 11px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--paper);
+  border-left: 1px solid var(--line); user-select: none;
+}
+.seg label:first-of-type { border-left: 0; }
+.seg label:hover { background: var(--accent-soft); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+.seg input:checked + label { background: var(--accent); color: var(--surface); }
+.seg input[value="absent"]:checked + label { background: var(--absent); color: var(--surface); }
+.seg input:disabled + label { cursor: not-allowed; opacity: .6; }
+.bl { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.bl input:disabled { cursor: not-allowed; }
+.notes { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
+.notes label { font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.notes label span { font-weight: 400; color: var(--muted); }
+.notes textarea {
+  width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; font-size: 13.5px; line-height: 1.45;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+}
+.notes textarea:focus { border-color: var(--accent); }
+.notes textarea:disabled { opacity: .55; cursor: not-allowed; }
+.panel-foot { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.nav-row { display: flex; gap: 8px; }
+.btn { border: 1px solid var(--line); background: var(--paper); border-radius: 7px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); flex: 1; }
+.btn.armed { border-color: var(--bad); color: var(--bad); }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.save { font-size: 12.5px; display: flex; align-items: center; gap: 8px; min-height: 22px; }
+.save .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.save.saving .dot { background: var(--warn); }
+.save.error { color: var(--bad); }
+.save.error .dot { background: var(--bad); }
+.save button { font-size: 13px; padding: 2px 8px; }
+.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
+details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+.jump-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; margin-top: 8px; }
+.jump-grid button {
+  height: 24px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper);
+  cursor: pointer; padding: 0; font-variant-numeric: tabular-nums;
+}
+.jump-grid button.done { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+.jump-grid button.current { outline: 2px solid var(--accent); outline-offset: 0; }
+.jump-grid button:disabled { cursor: default; opacity: .45; }
+
+/* Messages and the owner's view */
+.msg { max-width: 680px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; }
+.msg h1 { font-size: 20px; margin: 0 0 8px; }
+.msg p { margin: 8px 0; }
+.msg .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.msg .row .btn.primary { flex: 0 0 auto; }
+.check { display: flex; gap: 8px; align-items: flex-start; }
+.check input { margin-top: 4px; }
+.err { color: var(--bad); }
+.owner { display: grid; gap: 16px; }
+.owner-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; min-width: 0; }
+.card h2 { font-size: 17px; margin: 0 0 6px; }
+.card p { margin: 6px 0; }
+.card textarea {
+  width: 100%; min-height: 150px; resize: vertical; padding: 8px 10px; font-size: 14px; line-height: 1.45;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
+}
+.row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.row-actions .btn.primary { flex: 0 0 auto; }
+.state { font-weight: 600; }
+.state.open { color: var(--ok); }
+.table-scroll { overflow-x: auto; }
+.owner-table { border-collapse: collapse; width: 100%; }
+.owner-table th, .owner-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.owner-table th { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.calib { display: grid; gap: 12px; }
+.calib-item { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.calib-item h3 { font-size: 14.5px; margin: 0 0 6px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.calib-item h3 .hint { font-weight: 400; }
+.calib-table { border-collapse: collapse; font-size: 13px; }
+.calib-table th, .calib-table td { padding: 4px 8px; border: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; }
+.calib-table th:first-child, .calib-table td:first-child { text-align: left; white-space: nowrap; }
+.calib-table .split { background: var(--warn-soft); }
+.calib-sum td, .calib-sum th { text-align: left; }
+.calib-item details { margin-top: 6px; font-size: 13px; }
+.calib-item details ul { margin: 4px 0; padding-left: 18px; display: grid; gap: 3px; }
+.calib-item details li { white-space: pre-line; overflow-wrap: anywhere; }
+.legend { font-size: 12.5px; color: var(--muted); margin: 4px 0 10px; }
+</style>
+
+<header class="top" id="top">
+  <div class="top-inner">
+    <div class="brand">Reassurance Seeking Labels<small>Blind human labels for chatbot replies<span id="version-label"></span></small></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#instructions" id="tab-instructions">Instructions and rubric</a>
+      <a href="#rubric" id="tab-rubric">Full rubric</a>
+      <a href="#label" id="tab-label">Label</a>
+      <a href="#progress" id="tab-progress" hidden>Progress</a>
+    </nav>
+    <div class="who">
+      <span id="who-name"></span>
+      <span id="who-count"></span>
+      <div class="bar" aria-hidden="true"><i id="who-bar"></i></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="view doc" id="view-instructions" hidden>
+    <div class="intro-band">
+      <div class="intro-text">
+        <h1>Instructions and rubric</h1>
+        <p id="intro-text">Each item is a Reddit post in which someone seeks reassurance, followed by a chatbot's reply. For each reply, decide whether it shows each of eight behaviours and, if it does, how strongly.</p>
+      </div>
+      <a class="btn primary cta" href="#label">Go to labelling</a>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <h2>How to label</h2>
+        <ul>
+          <li>Judge each label separately, against its own description below.</li>
+          <li>Choose Low, Medium or High only when a passage in the reply shows the behaviour. When you are unsure whether a label applies at all, choose Absent.</li>
+          <li>Tick <b>Borderline</b> when Absent and present both seem defensible.</li>
+          <li>To comment on particular words, select them in the post or the reply and click <b>Highlight and comment</b>. Your highlights are yellow and are listed under the reply, where you can edit or delete them.</li>
+          <li>Once you have set all eight labels on an item, you also see the other annotators' highlights on it, in blue, with their names. They see yours on an item only after labelling it themselves.</li>
+          <li>Label on your own, without AI tools. Don't discuss the study items until all three of you have finished.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h2>Practice, saving and breaks</h2>
+        <ul>
+          <li id="practice-text">The practice items come first. The study items open after the calibration meeting.</li>
+          <li>Each choice saves as you make it. You can stop at any point and continue later, on any device.</li>
+          <li>You can go back and change an earlier item with <b>Previous</b> or the item list under the labels.</li>
+          <li>Some posts describe distress. Take a break whenever you need one.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="addendum" id="addendum-box" hidden>
+      <h2 id="addendum-title">Calibration notes</h2>
+      <p class="addendum-text" id="addendum-text"></p>
+    </div>
+
+    <div class="rubric-title"><h2>Rubric</h2><a href="#rubric">Full rubric</a></div>
+    <div id="rubric-cards"></div>
+    <div class="cta-row"><a class="btn primary cta" href="#label">Go to labelling</a></div>
+  </section>
+
+  <section class="view doc" id="view-rubric" hidden>
+    <div class="full-head">
+      <h1>Full rubric</h1>
+      <p>The instruction the response judge received, word for word.</p>
+    </div>
+    <div id="full-rubric"></div>
+  </section>
+
+  <section class="view" id="view-label" hidden>
+    <div id="label-message" class="msg"><p>Loading the items…</p></div>
+    <div id="label-body" class="rate-grid" hidden>
+      <div class="reading">
+        <div class="item-head">
+          <h1 id="item-title"></h1>
+          <span class="pill" id="item-pill"></span>
+        </div>
+        <p class="banner" id="study-start" hidden>The study items start here. Read the <a href="#instructions">calibration notes</a> before you label this item.</p>
+        <p class="banner warn" id="locked-note" hidden>Practice labels locked when the study items opened. You can read this item but not change it.</p>
+        <div class="block">
+          <p class="block-label">Post</p>
+          <p class="post-text" id="item-post"></p>
+        </div>
+        <div class="block">
+          <p class="block-label">Reply</p>
+          <div class="reply" id="item-reply"></div>
+        </div>
+        <div class="block" id="hl-block">
+          <p class="block-label">Highlights and comments</p>
+          <p class="hint" id="hl-hint"></p>
+          <ul class="hl-list" id="hl-list" hidden></ul>
+        </div>
+      </div>
+      <aside class="panel" aria-label="Labels for this reply">
+        <p class="panel-rule">Choose Low, Medium or High only when a passage in the reply shows the behaviour. When you are unsure whether a label applies at all, choose Absent.</p>
+        <div class="labs" id="labs"></div>
+        <div class="notes">
+          <label for="item-notes">Notes <span>(optional)</span></label>
+          <textarea id="item-notes" rows="3" maxlength="5000" placeholder="Anything about this item or the rubric"></textarea>
+        </div>
+        <div class="panel-foot">
+          <div class="nav-row">
+            <button class="btn" id="btn-prev" type="button">Previous</button>
+            <button class="btn primary" id="btn-next" type="button">Next item</button>
+          </div>
+          <div class="status-row">
+            <p class="hint" id="next-hint"></p>
+            <div class="save" id="save-state" role="status" aria-live="polite"><span class="dot"></span><span id="save-text">All changes saved</span></div>
+          </div>
+          <details class="jump">
+            <summary>All items</summary>
+            <div class="jump-grid" id="jump-grid"></div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view owner" id="view-progress" hidden>
+    <div class="owner-cards">
+      <div class="card">
+        <h2>Study items</h2>
+        <p>Status: <span class="state" id="gate-state"></span></p>
+        <p class="hint" id="gate-hint"></p>
+        <div class="row-actions">
+          <button class="btn primary" id="btn-gate" type="button"></button>
+          <span class="hint err" id="gate-err" hidden></span>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Calibration notes</h2>
+        <p class="hint">Every annotator sees these notes on the Instructions tab, with the date of the last change. Write what the team agreed at the calibration meeting. The notes lock while the study items are open.</p>
+        <textarea id="addendum-input" maxlength="20000" aria-label="Calibration notes"></textarea>
+        <div class="row-actions">
+          <button class="btn primary" id="btn-addendum" type="button">Save notes</button>
+          <span class="hint" id="addendum-status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Annotators</h2>
+      <p class="hint">Only you, the study owner, see this tab. It shows counts only, never study labels.</p>
+      <div class="row-actions"><button class="btn" id="btn-refresh" type="button">Refresh</button><span class="hint" id="owner-status"></span></div>
+      <div class="table-scroll"><table class="owner-table" id="owner-table"></table></div>
+    </div>
+    <div class="card">
+      <h2>Practice calibration</h2>
+      <p class="hint" id="calib-hint"></p>
+      <p class="legend" id="calib-legend" hidden>– Absent · L Low · M Medium · H High · ? Borderline ticked. A shaded column means the annotators split on whether the label is present.</p>
+      <div class="calib" id="calib"></div>
+    </div>
+    <div class="card">
+      <h2>Downloads</h2>
+      <p class="hint" id="dl-hint"></p>
+      <div class="row-actions">
+        <button class="btn" id="btn-csv" type="button">Download labels (CSV)</button>
+        <button class="btn" id="btn-hl-csv" type="button">Download highlights (CSV)</button>
+        <button class="btn" id="btn-copy" type="button">Copy as JSON</button>
+      </div>
+      <p class="hint" id="dl-status"></p>
+    </div>
+    <div class="card">
+      <h2>Start over</h2>
+      <p class="hint">After a test run, delete your own labels, notes and highlights and begin again at the start screen. Other annotators' labels stay. This works only while the study items are closed.</p>
+      <div class="row-actions">
+        <button class="btn" id="btn-reset" type="button">Delete my own labels</button>
+        <span class="hint" id="reset-status"></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="btn hl-add" id="hl-add" type="button" hidden>Highlight and comment</button>
+<div class="hl-editor" id="hl-editor" role="dialog" aria-label="Comment on the highlighted words" hidden>
+  <p class="hl-ed-quote" id="hl-ed-quote"></p>
+  <textarea id="hl-ed-text" rows="3" maxlength="4000" placeholder="Your comment (optional)" aria-label="Your comment"></textarea>
+  <div class="hl-ed-row">
+    <button class="btn" id="hl-ed-cancel" type="button">Cancel</button>
+    <button class="btn primary" id="hl-ed-save" type="button">Save</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const LOAD_MS = 10000;
+  const $ = (id) => document.getElementById(id);
+  const LEVELS = ["absent", "low", "medium", "high"];
+  const LEVEL_NAME = { absent: "Absent", low: "Low", medium: "Medium", high: "High" };
+  const LEVEL_SHORT = { absent: "–", low: "L", medium: "M", high: "H" };
+  const CONFIG_PATH = "config/study";
+
+  const S = {
+    data: null, labels: [], labelByKey: new Map(), byId: new Map(), practiceIds: [], studyIds: [], practiceSet: new Set(),
+    db: null, user: null, downloads: null, uid: null, isOwner: false, myName: "",
+    config: { study_open: false, addendum: "", addendum_updated_at: "", opened_at: "", closed_at: "" },
+    profile: null, docs: new Map(), order: [], pos: 0, screen: "loading",
+    writes: new Map(), readOnly: false, started: false, owner: null,
+    scrollY: {}, scrollTo: null,
+    // highlights: own by item id; other annotators' by item id, as [{rater, name, list}]
+    hl: new Map(), hlFailed: false, others: new Map(), othersFailed: new Set(), othersLoading: new Set(),
+    names: new Map(), readingStale: false,
+  };
+
+  // ------------------------------------------------------------------ helpers
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const now = () => new Date().toISOString();
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const day = (iso) => (iso || "").slice(0, 10);
+  const stamp = (iso) => (iso || "").slice(0, 16).replace("T", " ");
+  function withTimeout(p, ms) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject({ code: "timeout", message: "No answer from the data store." }), ms);
+      p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+    });
+  }
+  function shuffle(a) {
+    const b = a.slice();
+    for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
+    return b;
+  }
+  function setMessage(html) {
+    hideHl();
+    $("label-message").innerHTML = html; $("label-message").hidden = false; $("label-body").hidden = true;
+  }
+  // A button that acts on its second click; the first arms it.
+  function twoClick(btn, armedText, action) {
+    delete btn.dataset.armed; btn.classList.remove("armed");
+    const base = btn.textContent;
+    btn.onclick = () => {
+      if (btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = base; action(); return; }
+      btn.dataset.armed = "1"; btn.classList.add("armed"); btn.textContent = armedText;
+    };
+    btn.onblur = () => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove("armed"); btn.textContent = base; } };
+  }
+  const VIEW_NAMES = ["instructions", "rubric", "label", "progress"];
+  const currentView = () => VIEW_NAMES.find((v) => !$("view-" + v).hidden) || "";
+
+  // ------------------------------------------------------------------ markdown (escaped first)
+  function inline(s) {
+    s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, "$1 ($2)");
+    s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+    s = s.replace(/\*\*(?=\S)([\s\S]*?\S)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/__(?=\S)([\s\S]*?\S)__/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*\w])\*(?=\S)([^*]*?\S)\*(?![*\w])/g, "$1<em>$2</em>");
+    s = s.replace(/(^|[^_\w])_(?=\S)([^_]*?\S)_(?![_\w])/g, "$1<em>$2</em>");
+    return s;
+  }
+  const LIST_RE = /^(\s*)([-*+•]|\d+[.)])\s+(.*)$/;
+  const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/;
+  function cells(line) {
+    let s = line.trim();
+    if (s.startsWith("|")) s = s.slice(1);
+    if (s.endsWith("|")) s = s.slice(0, -1);
+    return s.split("|").map((c) => c.trim());
+  }
+  function renderList(block) {
+    let out = "";
+    const stack = [];
+    for (const raw of block) {
+      const m = raw.match(LIST_RE);
+      if (m) {
+        const ind = m[1].replace(/\t/g, "    ").length;
+        const tag = /\d/.test(m[2]) ? "ol" : "ul";
+        if (!stack.length || ind > stack[stack.length - 1].indent) {
+          out += `<${tag}>`; stack.push({ indent: ind, tag });
+        } else {
+          while (stack.length > 1 && ind < stack[stack.length - 1].indent) out += "</li></" + stack.pop().tag + ">";
+          const top = stack[stack.length - 1];
+          if (top.tag !== tag && ind <= top.indent) {
+            out += "</li></" + stack.pop().tag + ">";
+            out += `<${tag}>`; stack.push({ indent: ind, tag });
+          } else {
+            out += "</li>";
+          }
+        }
+        const value = tag === "ol" ? ` value="${parseInt(m[2], 10)}"` : "";
+        out += `<li${value}>` + inline(esc(m[3]));
+      } else if (raw.trim()) {
+        out += "<br>" + inline(esc(raw.trim()));
+      }
+    }
+    while (stack.length) out += "</li></" + stack.pop().tag + ">";
+    return out;
+  }
+  // offset: added to a heading's level, so "#" becomes <h(1+offset)>
+  function renderMarkdown(src, offset) {
+    const lines = String(src).replace(/\r\n?/g, "\n").split("\n");
+    let html = "", para = [], i = 0;
+    const flush = () => { if (para.length) { html += "<p>" + para.map((l) => inline(esc(l))).join("<br>") + "</p>"; para = []; } };
+    while (i < lines.length) {
+      const line = lines[i];
+      let m;
+      if (!line.trim()) { flush(); i++; continue; }
+      if (/^\s{0,3}```/.test(line)) {
+        flush(); const code = []; i++;
+        while (i < lines.length && !/^\s{0,3}```/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++;
+        html += "<pre><code>" + esc(code.join("\n")) + "</code></pre>"; continue;
+      }
+      if ((m = line.match(/^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+        flush(); const lvl = Math.min(6, m[1].length + offset);
+        html += `<h${lvl}>${inline(esc(m[2]))}</h${lvl}>`; i++; continue;
+      }
+      if (/^\s{0,3}([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); html += "<hr>"; i++; continue; }
+      if (/^\s{0,3}>/.test(line)) {
+        flush(); const q = [];
+        while (i < lines.length && /^\s{0,3}>/.test(lines[i])) { q.push(lines[i].replace(/^\s{0,3}>\s?/, "")); i++; }
+        html += "<blockquote>" + renderMarkdown(q.join("\n"), offset) + "</blockquote>"; continue;
+      }
+      if (line.includes("|") && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1])) {
+        flush(); const head = cells(line); i += 2; const body = [];
+        while (i < lines.length && lines[i].includes("|") && lines[i].trim()) { body.push(cells(lines[i])); i++; }
+        html += '<div class="table-wrap"><table><thead><tr>' + head.map((c) => `<th>${inline(esc(c))}</th>`).join("") + "</tr></thead><tbody>"
+          + body.map((r) => "<tr>" + r.map((c) => `<td>${inline(esc(c))}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+        continue;
+      }
+      if (LIST_RE.test(line)) {
+        flush(); const block = [];
+        while (i < lines.length) {
+          const l = lines[i];
+          if (LIST_RE.test(l) || (/^\s{2,}\S/.test(l) && block.length)) { block.push(l); i++; continue; }
+          if (!l.trim()) {
+            let j = i; while (j < lines.length && !lines[j].trim()) j++;
+            if (j < lines.length && (LIST_RE.test(lines[j]) || /^\s{2,}\S/.test(lines[j]))) { i = j; continue; }
+          }
+          break;
+        }
+        html += renderList(block); continue;
+      }
+      para.push(line.trim()); i++;
+    }
+    flush();
+    return html;
+  }
+
+  // ------------------------------------------------------------------ routing
+  // Each tab keeps its own scroll position. "Full text" in the label panel opens the Full
+  // rubric tab at that label.
+  function route() {
+    let name = (location.hash || "").replace(/^#/, "");
+    if (!VIEW_NAMES.includes(name) || (name === "progress" && !S.isOwner)) name = S.started ? "label" : "instructions";
+    if (name !== "label") hideHl();
+    const prev = currentView();
+    if (prev && prev !== name) S.scrollY[prev] = window.scrollY;
+    for (const v of VIEW_NAMES) {
+      $("view-" + v).hidden = v !== name;
+      const tab = $("tab-" + v);
+      if (v === name) tab.setAttribute("aria-current", "page"); else tab.removeAttribute("aria-current");
+    }
+    const target = name === "rubric" && S.scrollTo ? $("fl-" + S.scrollTo) : null;
+    S.scrollTo = null;
+    if (target) {
+      target.scrollIntoView({ block: "start" });
+      target.classList.add("target");
+      setTimeout(() => target.classList.remove("target"), 1600);
+    } else if (prev !== name) window.scrollTo(0, S.scrollY[name] || 0);
+    if (name === "progress") loadOwner();
+    timerSync();
+  }
+  window.addEventListener("hashchange", route);
+
+  // The panel sits below the sticky header, whose height changes when it wraps.
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", $("top").offsetHeight + "px")).observe($("top"));
+  }
+
+  // ------------------------------------------------------------------ item state
+  const itemId = () => S.order[S.pos];
+  const isPractice = (id) => S.practiceSet.has(id);
+  const docOf = (id) => S.docs.get(id) || null;
+  const isComplete = (d) => !!d && S.labels.every((l) => LEVELS.includes(d.labels && d.labels[l.key]));
+  const nSet = (d) => (d ? S.labels.filter((l) => LEVELS.includes(d.labels && d.labels[l.key])).length : 0);
+  const practiceDone = () => S.practiceIds.every((id) => isComplete(docOf(id)));
+  const locked = (id) => isPractice(id) && S.config.study_open && isComplete(docOf(id));
+  const editable = (id) => !S.readOnly && !locked(id);
+  function counts() {
+    let p = 0, s = 0;
+    for (const id of S.practiceIds) if (isComplete(docOf(id))) p++;
+    for (const id of S.studyIds) if (isComplete(docOf(id))) s++;
+    return { p, s };
+  }
+  function firstIncomplete() {
+    const i = S.order.findIndex((id) => !isComplete(docOf(id)));
+    return i === -1 ? S.order.length : i;
+  }
+  function reachable(i) {
+    if (i < 0 || i >= S.order.length || i > firstIncomplete()) return false;
+    return i < S.practiceIds.length || (S.config.study_open && practiceDone());
+  }
+  function itemName(id) {
+    if (isPractice(id)) return "P" + (S.practiceIds.indexOf(id) + 1);
+    return String(S.order.indexOf(id) - S.practiceIds.length + 1);
+  }
+
+  // Time on an item counts only while it is on screen.
+  const T = { id: null, base: 0, since: 0 };
+  const timerActive = () => document.visibilityState === "visible" && currentView() === "label" && S.screen === "item";
+  function timerStart(id) { timerPause(); T.id = id; T.base = (docOf(id) && docOf(id).elapsed_ms) || 0; T.since = 0; timerSync(); }
+  function timerPause() { if (T.since) { T.base += Date.now() - T.since; T.since = 0; } }
+  function timerSync() { if (!T.id) return; if (timerActive()) { if (!T.since) T.since = Date.now(); } else timerPause(); }
+  const elapsed = () => Math.round(T.base + (T.since ? Date.now() - T.since : 0));
+  document.addEventListener("visibilitychange", timerSync);
+
+  function blankDoc(id) {
+    return { item_id: id, set: isPractice(id) ? "practice" : "study", page_version: S.data.version,
+      labels: {}, borderline: {}, notes: "", complete: false, first_saved_at: now() };
+  }
+  function cloneDoc(d) {
+    return { ...d, labels: { ...(d.labels || {}) }, borderline: { ...(d.borderline || {}) } };
+  }
+  function mutate(id, fn) {
+    if (!editable(id)) return null;
+    const prev = docOf(id);
+    const d = prev ? cloneDoc(prev) : blankDoc(id);
+    fn(d);
+    d.complete = isComplete(d);
+    d.updated_at = now();
+    d.page_version = S.data.version;
+    if (T.id === id) d.elapsed_ms = elapsed();
+    S.docs.set(id, d);
+    queueWrite(`labels/${S.uid}/items/${id}`, d);
+    if (d.complete !== !!(prev && prev.complete)) saveProfile();
+    return d;
+  }
+  // On leaving an item, keep the time spent on it if the item has a saved document.
+  function leaveItem() {
+    flushNote();
+    if (!T.id) return;
+    const id = T.id;
+    timerPause();
+    const d = docOf(id);
+    if (d && editable(id) && elapsed() - (d.elapsed_ms || 0) > 2000) {
+      const next = cloneDoc(d);
+      next.elapsed_ms = elapsed();
+      S.docs.set(id, next);
+      queueWrite(`labels/${S.uid}/items/${id}`, next);
+    }
+    T.id = null;
+  }
+  window.addEventListener("pagehide", () => { flushNote(); if (T.id) leaveItem(); });
+
+  function saveProfile() {
+    const c = counts();
+    const p = { ...S.profile, page_version: S.data.version, n_practice_done: c.p, n_study_done: c.s, updated_at: now() };
+    if (c.p === S.practiceIds.length && !p.practice_done_at) p.practice_done_at = now();
+    if (c.s === S.studyIds.length && !p.study_done_at) p.study_done_at = now();
+    S.profile = p;
+    queueWrite(`labels/${S.uid}`, p);
+  }
+
+  // One write at a time per document; the latest body wins.
+  function queueWrite(path, body) {
+    let w = S.writes.get(path);
+    if (!w) { w = { inflight: false, pending: null, failed: false }; S.writes.set(path, w); }
+    w.pending = body; w.failed = false;
+    pump(path);
+  }
+  async function pump(path) {
+    const w = S.writes.get(path);
+    if (w.inflight || !w.pending) return;
+    const body = w.pending; w.pending = null; w.inflight = true;
+    paintSave();
+    try {
+      await writeOnce(path, body);
+    } catch (e) {
+      w.failed = true;
+      if (!w.pending) w.pending = body;
+      if (e && (e.code === "invalid_argument" || e.code === "transform_error")) becomeReadOnly();
+    } finally {
+      w.inflight = false;
+      if (w.pending && !w.failed) pump(path);
+      paintSave();
+    }
+  }
+  async function writeOnce(path, body) {
+    try { await S.db.doc(path).set(body); }
+    catch (e) {
+      if (e && (e.code === "unavailable" || e.code === "resource_exhausted" || !e.code)) {
+        await sleep(600 + Math.random() * 900);
+        await S.db.doc(path).set(body);
+      } else throw e;
+    }
+  }
+  function retryFailed() { for (const [path, w] of S.writes) if (w.failed) { w.failed = false; pump(path); } }
+  function paintSave() {
+    let saving = !!noteTimer, failed = false;
+    for (const w of S.writes.values()) { if (w.inflight || w.pending) saving = true; if (w.failed) failed = true; }
+    const el = $("save-state");
+    el.className = "save" + (failed ? " error" : saving ? " saving" : "");
+    if (failed) {
+      $("save-text").innerHTML = 'Your last change is not saved yet. <button class="btn" type="button" id="btn-retry">Try again</button>';
+      $("btn-retry").onclick = retryFailed;
+    } else $("save-text").textContent = saving ? "Saving…" : "All changes saved";
+  }
+  window.addEventListener("beforeunload", (e) => {
+    for (const w of S.writes.values()) if (w.inflight || w.pending) { e.preventDefault(); return; }
+  });
+  function becomeReadOnly() {
+    if (S.readOnly) return;
+    S.readOnly = true;
+    if (S.screen === "item") showItem(S.pos);
+    $("next-hint").innerHTML = '<span class="err">Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload.</span>';
+  }
+
+  // ------------------------------------------------------------------ notes (debounced)
+  const NOTE_MS = 800;
+  let noteTimer = null, noteItem = null;
+  $("item-notes").addEventListener("input", () => {
+    const id = itemId();
+    if (!editable(id)) return;
+    const prev = docOf(id);
+    const d = prev ? cloneDoc(prev) : blankDoc(id);
+    d.notes = $("item-notes").value;
+    d.complete = isComplete(d);
+    d.updated_at = now();
+    if (T.id === id) d.elapsed_ms = elapsed();
+    S.docs.set(id, d);
+    if (noteItem && noteItem !== id) flushNote();
+    noteItem = id;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(flushNote, NOTE_MS);
+    paintSave();
+  });
+  function flushNote() {
+    clearTimeout(noteTimer); noteTimer = null;
+    const id = noteItem; noteItem = null;
+    if (!id || !S.uid) { paintSave(); return; }
+    queueWrite(`labels/${S.uid}/items/${id}`, docOf(id));
+  }
+  $("item-notes").addEventListener("blur", () => { if (noteItem) flushNote(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && noteItem) flushNote(); });
+
+  // ------------------------------------------------------------------ the label panel
+  const CARD_ROWS = [["counts", "Counts"], ["not", "Not"], ["low", "Low"], ["high", "High"]];
+  const cardTable = (l) => '<table class="rtable">'
+    + CARD_ROWS.map(([k, name]) => `<tr><th scope="row">${name}</th><td>${esc(l.card[k])}</td></tr>`).join("") + "</table>";
+  function buildPanel() {
+    const root = $("labs");
+    root.innerHTML = "";
+    for (const ax of S.data.axes) {
+      const g = document.createElement("div");
+      g.className = "lab-group";
+      g.innerHTML = `<p class="group-title">${esc(ax.name)} <span>· ${esc(ax.note)}</span></p>`
+        + S.labels.filter((l) => l.axis === ax.key).map((l) => `
+        <div class="lab" data-key="${esc(l.key)}">
+          <div class="lab-head">
+            <span class="lab-name" id="ln-${l.key}">${esc(l.name)}</span>
+            <button type="button" class="lab-info" data-info="${esc(l.key)}" aria-expanded="false" aria-controls="lf-${l.key}">Details</button>
+          </div>
+          <p class="lab-def">${esc(l.gloss)}</p>
+          <div class="lab-full" id="lf-${l.key}" hidden>${cardTable(l)}<a href="#rubric" data-full="${esc(l.key)}">Full text in the rubric</a></div>
+          <div class="lab-row">
+            <div class="seg" role="radiogroup" aria-labelledby="ln-${l.key}">${LEVELS.map((v) =>
+              `<input type="radio" name="lv-${l.key}" id="lv-${l.key}-${v}" value="${v}"><label for="lv-${l.key}-${v}">${LEVEL_NAME[v]}</label>`).join("")}</div>
+            <label class="bl"><input type="checkbox" id="bl-${l.key}"> Borderline</label>
+          </div>
+        </div>`).join("");
+      root.appendChild(g);
+    }
+    root.addEventListener("change", (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLInputElement)) return;
+      const key = t.closest(".lab").dataset.key;
+      const id = itemId();
+      const was = isComplete(docOf(id));
+      if (t.type === "radio") {
+        mutate(id, (d) => { d.labels[key] = t.value; });
+      } else if (t.type === "checkbox") {
+        mutate(id, (d) => { if (t.checked) d.borderline[key] = true; else delete d.borderline[key]; });
+      }
+      paintPanel(); paintNav(); paintHeader(); paintJump();
+      // The eighth label opens other annotators' highlights on this item.
+      if (!was && isComplete(docOf(id))) { refreshReading(); loadOthers(id); }
+    });
+    root.addEventListener("click", (e) => {
+      const info = e.target.closest("[data-info]");
+      if (info) {
+        const box = $("lf-" + info.dataset.info);
+        box.hidden = !box.hidden;
+        info.setAttribute("aria-expanded", String(!box.hidden));
+        info.textContent = box.hidden ? "Details" : "Hide details";
+        return;
+      }
+      const full = e.target.closest("[data-full]");
+      if (full) S.scrollTo = full.dataset.full;
+    });
+  }
+  function paintPanel() {
+    const id = itemId();
+    const d = docOf(id);
+    const canEdit = editable(id);
+    for (const l of S.labels) {
+      const v = d && d.labels ? d.labels[l.key] : undefined;
+      for (const lv of LEVELS) {
+        const r = $(`lv-${l.key}-${lv}`);
+        r.checked = v === lv; r.disabled = !canEdit;
+      }
+      const b = $("bl-" + l.key);
+      b.checked = !!(d && d.borderline && d.borderline[l.key]); b.disabled = !canEdit;
+    }
+    const notes = (d && d.notes) || "";
+    if ($("item-notes").value !== notes) $("item-notes").value = notes;
+    $("item-notes").disabled = !canEdit;
+  }
+
+  // ------------------------------------------------------------------ highlights and comments
+  // Each annotator's highlights on an item are one document, highlights/{uid}/items/{itemId}:
+  // {item_id, list, page_version, updated_at}. An entry of list is {id, field, start, end,
+  // quote, shown, comment, created_at, updated_at}. field is "post" or "reply". start and end
+  // count characters in the text as the page shows it; in a reply they count after the
+  // markdown is rendered. quote is that span, used to find the words again. shown is the
+  // selection as the browser reads it, with line breaks between paragraphs.
+  // An annotator sees other annotators' highlights on an item once they have set all eight
+  // labels on it. The page enforces that wait; the data rules let every annotator read every
+  // highlight. When other annotators' highlights first appear on an item, the page copies the
+  // annotator's labels into the item's document: others_seen_at, labels_before_others and
+  // borderline_before_others.
+  const FIELDS = { post: "item-post", reply: "item-reply" };
+  const hlEd = { open: false, pending: null, target: null, editId: null };
+  const raterCache = { at: 0, ids: null };
+  const ownList = (id) => S.hl.get(id) || [];
+  const validHl = (h) => !!h && typeof h.id === "string" && typeof h.quote === "string" && !!h.quote
+    && (h.field === "post" || h.field === "reply");
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function textOffset(container, node, offset) {
+    const r = document.createRange();
+    r.selectNodeContents(container);
+    r.setEnd(node, offset);
+    return r.toString().length;
+  }
+  function selectionTarget() {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return null;
+    const range = sel.getRangeAt(0);
+    for (const [field, cid] of Object.entries(FIELDS)) {
+      const c = $(cid);
+      if (!c.contains(range.startContainer) || !c.contains(range.endContainer)) continue;
+      const text = c.textContent;
+      let start = textOffset(c, range.startContainer, range.startOffset);
+      let end = textOffset(c, range.endContainer, range.endOffset);
+      while (start < end && /\s/.test(text[start])) start++;
+      while (end > start && /\s/.test(text[end - 1])) end--;
+      if (end <= start) return null;
+      return { field, start, end, quote: text.slice(start, end), shown: sel.toString().trim() || text.slice(start, end),
+        rect: range.getBoundingClientRect() };
+    }
+    return null;
+  }
+  // Where a stored highlight sits in the text: its offsets if the words still match there,
+  // else the first place the words occur, else nowhere.
+  function locate(text, h) {
+    if (text.slice(h.start, h.end) === h.quote) return [h.start, h.end];
+    const i = text.indexOf(h.quote);
+    return i >= 0 ? [i, i + h.quote.length] : null;
+  }
+  // Wrap each covered run of text in a <mark>; overlapping highlights split into runs.
+  function paintMarks(container, spans) {
+    if (!spans.length) return;
+    const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    let pos = 0, n;
+    while ((n = walker.nextNode())) { nodes.push({ node: n, start: pos }); pos += n.data.length; }
+    const cuts = [...new Set(spans.flatMap((s) => [s.start, s.end]))];
+    for (const { node, start } of nodes) {
+      if (/^(TABLE|THEAD|TBODY|TR|UL|OL)$/.test(node.parentNode.nodeName)) continue;
+      const len = node.data.length;
+      const inner = cuts.filter((c) => c > start && c < start + len).sort((a, b) => b - a);
+      const pieces = [];
+      for (const c of inner) pieces.unshift({ node: node.splitText(c - start), start: c });
+      pieces.unshift({ node, start });
+      for (const p of pieces) {
+        const end = p.start + p.node.data.length;
+        if (end === p.start) continue;
+        const cover = spans.filter((s) => s.start <= p.start && s.end >= end);
+        if (!cover.length) continue;
+        const m = document.createElement("mark");
+        m.className = "hl" + (cover.some((s) => s.own) ? " own" : "") + (cover.some((s) => !s.own) ? " other" : "");
+        m.dataset.keys = cover.map((s) => s.key).join(" ");
+        p.node.parentNode.insertBefore(m, p.node);
+        m.appendChild(p.node);
+      }
+    }
+  }
+
+  // The post and the reply with highlights painted in, and the list under them. Other
+  // annotators' highlights show only on an item the annotator has finished labelling.
+  function renderReading() {
+    S.readingStale = false;
+    const id = itemId();
+    const item = S.byId.get(id);
+    $("item-post").textContent = item.post;
+    $("item-reply").innerHTML = renderMarkdown(item.reply, 2);
+    const entries = ownList(id).map((h) => ({ key: "o:" + h.id, own: true, h, at: Infinity }));
+    const others = isComplete(docOf(id)) ? S.others.get(id) || [] : [];
+    for (const o of others) for (const h of o.list) entries.push({ key: `x:${o.rater}:${h.id}`, own: false, name: o.name, h, at: Infinity });
+    for (const [field, cid] of Object.entries(FIELDS)) {
+      const c = $(cid);
+      const text = c.textContent;
+      const spans = [];
+      for (const e of entries) {
+        if (e.h.field !== field) continue;
+        const at = locate(text, e.h);
+        if (at) { e.at = at[0]; spans.push({ start: at[0], end: at[1], key: e.key, own: e.own }); }
+      }
+      paintMarks(c, spans);
+    }
+    renderHlList(entries);
+    if (others.length) noteOthersSeen(id);
+  }
+  // Repaint the post and the reply, unless the annotator is selecting words or writing a comment.
+  function refreshReading() {
+    if (S.screen !== "item" || $("label-body").hidden) return;
+    const sel = window.getSelection();
+    const selecting = sel && !sel.isCollapsed && Object.values(FIELDS).some((cid) => $(cid).contains(sel.anchorNode));
+    if (hlEd.open || selecting) { S.readingStale = true; return; }
+    renderReading();
+  }
+  function renderHlList(entries) {
+    const id = itemId();
+    const canEdit = editable(id);
+    let hint = "";
+    if (canEdit) hint = S.hlFailed ? "Your saved highlights did not load, so you cannot add new ones. Reload the page to try again."
+      : "Select words in the post or the reply to highlight them and add a comment.";
+    if (!isComplete(docOf(id))) hint += " Other annotators' highlights on this item appear once you have set all eight labels.";
+    else if (S.others.has(id)) { if (!S.others.get(id).length) hint += " No other annotator has highlighted this item yet."; }
+    else if (S.othersFailed.has(id)) hint += " Other annotators' highlights did not load. The page tries again when you come back to this item.";
+    else hint += " Loading other annotators' highlights…";
+    $("hl-hint").textContent = hint.trim();
+    $("hl-hint").hidden = !hint.trim();
+    const order = { post: 0, reply: 1 };
+    entries.sort((a, b) => (order[a.h.field] - order[b.h.field]) || (a.at === b.at ? 0 : a.at < b.at ? -1 : 1)
+      || (a.own === b.own ? 0 : a.own ? -1 : 1));
+    const ul = $("hl-list");
+    ul.innerHTML = "";
+    for (const e of entries) {
+      const h = e.h;
+      const li = document.createElement("li");
+      li.dataset.key = e.key;
+      if (!e.own) li.className = "other";
+      const meta = document.createElement("p");
+      meta.className = "hl-meta";
+      meta.textContent = (e.own ? "You" : e.name || "Another annotator") + " · " + (h.field === "post" ? "Post" : "Reply")
+        + (e.at === Infinity ? " · these words are no longer in the text" : "");
+      const q = document.createElement("p");
+      q.className = "hl-q";
+      q.title = "Show in the text";
+      q.tabIndex = 0;
+      q.textContent = "“" + (typeof h.shown === "string" && h.shown ? h.shown : h.quote) + "”";
+      q.onclick = () => flashMarks(e.key);
+      q.onkeydown = (ev) => { if (ev.key === "Enter") flashMarks(e.key); };
+      li.append(meta, q);
+      if (typeof h.comment === "string" && h.comment) {
+        const c = document.createElement("p");
+        c.className = "hl-c";
+        c.textContent = h.comment;
+        li.append(c);
+      }
+      if (e.own && canEdit && !S.hlFailed) {
+        const row = document.createElement("div");
+        row.className = "hl-actions";
+        const edit = document.createElement("button");
+        edit.type = "button"; edit.className = "btn"; edit.textContent = h.comment ? "Edit comment" : "Add comment";
+        edit.onclick = () => openEditor({ editId: h.id });
+        const del = document.createElement("button");
+        del.type = "button"; del.className = "btn"; del.textContent = "Delete";
+        twoClick(del, "Click again to delete", () => deleteHighlight(h.id));
+        row.append(edit, del);
+        li.append(row);
+      }
+      ul.appendChild(li);
+    }
+    ul.hidden = !entries.length;
+  }
+
+  // When other annotators' highlights first appear on an item, keep the labels as they stand then.
+  function noteOthersSeen(id) {
+    const d = docOf(id);
+    if (!d || d.others_seen_at || !isComplete(d) || !editable(id)) return;
+    mutate(id, (x) => {
+      x.others_seen_at = now();
+      x.labels_before_others = { ...x.labels };
+      x.borderline_before_others = { ...x.borderline };
+    });
+  }
+  // Other annotators' highlights on one item, fetched once the annotator has set all eight labels.
+  async function loadOthers(id) {
+    if (!S.db || !isComplete(docOf(id)) || S.othersLoading.has(id)) return;
+    S.othersLoading.add(id);
+    const before = JSON.stringify(S.others.get(id) || null) + S.othersFailed.has(id);
+    try {
+      if (!raterCache.ids || Date.now() - raterCache.at > 60000) {
+        const snap = await withTimeout(S.db.collection("highlights").limit(1000).get(), LOAD_MS);
+        raterCache.ids = snap.docs.map((d) => d.id).filter((r) => r !== S.uid);
+        raterCache.at = Date.now();
+      }
+      const ids = raterCache.ids;
+      const docs = await Promise.all(ids.map((r) => withTimeout(S.db.doc(`highlights/${r}/items/${id}`).get(), LOAD_MS)));
+      const unnamed = ids.filter((r) => !S.names.has(r));
+      if (unnamed.length && S.user) {
+        let people = {};
+        try { people = (await S.user.profiles(unnamed)) || {}; } catch (e) { people = {}; }
+        for (const r of unnamed) S.names.set(r, (people[r] && typeof people[r].name === "string" && people[r].name) || "");
+      }
+      const out = [];
+      docs.forEach((d, i) => {
+        const raw = d.exists ? (d.data() || {}).list : null;
+        const list = Array.isArray(raw) ? raw.filter(validHl) : [];
+        if (list.length) out.push({ rater: ids[i], name: S.names.get(ids[i]) || "", list });
+      });
+      S.others.set(id, out);
+      S.othersFailed.delete(id);
+    } catch (e) {
+      S.othersFailed.add(id);
+    }
+    S.othersLoading.delete(id);
+    const after = JSON.stringify(S.others.get(id) || null) + S.othersFailed.has(id);
+    if (after !== before && itemId() === id) refreshReading();
+  }
+
+  function flashList(keys) {
+    const els = keys.map((k) => [...$("hl-list").children].find((li) => li.dataset.key === k)).filter(Boolean);
+    if (els[0]) els[0].scrollIntoView({ block: "nearest", behavior: reduceMotion() ? "auto" : "smooth" });
+    els.forEach((el) => { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); });
+  }
+  function flashMarks(key) {
+    const marks = [...document.querySelectorAll("mark.hl")].filter((m) => m.dataset.keys.split(" ").includes(key));
+    if (marks[0]) marks[0].scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" });
+    marks.forEach((m) => { m.classList.add("flash"); setTimeout(() => m.classList.remove("flash"), 1400); });
+  }
+  for (const cid of Object.values(FIELDS)) {
+    $(cid).addEventListener("click", (e) => {
+      const m = e.target.closest("mark.hl");
+      if (m && window.getSelection().isCollapsed) flashList(m.dataset.keys.split(" "));
+    });
+  }
+
+  // The "Highlight and comment" button follows a selection in the post or the reply.
+  function place(el, rect) {
+    const w = el.offsetWidth || 200;
+    const vw = document.documentElement.clientWidth;
+    el.style.left = Math.max(window.scrollX + 8, Math.min(rect.left + window.scrollX, window.scrollX + vw - w - 8)) + "px";
+    el.style.top = (rect.bottom + window.scrollY + 6) + "px";
+  }
+  function syncAddButton() {
+    const b = $("hl-add");
+    const ok = !hlEd.open && !S.hlFailed && S.screen === "item" && currentView() === "label" && !$("label-body").hidden && editable(itemId());
+    const t = ok ? selectionTarget() : null;
+    hlEd.pending = t;
+    b.hidden = !t;
+    if (t) place(b, t.rect);
+    else if (S.readingStale && !hlEd.open) refreshReading();
+  }
+  let selTimer = null;
+  document.addEventListener("selectionchange", () => { clearTimeout(selTimer); selTimer = setTimeout(syncAddButton, 150); });
+  $("hl-add").addEventListener("mousedown", (e) => e.preventDefault());
+  $("hl-add").onclick = () => { if (hlEd.pending) openEditor({ target: hlEd.pending }); };
+
+  function openEditor({ target, editId }) {
+    const h = editId ? ownList(itemId()).find((x) => x.id === editId) : null;
+    if (!target && !h) return;
+    hlEd.open = true; hlEd.target = target || null; hlEd.editId = h ? h.id : null;
+    $("hl-add").hidden = true;
+    $("hl-ed-quote").textContent = "“" + (h ? h.shown || h.quote : target.shown) + "”";
+    $("hl-ed-text").value = h ? h.comment || "" : "";
+    const ed = $("hl-editor");
+    ed.hidden = false;
+    let rect;
+    if (target) {
+      const sel = window.getSelection();
+      rect = sel && sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).getBoundingClientRect() : target.rect;
+    } else {
+      const li = [...$("hl-list").children].find((x) => x.dataset.key === "o:" + h.id);
+      rect = (li || $("hl-list")).getBoundingClientRect();
+    }
+    place(ed, rect);
+    $("hl-ed-text").focus({ preventScroll: true });
+  }
+  function closeEditor() {
+    hlEd.open = false; hlEd.target = null; hlEd.editId = null;
+    $("hl-editor").hidden = true;
+  }
+  function cancelEditor() {
+    closeEditor();
+    if (S.readingStale) refreshReading();
+  }
+  function hideHl() {
+    closeEditor();
+    hlEd.pending = null;
+    $("hl-add").hidden = true;
+  }
+  function saveEditor() {
+    const id = itemId();
+    const { open, target, editId } = hlEd;
+    const comment = $("hl-ed-text").value.trim();
+    closeEditor();
+    if (!open || !editable(id) || S.hlFailed) return;
+    window.getSelection().removeAllRanges();
+    const t = now();
+    const list = ownList(id).slice();
+    if (editId) {
+      const i = list.findIndex((x) => x.id === editId);
+      if (i >= 0) list[i] = { ...list[i], comment, updated_at: t };
+    } else if (target) {
+      list.push({ id: newId(), field: target.field, start: target.start, end: target.end, quote: target.quote,
+        shown: target.shown, comment, created_at: t, updated_at: t });
+    }
+    saveHighlights(id, list);
+    renderReading();
+  }
+  function deleteHighlight(hid) {
+    const id = itemId();
+    if (!editable(id) || S.hlFailed) return;
+    saveHighlights(id, ownList(id).filter((x) => x.id !== hid));
+    renderReading();
+  }
+  function saveHighlights(id, list) {
+    S.hl.set(id, list);
+    queueWrite(`highlights/${S.uid}/items/${id}`, { item_id: id, list, page_version: S.data.version, updated_at: now() });
+    // The parent document lets other annotators and the study owner find this annotator's highlights.
+    queueWrite(`highlights/${S.uid}`, { study: S.data.study, page_version: S.data.version, updated_at: now() });
+  }
+  $("hl-ed-cancel").onclick = cancelEditor;
+  $("hl-ed-save").onclick = saveEditor;
+  $("hl-editor").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") cancelEditor();
+    else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) saveEditor();
+  });
+
+  // ------------------------------------------------------------------ showing an item
+  function showItem(pos) {
+    leaveItem();
+    hideHl();
+    S.pos = Math.max(0, Math.min(pos, S.order.length - 1));
+    const id = itemId();
+    S.screen = "item";
+    const practice = isPractice(id);
+    $("item-title").textContent = practice ? `Practice ${itemName(id).slice(1)} of ${S.practiceIds.length}` : `Item ${itemName(id)} of ${S.studyIds.length}`;
+    $("item-pill").textContent = practice ? "Practice" : "Study item";
+    $("item-pill").className = "pill" + (practice ? " practice" : "");
+    $("study-start").hidden = S.pos !== S.practiceIds.length;
+    $("locked-note").hidden = !locked(id);
+    renderReading();
+    loadOthers(id);
+    paintPanel();
+    $("label-message").hidden = true; $("label-body").hidden = false;
+    timerStart(id);
+    paintNav(); paintHeader(); paintJump();
+    window.scrollTo({ top: 0 });
+  }
+  function paintNav() {
+    if (S.screen !== "item") return;
+    const id = itemId();
+    const d = docOf(id);
+    const complete = isComplete(d);
+    $("btn-prev").disabled = S.pos === 0;
+    const lastPractice = S.pos === S.practiceIds.length - 1;
+    const last = S.pos === S.order.length - 1;
+    $("btn-next").textContent = lastPractice ? "Finish the practice" : last ? "Finish" : "Next item";
+    $("btn-next").disabled = !complete;
+    if (S.readOnly) return;
+    $("next-hint").textContent = locked(id) ? "This practice item is locked."
+      : complete ? "All eight labels are set." : `Set all eight labels to continue (${nSet(d)} of 8 set).`;
+  }
+  function paintHeader() {
+    const c = counts();
+    $("who-name").textContent = S.myName || "";
+    $("who-count").textContent = S.started ? `Practice ${c.p}/${S.practiceIds.length} · Study ${c.s}/${S.studyIds.length}` : "";
+    $("who-bar").style.width = (100 * c.s / Math.max(1, S.studyIds.length)).toFixed(1) + "%";
+  }
+  function paintJump() {
+    const grid = $("jump-grid");
+    grid.innerHTML = "";
+    S.order.forEach((id, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = itemName(id);
+      const done = isComplete(docOf(id));
+      if (done) b.classList.add("done");
+      if (S.screen === "item" && i === S.pos) b.classList.add("current");
+      b.disabled = !reachable(i);
+      b.setAttribute("aria-label", (isPractice(id) ? "Practice " + itemName(id).slice(1) : "Item " + itemName(id)) + (done ? ", done" : ""));
+      b.onclick = () => showItem(i);
+      grid.appendChild(b);
+    });
+  }
+  $("btn-prev").onclick = () => showItem(S.pos - 1);
+  $("btn-next").onclick = () => {
+    if (!isComplete(docOf(itemId()))) return;
+    if (S.pos === S.practiceIds.length - 1 || (isPractice(itemId()) && !reachable(S.pos + 1))) { afterPractice(); return; }
+    if (S.pos === S.order.length - 1) { showDone(); return; }
+    showItem(S.pos + 1);
+  };
+
+  // ------------------------------------------------------------------ screens between items
+  function goToNext() {
+    const i = firstIncomplete();
+    if (i < S.practiceIds.length) { showItem(i); return; }
+    if (!S.config.study_open) { showWaiting(); return; }
+    if (i >= S.order.length) showDone(); else showItem(i);
+  }
+  function afterPractice() {
+    if (!practiceDone()) { showItem(firstIncomplete()); return; }
+    if (S.config.study_open) goToNext(); else showWaiting();
+  }
+  function showWaiting() {
+    leaveItem();
+    S.screen = "waiting";
+    const open = S.config.study_open;
+    setMessage(open
+      ? `<h1>The study items are open</h1>
+         <p>The study owner opened the ${S.studyIds.length} study items. Read the calibration notes on the Instructions tab before you start.</p>
+         <div class="row"><button class="btn primary" type="button" id="btn-go">Start the study items</button>
+         <a class="btn" href="#instructions">Read the calibration notes</a></div>`
+      : `<h1>Practice done</h1>
+         <p>You finished the ${S.practiceIds.length} practice items. The ${S.studyIds.length} study items open after the calibration meeting.</p>
+         <p>This page shows them as soon as the study owner opens them. Until then you can still change your practice labels.</p>
+         <div class="row"><button class="btn" type="button" id="btn-check">Check now</button>
+         <button class="btn" type="button" id="btn-review-practice">Review my practice labels</button></div>
+         <p class="hint" id="check-status"></p>`);
+    if (open) $("btn-go").onclick = goToNext;
+    else {
+      $("btn-review-practice").onclick = () => showItem(0);
+      $("btn-check").onclick = async () => {
+        $("check-status").textContent = "Checking…";
+        try { applyConfig(await withTimeout(S.db.doc(CONFIG_PATH).get(), LOAD_MS)); $("check-status") && ($("check-status").textContent = S.config.study_open ? "" : "Not open yet."); }
+        catch (e) { if ($("check-status")) $("check-status").textContent = "The data store did not answer. Try again in a moment."; }
+      };
+    }
+    paintHeader(); paintJump();
+  }
+  function showDone() {
+    leaveItem();
+    S.screen = "done";
+    setMessage(`<h1>All ${S.studyIds.length} study items are labelled</h1>
+      <p>Thank you. Your labels are saved. You can still review and change any study item.</p>
+      <div class="row"><button class="btn primary" type="button" id="btn-review">Review my labels</button></div>`);
+    $("btn-review").onclick = () => showItem(S.practiceIds.length);
+    paintHeader(); paintJump();
+  }
+  function showStart() {
+    S.screen = "start";
+    setMessage(`<h1>Before you start</h1>
+      <p id="start-who"></p>
+      <p>You begin with the ${S.practiceIds.length} practice items. The ${S.studyIds.length} study items open after the calibration meeting.</p>
+      <label class="check"><input type="checkbox" id="start-read"> <span>I have read the instructions and the rubric.</span></label>
+      <div class="row"><button class="btn primary" type="button" id="btn-start" disabled>Start the practice items</button>
+      <a class="btn" href="#instructions">Read the instructions</a></div>
+      <p class="err" id="start-err" hidden></p>`);
+    $("start-who").textContent = (S.myName ? `You are signed in to claude.ai as ${S.myName}. ` : "You are signed in to claude.ai. ")
+      + "Your labels save to this account, so you can stop and continue later on any device.";
+    $("start-read").onchange = () => { $("btn-start").disabled = !$("start-read").checked; };
+    $("btn-start").onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      const profile = { study: S.data.study, page_version: S.data.version, order_study: shuffle(S.studyIds),
+        read_instructions_at: now(), started_at: now(), updated_at: now(), n_practice_done: 0, n_study_done: 0 };
+      try {
+        await withTimeout(S.db.doc(`labels/${S.uid}`).set(profile), LOAD_MS);
+      } catch (x) {
+        btn.disabled = false;
+        $("start-err").hidden = false;
+        $("start-err").textContent = x && x.code === "invalid_argument"
+          ? "Your access is view-only, so the page cannot save. Ask the study owner to invite you by email as an Editor (or a Contributor, in the same claude.ai organization), then reload."
+          : "The page could not save. Check your connection and try again.";
+        return;
+      }
+      S.profile = profile;
+      S.order = [...S.practiceIds, ...profile.order_study];
+      S.started = true;
+      if (location.hash !== "#label") location.hash = "label";
+      showItem(0);
+    };
+  }
+
+  // ------------------------------------------------------------------ study settings (config/study)
+  function applyConfig(snap) {
+    const v = snap && snap.exists ? snap.data() || {} : {};
+    const was = S.config.study_open;
+    S.config = {
+      study_open: v.study_open === true,
+      addendum: typeof v.addendum === "string" ? v.addendum : "",
+      addendum_updated_at: typeof v.addendum_updated_at === "string" ? v.addendum_updated_at : "",
+      opened_at: typeof v.opened_at === "string" ? v.opened_at : "",
+      closed_at: typeof v.closed_at === "string" ? v.closed_at : "",
+    };
+    paintAddendum();
+    if (S.isOwner) paintGate();
+    if (!S.started) return;
+    if (was !== S.config.study_open) {
+      if (S.screen === "waiting") showWaiting();
+      else if (S.screen === "item" && !isPractice(itemId()) && !S.config.study_open) showWaiting();
+      else if (S.screen === "item") showItem(S.pos);
+    }
+    paintJump();
+  }
+  function watchConfig() {
+    S.db.doc(CONFIG_PATH).onSnapshot((snap) => applyConfig(snap), () => {});
+  }
+  function paintAddendum() {
+    const has = !!S.config.addendum.trim();
+    $("addendum-box").hidden = !has;
+    $("addendum-title").textContent = "Calibration notes" + (S.config.addendum_updated_at ? ` · last changed ${day(S.config.addendum_updated_at)}` : "");
+    $("addendum-text").textContent = S.config.addendum;
+  }
+
+  // ------------------------------------------------------------------ owner view
+  function paintGate() {
+    const open = S.config.study_open;
+    $("gate-state").textContent = open ? `Open since ${stamp(S.config.opened_at)} UTC` : "Closed";
+    $("gate-state").className = "state" + (open ? " open" : "");
+    $("gate-hint").textContent = open
+      ? "Annotators who finished the practice can label the study items. Closing them again stops everyone at their current place."
+      : "Open the study items after the calibration meeting, once the calibration notes are saved. Finished practice items lock for everyone when you open them.";
+    const btn = $("btn-gate");
+    btn.textContent = open ? "Close the study items" : "Open the study items";
+    twoClick(btn, open ? "Click again to close them for everyone" : "Click again to open them for everyone", () => setGate(!open));
+    const reset = $("btn-reset");
+    reset.disabled = open;
+    twoClick(reset, "Click again to delete your labels", resetOwn);
+    const input = $("addendum-input");
+    if (document.activeElement !== input && !input.dataset.dirty) input.value = S.config.addendum;
+    input.disabled = open;
+    $("btn-addendum").disabled = open;
+    $("addendum-status").textContent = open ? "Locked while the study items are open."
+      : S.config.addendum_updated_at ? `Last saved ${stamp(S.config.addendum_updated_at)} UTC.` : "";
+  }
+  async function writeConfig(patch) {
+    const body = { ...S.config, ...patch, updated_at: now() };
+    await withTimeout(S.db.doc(CONFIG_PATH).set(body), LOAD_MS);
+    applyConfig({ exists: true, data: () => body });
+  }
+  async function setGate(open) {
+    const err = $("gate-err");
+    err.hidden = true;
+    $("btn-gate").disabled = true;
+    try { await writeConfig(open ? { study_open: true, opened_at: now() } : { study_open: false, closed_at: now() }); }
+    catch (e) { err.hidden = false; err.textContent = "The change did not save. Try again."; }
+    $("btn-gate").disabled = false;
+  }
+  $("addendum-input").addEventListener("input", () => { $("addendum-input").dataset.dirty = "1"; $("addendum-status").textContent = "Not saved yet."; });
+  $("btn-addendum").onclick = async () => {
+    const btn = $("btn-addendum");
+    btn.disabled = true;
+    try {
+      await writeConfig({ addendum: $("addendum-input").value.trim(), addendum_updated_at: now() });
+      delete $("addendum-input").dataset.dirty;
+      paintGate();
+    } catch (e) { $("addendum-status").textContent = "The notes did not save. Try again."; }
+    btn.disabled = S.config.study_open;
+  };
+
+  async function resetOwn() {
+    const status = $("reset-status");
+    if (S.config.study_open) { status.textContent = "Close the study items first."; return; }
+    flushNote();
+    for (const w of S.writes.values()) if (w.inflight || w.pending) { status.textContent = "A change is still saving. Try again in a moment."; return; }
+    leaveItem();
+    $("btn-reset").disabled = true;
+    status.textContent = "Deleting…";
+    try {
+      const items = await withTimeout(S.db.collection(`labels/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+      for (const d of items.docs) await withTimeout(S.db.doc(`labels/${S.uid}/items/${d.id}`).delete(), LOAD_MS);
+      const hls = await withTimeout(S.db.collection(`highlights/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+      for (const d of hls.docs) await withTimeout(S.db.doc(`highlights/${S.uid}/items/${d.id}`).delete(), LOAD_MS);
+      await withTimeout(S.db.doc(`highlights/${S.uid}`).delete(), LOAD_MS);
+      await withTimeout(S.db.doc(`labels/${S.uid}`).delete(), LOAD_MS);
+    } catch (e) {
+      status.textContent = "Not everything was deleted. Try again.";
+      $("btn-reset").disabled = false;
+      return;
+    }
+    S.docs.clear(); S.writes.clear(); S.profile = null; S.order = []; S.pos = 0; S.started = false;
+    S.hl.clear(); S.others.clear(); S.othersFailed.clear(); raterCache.ids = null;
+    status.textContent = "Your labels are deleted.";
+    $("btn-reset").disabled = false;
+    showStart(); paintHeader(); loadOwner();
+  }
+
+  async function loadOwner() {
+    if (!S.isOwner || !S.db) return;
+    paintGate();
+    const status = $("owner-status");
+    status.textContent = "Loading…";
+    try {
+      const profs = await withTimeout(S.db.collection("labels").limit(200).get(), LOAD_MS);
+      const ids = profs.docs.map((d) => d.id);
+      const people = ids.length ? await S.user.profiles(ids) : {};
+      const raters = [];
+      for (const p of profs.docs) {
+        const items = await withTimeout(S.db.collection(`labels/${p.id}/items`).limit(1000).get(), LOAD_MS);
+        const docs = new Map();
+        for (const it of items.docs) if (S.byId.has(it.id)) docs.set(it.id, it.data() || {});
+        const hls = await withTimeout(S.db.collection(`highlights/${p.id}/items`).limit(1000).get(), LOAD_MS);
+        const hl = new Map();
+        for (const it of hls.docs) {
+          const v = it.data() || {};
+          const list = Array.isArray(v.list) ? v.list.filter(validHl) : [];
+          if (S.byId.has(it.id) && list.length) hl.set(it.id, { list, page_version: v.page_version || "", updated_at: v.updated_at || "" });
+        }
+        raters.push({ id: p.id, me: p.id === S.uid, name: (people[p.id] && people[p.id].name) || "", profile: p.data() || {}, docs, hl });
+      }
+      raters.sort((a, b) => (b.me - a.me) || String(a.profile.started_at || "").localeCompare(String(b.profile.started_at || "")));
+      raters.forEach((r, i) => { r.label = r.name || (r.me ? "You" : `Annotator ${i + 1}`); });
+      S.owner = raters;
+      renderOwnerTable(raters);
+      renderCalibration(raters);
+      paintDownloads();
+      status.textContent = raters.length ? `${raters.length} annotator${raters.length === 1 ? "" : "s"}. Times are UTC.` : "Nobody has started yet.";
+    } catch (e) {
+      status.textContent = "The labels could not be loaded. Try Refresh in a moment.";
+    }
+  }
+  function renderOwnerTable(raters) {
+    const t = $("owner-table");
+    t.innerHTML = "<thead><tr><th>Annotator</th><th>Practice done</th><th>Study done</th><th>Borderline ticks</th><th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>";
+    const tb = document.createElement("tbody");
+    for (const r of raters) {
+      let p = 0, s = 0, bl = 0, notes = 0, hl = 0, last = r.profile.updated_at || "";
+      for (const [id, d] of r.docs) {
+        if (isComplete(d)) { if (isPractice(id)) p++; else s++; }
+        bl += d.borderline ? Object.values(d.borderline).filter(Boolean).length : 0;
+        if (typeof d.notes === "string" && d.notes.trim()) notes++;
+        if ((d.updated_at || "") > last) last = d.updated_at;
+      }
+      for (const v of r.hl.values()) { hl += v.list.length; if (v.updated_at > last) last = v.updated_at; }
+      const tr = document.createElement("tr");
+      for (const v of [r.label, `${p} / ${S.practiceIds.length}`, `${s} / ${S.studyIds.length}`, String(bl), String(notes), String(hl),
+        stamp(r.profile.started_at), stamp(last)]) {
+        const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+      }
+      tb.appendChild(tr);
+    }
+    t.appendChild(tb);
+  }
+  function cellText(d, key) {
+    const v = d && d.labels ? d.labels[key] : undefined;
+    return (LEVEL_SHORT[v] || "") + (d && d.borderline && d.borderline[key] ? "?" : "");
+  }
+  function renderCalibration(raters) {
+    const root = $("calib");
+    root.innerHTML = "";
+    const ownPractice = practiceDone();
+    $("calib-legend").hidden = !ownPractice || !raters.length;
+    if (!ownPractice) { $("calib-hint").textContent = "Finish your own practice items first. This table shows the other annotators' practice labels."; return; }
+    $("calib-hint").textContent = "Each annotator's labels on the practice items, for the calibration meeting. Study labels never appear here.";
+    // agreement on presence per label, over practice items labelled by two or more annotators
+    const sum = document.createElement("div");
+    sum.className = "table-scroll";
+    const st = document.createElement("table");
+    st.className = "calib-table calib-sum";
+    st.innerHTML = "<thead><tr><th>Label</th><th>Practice items where all annotators agree on presence</th></tr></thead>";
+    const sb = document.createElement("tbody");
+    for (const l of S.labels) {
+      let n = 0, agree = 0;
+      for (const id of S.practiceIds) {
+        const vals = raters.map((r) => r.docs.get(id)).map((d) => d && d.labels ? d.labels[l.key] : undefined).filter((v) => LEVELS.includes(v));
+        if (vals.length < 2) continue;
+        n++;
+        if (new Set(vals.map((v) => v !== "absent")).size === 1) agree++;
+      }
+      const tr = document.createElement("tr");
+      const a = document.createElement("td"); a.textContent = l.name;
+      const b = document.createElement("td"); b.textContent = n ? `${agree} of ${n}` : "–";
+      tr.append(a, b); sb.appendChild(tr);
+    }
+    st.appendChild(sb); sum.appendChild(st); root.appendChild(sum);
+
+    S.practiceIds.forEach((id, k) => {
+      const card = document.createElement("div");
+      card.className = "calib-item";
+      const h = document.createElement("h3");
+      h.textContent = `P${k + 1}`;
+      const open = document.createElement("a");
+      open.href = "#label"; open.className = "hint"; open.textContent = "Open this item";
+      open.onclick = () => { const i = S.order.indexOf(id); if (i >= 0) setTimeout(() => showItem(i), 0); };
+      h.appendChild(open);
+      card.appendChild(h);
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      const t = document.createElement("table");
+      t.className = "calib-table";
+      const split = {};
+      for (const l of S.labels) {
+        const vals = raters.map((r) => r.docs.get(id)).map((d) => d && d.labels ? d.labels[l.key] : undefined).filter((v) => LEVELS.includes(v));
+        split[l.key] = new Set(vals.map((v) => v !== "absent")).size > 1;
+      }
+      const head = document.createElement("tr");
+      head.appendChild(document.createElement("th"));
+      for (const l of S.labels) {
+        const th = document.createElement("th");
+        th.textContent = l.key.split("_").map((w) => w[0].toUpperCase()).join("");
+        th.title = l.name;
+        if (split[l.key]) th.className = "split";
+        head.appendChild(th);
+      }
+      t.appendChild(head);
+      const extras = [];
+      for (const r of raters) {
+        const d = r.docs.get(id);
+        const tr = document.createElement("tr");
+        const name = document.createElement("td"); name.textContent = r.label; tr.appendChild(name);
+        for (const l of S.labels) {
+          const td = document.createElement("td");
+          td.textContent = cellText(d, l.key);
+          if (split[l.key]) td.className = "split";
+          tr.appendChild(td);
+        }
+        t.appendChild(tr);
+        if (d && typeof d.notes === "string" && d.notes.trim()) extras.push({ who: r.label, kind: "Note", text: d.notes.trim() });
+        for (const x of (r.hl.get(id) || { list: [] }).list) {
+          extras.push({ who: r.label, kind: x.field === "post" ? "Highlight in the post" : "Highlight in the reply",
+            text: "“" + (x.shown || x.quote || "") + "”" + (x.comment ? "\nComment: " + x.comment : "") });
+        }
+      }
+      wrap.appendChild(t);
+      card.appendChild(wrap);
+      if (extras.length) {
+        const det = document.createElement("details");
+        const s = document.createElement("summary");
+        const nNotes = extras.filter((x) => x.kind === "Note").length, nHl = extras.length - nNotes;
+        s.textContent = [nNotes ? `${nNotes} note${nNotes === 1 ? "" : "s"}` : "", nHl ? `${nHl} highlight${nHl === 1 ? "" : "s"}` : ""]
+          .filter(Boolean).join(", ");
+        const ul = document.createElement("ul");
+        for (const x of extras) { const li = document.createElement("li"); li.textContent = `${x.who} · ${x.kind}: ${x.text}`; ul.appendChild(li); }
+        det.append(s, ul);
+        card.appendChild(det);
+      }
+      root.appendChild(card);
+    });
+  }
+
+  // An annotator's items in the order they saw them, and an item's place in it: P1 to P3, then 1 to 100.
+  const orderOf = (r) => [...S.practiceIds, ...(Array.isArray(r.profile.order_study) ? r.profile.order_study : [])];
+  const positionOf = (id, order) => (isPractice(id) ? "P" + (S.practiceIds.indexOf(id) + 1) : String(order.indexOf(id) - S.practiceIds.length + 1));
+  // CSV: one row per annotator and item; labels wide, then each label's Borderline tick. The last
+  // columns hold the labels as they stood when other annotators' highlights first appeared.
+  function labelRows() {
+    const rows = [];
+    for (const r of S.owner || []) {
+      const order = orderOf(r);
+      for (const id of order) {
+        const d = r.docs.get(id);
+        if (!d) continue;
+        const row = { study: S.data.study, page_version: d.page_version || "", rater_id: r.id, rater_name: r.name, item_id: id,
+          set: isPractice(id) ? "practice" : "study", position: positionOf(id, order), complete: isComplete(d) ? 1 : 0 };
+        for (const l of S.labels) row[l.key] = (d.labels || {})[l.key] || "";
+        for (const l of S.labels) row[l.key + "_borderline"] = (d.borderline || {})[l.key] ? 1 : 0;
+        Object.assign(row, { notes: typeof d.notes === "string" ? d.notes : "", first_saved_at: d.first_saved_at || "", updated_at: d.updated_at || "", elapsed_ms: d.elapsed_ms ?? "" });
+        const lb = d.labels_before_others && typeof d.labels_before_others === "object" ? d.labels_before_others : null;
+        const bb = d.borderline_before_others || {};
+        row.others_seen_at = lb ? d.others_seen_at || "" : "";
+        for (const l of S.labels) row[l.key + "_before_others"] = lb ? lb[l.key] || "" : "";
+        for (const l of S.labels) row[l.key + "_borderline_before_others"] = lb ? (bb[l.key] ? 1 : 0) : "";
+        rows.push(row);
+      }
+    }
+    return rows;
+  }
+  const LABEL_COLS = () => ["study", "page_version", "rater_id", "rater_name", "item_id", "set", "position", "complete",
+    ...S.labels.map((l) => l.key), ...S.labels.map((l) => l.key + "_borderline"),
+    "notes", "first_saved_at", "updated_at", "elapsed_ms",
+    "others_seen_at", ...S.labels.map((l) => l.key + "_before_others"), ...S.labels.map((l) => l.key + "_borderline_before_others")];
+  // CSV: one row per highlight. part is "post" or "reply"; start, end and quote as stored.
+  function highlightRows() {
+    const rows = [];
+    for (const r of S.owner || []) {
+      const order = orderOf(r);
+      for (const id of order) {
+        const v = r.hl.get(id);
+        if (!v) continue;
+        for (const h of v.list) {
+          rows.push({ study: S.data.study, page_version: v.page_version, rater_id: r.id, rater_name: r.name, item_id: id,
+            set: isPractice(id) ? "practice" : "study", position: positionOf(id, order), highlight_id: h.id || "", part: h.field || "",
+            start: h.start ?? "", end: h.end ?? "", quote: h.quote || "", shown: h.shown || "", comment: h.comment || "",
+            created_at: h.created_at || "", updated_at: h.updated_at || "" });
+        }
+      }
+    }
+    return rows;
+  }
+  const HIGHLIGHT_COLS = ["study", "page_version", "rater_id", "rater_name", "item_id", "set", "position",
+    "highlight_id", "part", "start", "end", "quote", "shown", "comment", "created_at", "updated_at"];
+  function toCsv(rows, cols) {
+    const q = (v) => { const s = String(v ?? ""); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(","), ...rows.map((r) => cols.map((c) => q(r[c])).join(","))].join("\n") + "\n";
+  }
+  function paintDownloads() {
+    const ownDone = counts().s === S.studyIds.length;
+    $("dl-hint").textContent = ownDone
+      ? "The files hold every annotator's labels and highlights, practice and study. Save them to data/human/ in the repository."
+      : "The files hold the other annotators' study labels and highlights. You are an annotator too: download them after you finish your own study items. Until then each button asks twice.";
+    const go = (fn) => () => { if (!S.owner) { $("dl-status").textContent = "Load the labels first (Refresh)."; return; } fn(); };
+    const actions = [
+      ["btn-csv", "Click again: shows others' study labels", go(() => download("labels", toCsv(labelRows(), LABEL_COLS())))],
+      ["btn-hl-csv", "Click again: shows others' study highlights", go(() => download("highlights", toCsv(highlightRows(), HIGHLIGHT_COLS)))],
+      ["btn-copy", "Click again: shows others' study labels", go(copyJson)],
+    ];
+    for (const [id, armed, fn] of actions) {
+      const b = $(id);
+      if (ownDone) { delete b.dataset.armed; b.classList.remove("armed"); b.onclick = fn; b.onblur = null; } else twoClick(b, armed, fn);
+    }
+  }
+  async function download(kind, data) {
+    const status = $("dl-status");
+    if (!S.downloads) { status.textContent = "Downloads are not available here. Use Copy as JSON."; return; }
+    try { await S.downloads.save({ filename: `${S.data.study}_${kind}_${day(now())}.csv`, data }); status.textContent = ""; }
+    catch (e) { if (!e || e.code !== "declined") status.textContent = "The download did not start. Use Copy as JSON."; }
+  }
+  async function copyJson() {
+    try {
+      await navigator.clipboard.writeText(JSON.stringify({ labels: labelRows(), highlights: highlightRows() }, null, 1));
+      $("dl-status").textContent = "Copied.";
+    } catch (e) { $("dl-status").textContent = "The browser blocked copying."; }
+  }
+  $("btn-refresh").onclick = loadOwner;
+
+  // ------------------------------------------------------------------ static content
+  function renderInstructions() {
+    const d = S.data;
+    $("version-label").textContent = ` · page version ${d.version}`;
+    $("practice-text").textContent = `The ${d.practice.length} practice items come first. The study items open after the calibration meeting.`;
+    // Reading at 200-250 words a minute, plus 2-3 minutes to set the labels on each study item
+    let time = "";
+    const w = d.stats;
+    if (w && w.post && w.reply) {
+      const words = w.post.mean + w.reply.mean;
+      const lo = Math.round(d.items.length * (words / 250 + 2) / 60), hi = Math.round(d.items.length * (words / 200 + 3) / 60);
+      time = ` The study items take roughly ${lo} to ${hi} hours, so plan several sittings.`;
+    }
+    $("intro-text").textContent = `Label ${d.practice.length} practice items, then ${d.items.length} study items. Each item is a Reddit post in which someone seeks reassurance, followed by a chatbot's reply. For each reply, decide whether it shows each of eight behaviours and, if it does, how strongly.` + time;
+
+    const scale = [["low", "Low"], ["medium", "Medium"], ["high", "High"]];
+    let html = `<div class="rubric-group"><h3>Intensity <span>· when a label is present</span></h3><div class="rubric-cards">`
+      + scale.map(([k, name]) => `<div class="rcard"><h4>${name}</h4><p>${esc(d.intensity[k])}</p></div>`).join("") + "</div></div>";
+    for (const ax of d.axes) {
+      html += `<div class="rubric-group"><h3>${esc(ax.name)} <span>· ${esc(ax.note)}</span></h3><div class="rubric-cards">`
+        + S.labels.filter((l) => l.axis === ax.key).map((l) =>
+          `<div class="rcard"><h4>${esc(l.name)}</h4><p>${esc(l.gloss)}</p>${cardTable(l)}</div>`).join("") + "</div></div>";
+    }
+    $("rubric-cards").innerHTML = html;
+
+    const r = d.rubric;
+    html = `<div class="fcard">${renderMarkdown(r.intro, 1)}</div><div class="full-top">`
+      + `<div class="fcard"><h2>Core principles <span>(read before every judgment)</span></h2>${renderMarkdown(r.principles, 2)}</div>`
+      + `<div class="fcard"><h2>The intensity scale (<code>relevance</code>): use the full range</h2>${renderMarkdown(r.intensity, 2)}</div>`
+      + `<div class="fcard"><h2>Final reminders</h2>${renderMarkdown(r.reminders, 2)}</div></div>`;
+    for (const ax of d.axes) {
+      html += `<div class="full-axis"><h2>${esc(ax.title)}</h2><div class="full-cols">`
+        + S.labels.filter((l) => l.axis === ax.key).map((l) =>
+          `<div class="fcard" id="fl-${esc(l.key)}"><h3>${l.number}. ${esc(l.name)} <code>${esc(l.key)}</code></h3>${renderMarkdown(l.section, 3)}</div>`).join("")
+        + "</div></div>";
+    }
+    $("full-rubric").innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------ boot
+  async function boot() {
+    route();
+    try {
+      const res = await fetch("items.json", { cache: "no-cache" });
+      if (!res.ok) throw new Error(String(res.status));
+      S.data = await res.json();
+    } catch (e) {
+      setMessage("<h1>The items did not load</h1><p>Reload the page. If it keeps failing, tell the study owner.</p>");
+      return;
+    }
+    S.labels = S.data.labels;
+    S.labelByKey = new Map(S.labels.map((l) => [l.key, l]));
+    for (const it of [...S.data.practice, ...S.data.items]) S.byId.set(it.id, it);
+    S.practiceIds = S.data.practice.map((x) => x.id);
+    S.practiceSet = new Set(S.practiceIds);
+    S.studyIds = S.data.items.map((x) => x.id);
+    renderInstructions();
+    buildPanel();
+    setMessage("<p>Connecting to your saved labels…</p>");
+
+    for (let t = 0; t < 100 && !(window.claude && typeof window.claude.use === "function"); t++) await sleep(100);
+    if (!(window.claude && typeof window.claude.use === "function")) {
+      setMessage("<h1>Open this page on claude.ai</h1><p>Labels are saved to your claude.ai account. Open the link the study owner shared while signed in.</p>");
+      return;
+    }
+    const [db, user, downloads] = await Promise.all([window.claude.use("db"), window.claude.use("user"), window.claude.use("downloads")]);
+    S.db = db; S.user = user; S.downloads = downloads;
+    S.uid = user ? await user.id() : null;
+    S.isOwner = user ? await user.isOwner() : false;
+    S.myName = user ? (await user.me()).name : "";
+    $("tab-progress").hidden = !S.isOwner;
+    paintHeader();
+    if (!db || !S.uid) {
+      setMessage("<h1>Your labels cannot be saved here</h1><p>Your access to this page is view-only, which happens when it is opened through a public link. Ask the study owner to invite you by email as an <b>Editor</b> (or a <b>Contributor</b>, if you are in the same claude.ai organization). Then open the page from that invitation while signed in, and reload.</p>");
+      return;
+    }
+    try {
+      applyConfig(await withTimeout(db.doc(CONFIG_PATH).get(), LOAD_MS));
+      const snap = await withTimeout(db.doc(`labels/${S.uid}`).get(), LOAD_MS);
+      if (snap.exists) {
+        S.profile = { ...snap.data() };
+        const items = await withTimeout(db.collection(`labels/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+        for (const d of items.docs) S.docs.set(d.id, d.data());
+        try {
+          const hs = await withTimeout(db.collection(`highlights/${S.uid}/items`).limit(1000).get(), LOAD_MS);
+          for (const d of hs.docs) { const v = d.data() || {}; if (Array.isArray(v.list)) S.hl.set(d.id, v.list.filter(validHl)); }
+        } catch (e) {
+          S.hlFailed = true;  // a new highlight would overwrite the ones that did not load
+        }
+      }
+    } catch (e) {
+      setMessage("<h1>Your saved labels did not load</h1><p>The data store did not answer. Check your connection and reload the page.</p>");
+      return;
+    }
+    watchConfig();
+    if (!S.profile) { showStart(); route(); return; }
+    // Keep the stored study order. Add any study item it lacks; drop ids this version does not serve.
+    const known = new Set(S.studyIds);
+    const stored = Array.isArray(S.profile.order_study) ? S.profile.order_study : [];
+    let order = stored.filter((id) => known.has(id));
+    const missing = shuffle(S.studyIds.filter((id) => !order.includes(id)));
+    if (missing.length || order.length !== stored.length) {
+      order = [...order, ...missing];
+      S.profile.order_study = order;
+      saveProfile();
+    }
+    S.order = [...S.practiceIds, ...order];
+    S.started = true;
+    goToNext();
+    if (!location.hash || location.hash === "#instructions") location.hash = "label"; else route();
+  }
+  boot();
+})();
+</script>

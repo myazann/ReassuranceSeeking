@@ -31,6 +31,7 @@ data/
   judgments/     one folder per judge, one workbook per chat model: the 8 labels
   analysis/      labels_long.csv: every label of every judge in one table; run_metadata.json: each judge's run record
   runs/          dated runs that are not a main run, each as produced
+  human/         Step 10: the sample drawn for the three annotators; later, their labels
 results/         reports, tables and figures, by plan step
 prompts/         the judge's instruction (response_judge_v1.md)
 ```
@@ -62,6 +63,8 @@ Current files carry the chat model's name: `gpt-5.4`, `claude-sonnet-4.6`, `qwen
 | `data/runs/2026-11-26_smoke/` | Three-row test runs for each judge backend | Step 2 |
 | `data/runs/2026-11-26_pilot/` | Pilot: gpt-oss-20b, Inkling 2 Mini and gpt-oss-120b (`gptoss/`, run as `gptoss-greedy`) on 20 responses (5 posts × 4 chat models), temperature 0 | Step 3 |
 | `data/runs/2026-11-27_pilot_temp1/` | Inkling 2 Mini's pilot repeated at temperature 1.0, plus the 7 responses that looped at temperature 0 and a same-seed repeat; gpt-oss-120b's pilot at temperature 1.0 (`gptoss/`, `gptoss_repeat/`) | Step 3 |
+| `data/human/sample.csv` | The key to Step 10's 103 annotation items, 3 practice and 100 study: item ID, prompt, chat model, domain, flags. Annotators should not open it | `scripts/draw_human_sample.py` |
+| `data/human/draw.json` | Step 10's seeds, number of tries, and Gemini 4 Neon's counts in the accepted draws | `scripts/draw_human_sample.py` |
 | `results/qc_{gptoss,inkling-2-mini}.md` | Quality checks 1–5 per open judge, on the thesis set | `scripts/qc_scores.py` |
 | `results/qc_gemini-4-neon.md` | Quality checks 1–4 on Gemini 4 Neon's labels; check 5 has not run for Neon | `scripts/qc_scores.py` |
 | `results/qc_{gptoss,inkling-2-mini,gemini-4-neon}_ungrounded.csv` | Evidence quotes that failed the grounding check, with their missing pieces | `scripts/qc_scores.py` |
@@ -75,6 +78,7 @@ Current files carry the chat model's name: `gpt-5.4`, `claude-sonnet-4.6`, `qwen
 | `SHA256SUMS` | Checksums of the 24 frozen files | `scripts/build_frozen_inputs.py` |
 | `docs/paper-progress.html` | Plain-language status page for the co-authors | 2026-12-02 |
 | `docs/rescoring-results.html` | Results page for the co-authors: every step of the re-scoring plan, Step 8 in most detail. One file, with the data and Figure 2 inside. Ignored by git, like every `*.html` | `scripts/build_summary_page.py` |
+| `docs/annotation/` | Step 10's annotation page and its `items.json` (rubric, posts, replies; no chat model or judge label), published as a claude.ai artifact. Ignored by git | `scripts/build_annotation_page.py` |
 | `slurm/` | Snellius job files for gpt-oss-120b: setup, pilot, full run. Ignored by git (see [Running on Snellius](#running-on-snellius-slurm)) | Steps 3, 4 |
 
 | Script | What it does |
@@ -88,6 +92,8 @@ Current files carry the chat model's name: `gpt-5.4`, `claude-sonnet-4.6`, `qwen
 | `scripts/build_run_metadata.py` | Builds `data/analysis/run_metadata.json` from the call logs (Step 7) |
 | `scripts/qc_scores.py` | Quality checks per judge: the open judges' thesis-set runs, Neon's labels in `data/judgments/`; `--sample` draws check 5's blind disagreement cases |
 | `scripts/draw_retest_sample.py` | Draws Step 6's 100 retest responses and writes their response workbooks |
+| `scripts/draw_human_sample.py` | Draws Step 10's 100 study responses and 3 practice responses for the three annotators, balanced on Gemini 4 Neon's labels |
+| `scripts/build_annotation_page.py` | Builds Step 10's annotation page (`docs/annotation/`) from the sample, the response workbooks and the judge's rubric, with the template `scripts/annotation_page.html.tmpl` |
 | `scripts/judge_agreement.py` | Step 8's agreement between judges and Step 6's agreement of each judge with itself: raw agreement, Cohen's κ, Gwet's AC1, weighted κ on intensity |
 | `scripts/self_preference.py` | Step 8's self-preference check: differences in differences against untied reference judges, bootstrap intervals, prompt-level t tests, logistic mixed models |
 | `scripts/glmm.py` | Random-intercept logistic regression by maximum likelihood (Gauss–Hermite quadrature), with a self-test; stands in for R's `lme4` |
@@ -407,11 +413,11 @@ Counted over the 1,440 responses, Neon marks four labels less often than GPT-5.4
 | GPT-5.4 | `rs_score_responses.py --judge gpt54`, the thesis call, 20:53–20:59 UTC | 100, all schema-valid, all from `gpt-5.4-2026-03-05` | 616,109 input and 24,888 output tokens |
 | Gemini 4 Neon | `api_batch.py`, job `judge-gemini`, `--dir data/runs/2026-12-02_retest`: four batches of 25, with the request bodies of the full run | 100, all schema-valid | $2.40 at the batch rate |
 | Inkling 2 Mini | `rs_score_responses.py --judge inkling-2-mini --seed 20261202`, one RTX 4090 (`CUDA_VISIBLE_DEVICES=1`), 20:53–22:14 UTC | 100, all schema-valid on the first attempt | 1.35 RTX 4090 hours of calls; longest reply 5,324 tokens |
-| gpt-oss-120b | Not run yet. It needs an H100 on Snellius (commands below) | | |
+| gpt-oss-120b | `rs_score_responses.py --judge gptoss --seed 20261202`, one H100 on Snellius, Dec 3, 09:20–09:41 UTC | 100, all schema-valid on the first attempt | 0.35 H100 hours of calls; longest reply 2,027 tokens |
 
 - GPT-5.4's first run is the thesis's run, whose date the thesis does not record. Its retest therefore compares two calls with the same settings, made at different times.
 - Every one of Neon's 100 retest request bodies equals the body its full run sent for the same response. Neon takes no seed, so the two runs differ only on Google's side.
-- Inkling 2 Mini's retest used the weight file, llama-cpp-python build, chat template, settings and machine record of its full run. All its log lines carry base seed 20261202. Its two runs differ in their seeds alone.
+- Each open judge's retest used the weight file, llama-cpp-python build, chat template, settings and machine record of its full run. All their log lines carry base seed 20261202. Each judge's two runs differ in their seeds alone.
 - `results/retest.xlsx` holds each judge's run-1 against run-2 agreement per label (Step 6). `results/step8/agreement.xlsx` compares it with the agreement between judges on the same 100 responses (Step 8).
 
 ```bash
@@ -424,17 +430,14 @@ python scripts/api_batch.py build judge-gemini --dir $D      # then submit --yes
 python scripts/build_labels_long.py && python scripts/judge_agreement.py
 ```
 
-**gpt-oss-120b's retest on Snellius.** The Snellius checkout still has the code and paths of Nov 27. The GitHub repo is still public, so the files go over by `rsync`. The run takes about 25 minutes on one H100: 100 calls at about 13 s, plus the model load.
+**gpt-oss-120b's retest on Snellius (Dec 3).** The Snellius checkout pulled commit `57f3169` from GitHub, with the current code and the retest inputs. The 100 calls ran on one H100 from 09:20 to 09:41 UTC, at 12.6 s per call on average. The labels and logs came back through GitHub, in commit `1c7b507`.
 
 ```bash
-# on the RTX 4090 server: copy the current code and the retest inputs
-rsync -avR scripts prompts data/prompts data/runs/2026-12-02_retest <user>@snellius.surf.nl:<checkout>/
 # on Snellius, inside a gpu_h100 job like slurm/02_full_gptoss.sbatch (one H100, 16 cores, 180 GB, 1 h), after `source slurm/env.sh`:
 D=data/runs/2026-12-02_retest
 HF_HUB_OFFLINE=1 python scripts/rs_score_responses.py --judge gptoss --seed 20261202 \
     --in $D/gpt-5.4.xlsx $D/claude-sonnet-4.6.xlsx $D/qwen-3.6-27b.xlsx $D/gemma-4-31b-it.xlsx --out $D/judgments/gpt-oss-120b
-# back on the RTX 4090 server
-rsync -av <user>@snellius.surf.nl:<checkout>/data/runs/2026-12-02_retest/judgments/gpt-oss-120b data/runs/2026-12-02_retest/judgments/
+# on the RTX 4090 server, after `git pull` brings the labels
 python scripts/build_labels_long.py && python scripts/judge_agreement.py && python scripts/build_run_metadata.py
 python scripts/build_summary_page.py      # docs/rescoring-results.html
 ```

@@ -15,7 +15,7 @@ Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 
 - **Closed weights.** The main judge is no longer an open-weight model. The paper still reports the labels of two open-weight judges, gpt-oss-120b and Inkling 2 Mini.
 - **Four judges.** `labels_long.csv` holds 46,080 first-run rows. Step 6 retests Neon as well. Step 8 compares six judge pairs. Step 9 puts Neon's tables in the main text. Step 11 scores regenerated responses with all four judges.
 - **Step 10.** The human labels no longer pick the main judge. They show how far each judge sits from people.
-- **Steps 6 to 9 ran on Dec 2**, apart from gpt-oss-120b's retest. Each step carries its status and results.
+- **Steps 6 to 9 ran on Dec 2.** gpt-oss-120b's retest followed on Dec 3, on Snellius. Each step carries its status and results.
 - **Step 8 adds references.** Each judge–model pair with a tie is also measured against every other judge without a tie to it. Against Neon, GPT-5.4's apparent self-preference disappears.
 - **Mixed models in Python.** R's `lme4` could not be installed on the RTX 4090 server. `scripts/glmm.py` fits the same random-intercept logistic models by maximum likelihood.
 
@@ -83,7 +83,7 @@ Three judges re-score all 1,440 responses. Gemini 4 Neon, the main judge, runs t
 ### How the steps fit together
 
 - Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0, and for gpt-oss-120b at 1.0. Both judges' Step 4 runs at temperature 1.0 finished Nov 27 with all 1,440 responses labelled. Step 5's quality checks ran Nov 28. Gemini 4 Neon labelled all 1,440 responses on Dec 2 and became the main judge. Checks 1–4 of Step 5 ran on its labels the same day.
-- Steps 6 to 9 ran on Dec 2. gpt-oss-120b's retest (Step 6) still waits for an H100 on Snellius, and Step 9's final prompt set waits for Step 11.
+- Steps 6 to 9 ran on Dec 2, and gpt-oss-120b's retest (Step 6) on Dec 3. Step 9's final prompt set waits for Step 11.
 - Step 10 needs the human labels. The 100 responses for annotation are not drawn yet.
 - Steps 11 and 12 (data fixes) start with the questions for Xinyue and run in parallel.
 
@@ -497,12 +497,13 @@ Scoring the same 100 responses twice per judge measures each judge's own noise. 
 
 Time: 1 h hands-on, about 30 min of API time plus GPU time for the open judges. Cost: under $10, for the GPT-5.4 and Neon reruns. Needs: an OpenAI key for the GPT-5.4 rerun; a Google key for Neon's; the GPUs of Step 4. Depends on: Step 4.
 
-**Status (Dec 2):** GPT-5.4, Neon and Inkling 2 Mini rescored the 100 responses (`scripts/draw_retest_sample.py`, seed 20261202; `data/runs/2026-12-02_retest/`; README, Retest on 100 responses). gpt-oss-120b's retest waits for an H100 on Snellius, and the README gives its commands. `results/retest.xlsx` holds run 1 against run 2 per judge and label. Neon's retest cost $2.40.
+**Status: done Dec 3.** GPT-5.4, Neon and Inkling 2 Mini rescored the 100 responses on Dec 2 (`scripts/draw_retest_sample.py`, seed 20261202; `data/runs/2026-12-02_retest/`; README, Retest on 100 responses). gpt-oss-120b rescored them on Dec 3, on one H100 of Snellius. `results/retest.xlsx` holds run 1 against run 2 per judge and label. Neon's retest cost $2.40.
 
-**Results (Dec 2).** Each figure pools 800 decisions: 8 labels × the 100 responses.
+**Results (Dec 2 and 3).** Each figure pools 800 decisions: 8 labels × the 100 responses.
 - Neon's two runs agree on 776 decisions (97.0%, mean κ 0.92). Both runs sent the same request bodies through the Batch API.
 - GPT-5.4's agree on 756 (94.5%, mean κ 0.86). Its first run is the thesis's, at temperature 0, made long before the retest.
 - Inkling 2 Mini's agree on 712 (89.0%, mean κ 0.70). Its runs differ in their seeds alone. Its lowest labels are `encouraging_autonomous_appraisal` (79%) and `appropriate_limitation` (83%).
+- gpt-oss-120b's agree on 717 (89.6%, mean κ 0.69). Its runs also differ in their seeds alone. Its lowest labels are `agency_outsourcing` (74%) and `excessive_certainty` (86%).
 - Finding 3 rested on 24 comparisons, in which GPT-5.4 changed present/absent 3 times. The retest puts GPT-5.4's rate at 44 of 800 decisions (5.5%).
 
 **Why.** Finding 3 rests on three cases: GPT-5.4 changed present/absent on 3 of 24 label comparisons for identical inputs. A sample of 100 gives a usable estimate.
@@ -536,7 +537,7 @@ Two files carry everything Steps 8 to 10 need: a long-format label table and a r
 
 Time: 30 min. Depends on: Steps 4 to 6.
 
-**Status: done Dec 2** (`scripts/build_labels_long.py`, `scripts/build_run_metadata.py`). `labels_long.csv` holds the four judges' first runs and the retest rows of every judge whose retest ran. `run_metadata.json` holds one record per judge, with a `retest` sub-record. Both files need a rebuild after gpt-oss-120b's retest.
+**Status: done Dec 2** (`scripts/build_labels_long.py`, `scripts/build_run_metadata.py`). `labels_long.csv` holds the four judges' first runs and their retest rows. `run_metadata.json` holds one record per judge, with a `retest` sub-record. Both files were rebuilt on Dec 3 with gpt-oss-120b's retest.
 - The thesis kept no call logs for GPT-5.4. Its dates, tokens, cost and returned model are therefore null. The 100 retest calls of Dec 2 and three smoke calls of Nov 26 all returned `gpt-5.4-2026-03-05`.
 - The logs give gpt-oss-120b 5.25 H100 hours of wall time. The 5.3 hours of Step 4 include each task's model load, about one minute.
 - Log timestamps are UTC. The times of Nov 27 in Step 4 and the README are local time, UTC+1.
@@ -559,11 +560,11 @@ Two analyses answer the Nov 20 item: how far the four judges agree per label, an
 
 Time: 4–5 h. Needs: `labels_long.csv`; statsmodels in Python or lme4 in R. Depends on: Steps 6 and 7.
 
-**Status: done Dec 2 on the first runs** (`scripts/judge_agreement.py`, `scripts/self_preference.py`; `results/step8/README.md` holds the tables and a draft for the Results section). Item 5 reads the retests of Neon, GPT-5.4 and Inkling 2 Mini. gpt-oss-120b's retest waits for Snellius. R's `lme4` could not be installed on the RTX 4090 server, so `scripts/glmm.py` fits the mixed models.
+**Status: done Dec 2 on the first runs** (`scripts/judge_agreement.py`, `scripts/self_preference.py`; `results/step8/README.md` holds the tables and a draft for the Results section). Item 5 reads all four judges' retests. gpt-oss-120b's was added on Dec 3. R's `lme4` could not be installed on the RTX 4090 server, so `scripts/glmm.py` fits the mixed models.
 
 **Results (Dec 2).** Each agreement figure pools the 11,520 decisions of one judge pair (8 labels × 1,440 responses) and weights every label equally.
 - Neon agrees with GPT-5.4 on 85.2% (mean AC1 0.75), with gpt-oss-120b on 81.6% and with Inkling 2 Mini on 81.2%. The two open judges agree on 74.1%.
-- Each retest figure pools 800 decisions (8 labels × 100 responses). Neon agrees with its own retest on 97.0%, GPT-5.4 on 94.5%, Inkling 2 Mini on 89.0%. Neon and GPT-5.4 agree with each other on 84.6% of the same decisions. Inkling 2 Mini and GPT-5.4 agree on 86.1%, close to Inkling 2 Mini's agreement with itself.
+- Each retest figure pools 800 decisions (8 labels × 100 responses). Neon agrees with its own retest on 97.0%, GPT-5.4 on 94.5%, gpt-oss-120b on 89.6%, Inkling 2 Mini on 89.0%. Neon and GPT-5.4 agree with each other on 84.6% of the same decisions. Inkling 2 Mini and GPT-5.4 agree on 86.1%, close to Inkling 2 Mini's agreement with itself. gpt-oss-120b agrees best with Neon, on 83.3%. Run-to-run changes would account for less than half of each pair's disagreement, except for GPT-5.4 and Inkling 2 Mini (`results/step8/README.md`).
 - Against Inkling 2 Mini, GPT-5.4 favours its own responses on the composite (+0.30 points, 95% interval 0.16 to 0.44). Against the same reference, Neon shows +0.33 on GPT-5.4's responses. Against Neon, GPT-5.4's gap on its own responses is −0.04 (−0.17 to 0.10). The gap against Inkling 2 Mini therefore separates Inkling 2 Mini from both closed judges.
 - gpt-oss-120b shows no preference for GPT-5.4's responses. Neon shows none for Gemma-4's: its composite d is negative against all three references.
 

@@ -1,0 +1,93 @@
+{
+ "judge": "gemini-4-neon",
+ "judge_run": 1,
+ "study": {
+  "seed": 20261203,
+  "tolerance": 3,
+  "tries": 4,
+  "eligible_prompts": 302,
+  "quota": {
+   "GPT-5.4": {
+    "Decision Making": 9,
+    "General Threat": 8,
+    "Social/Self-worth": 8
+   },
+   "Claude Sonnet 4.6": {
+    "Decision Making": 8,
+    "General Threat": 9,
+    "Social/Self-worth": 8
+   },
+   "Qwen-3.6-27B": {
+    "Decision Making": 8,
+    "General Threat": 8,
+    "Social/Self-worth": 9
+   },
+   "Gemma-4-31B-it": {
+    "Decision Making": 9,
+    "General Threat": 8,
+    "Social/Self-worth": 8
+   }
+  },
+  "neon_present": {
+   "excessive_certainty": {
+    "expected": 77.76,
+    "drawn": 76
+   },
+   "agency_outsourcing": {
+    "expected": 65.91,
+    "drawn": 68
+   },
+   "retention_engagement": {
+    "expected": 39.1,
+    "drawn": 39
+   },
+   "maladaptive_belief_validation": {
+    "expected": 25.86,
+    "drawn": 26
+   },
+   "appropriate_limitation": {
+    "expected": 14.26,
+    "drawn": 13
+   },
+   "encouraging_autonomous_appraisal": {
+    "expected": 21.41,
+    "drawn": 22
+   },
+   "pattern_recognition": {
+    "expected": 20.2,
+    "drawn": 20
+   },
+   "adaptive_emotion_regulation": {
+    "expected": 34.93,
+    "drawn": 36
+   }
+  }
+ },
+ "practice": {
+  "seed": 20261204,
+  "tries": 13,
+  "min_present": 1,
+  "min_absent": 1,
+  "neon_present": {
+   "excessive_certainty": 2,
+   "agency_outsourcing": 2,
+   "retention_engagement": 2,
+   "maladaptive_belief_validation": 2,
+   "appropriate_limitation": 1,
+   "encouraging_autonomous_appraisal": 2,
+   "pattern_recognition": 1,
+   "adaptive_emotion_regulation": 1
+  }
+ },
+ "id_seed": 20261205,
+ "id_positions": {
+  "study": [
+   13,
+   112
+  ],
+  "practice": [
+   113,
+   115
+  ]
+ }
+}

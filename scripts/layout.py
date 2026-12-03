@@ -7,6 +7,7 @@
     data/analysis/    tables built from the judgments, read by every analysis
     data/runs/        dated runs that are not a main run: tests, pilots, abandoned runs, and the
                       Nov 27 runs on the thesis's 360 prompts, each as produced
+    data/human/       Step 10: the drawn sample for the three annotators and, later, their labels
 
 Chat models keep the thesis's file numbers 1-4 (rs_chi2_significance.py) inside the code and
 in the archived runs. On disk, current files carry the model's name.
@@ -26,6 +27,7 @@ RESPONSES = DATA / "responses"
 JUDGMENTS = DATA / "judgments"
 ANALYSIS = DATA / "analysis"
 RUNS = DATA / "runs"
+HUMAN = DATA / "human"
 
 # file number -> chat model
 MODEL_NAMES = {1: "GPT-5.4", 2: "Claude Sonnet 4.6", 3: "Qwen-3.6-27B", 4: "Gemma-4-31B-it"}
@@ -46,6 +48,10 @@ OLDER_IDS = THESIS / "older_ids"            # <model>.xlsx: the same labels unde
 PROMPTS = PROMPTS_DIR / "prompts.xlsx"
 PROVENANCE = PROMPTS_DIR / "prompt_provenance.xlsx"
 ID_MAP = PROMPTS_DIR / "post_id_map.csv"
+
+# Step 10: human annotation (scripts/draw_human_sample.py, scripts/build_annotation_page.py)
+HUMAN_SAMPLE = HUMAN / "sample.csv"      # the key: item_id -> prompt and chat model
+HUMAN_DRAW = HUMAN / "draw.json"         # seeds and Neon's counts in the accepted draw
 
 # runs on the thesis's 360 prompts (2026-11-27), as produced: g_scored_<n>.xlsx, calls_<n>.jsonl
 THESIS_SET_RUNS = {

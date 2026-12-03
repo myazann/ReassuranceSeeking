@@ -10,6 +10,7 @@ One tree, ordered by pipeline stage. `scripts/layout.py` holds every path.
 | `judgments/` | One folder per judge, one workbook per chat model: the 8 labels | 360 per workbook | `scripts/rs_score_responses.py`, `scripts/api_batch.py` |
 | `analysis/` | `labels_long.csv`: one row per response × judge × label × run. `run_metadata.json`: each judge's run record (Step 7) | 46,080 first-run rows (4 judges), plus 800 rows per judge's retest | `scripts/build_labels_long.py`, `scripts/build_run_metadata.py` |
 | `runs/` | Dated runs that are not a main run, each as produced | | nobody |
+| `human/` | Step 10: the key to the annotation items and the draw record; later, the annotators' labels and highlights | `sample.csv`: 103 | `scripts/draw_human_sample.py` |
 
 The top-level `prompts/` folder of the repo is something else: it holds the judge's instruction.
 
@@ -20,6 +21,7 @@ The top-level `prompts/` folder of the repo is something else: it holds the judg
 - **How did a judge label an answer?** `judgments/<judge>/<model>.xlsx`. Each label has three columns: `<label>_present`, `<label>_relevance`, `<label>_evidence`. `labels_from` names the run the labels were copied from.
 - **Everything at once, for analysis?** `analysis/labels_long.csv`. Filter on `judge`, `run`, `evaluated_model`, `edited_prompt`, `duplicate_of`, `gpt_confidence`. `run` is 1 for a judge's main run and 2 for its Step 6 retest.
 - **How much does a judge change its labels between two runs?** `runs/2026-12-02_retest/`: 100 responses, each judge's second run on them. `results/retest.xlsx` compares the runs.
+- **Which responses do the annotators label?** `human/sample.csv` maps each item ID of the annotation page to its prompt and chat model: 3 practice items from edited prompts, then 100 study items. The annotators should not open it.
 - **The raw call behind a label?** The open judges' calls are in `runs/2026-11-27_thesis_set_<judge>/calls_<n>.jsonl`. A judge run into `judgments/` logs its calls in `judgments/<judge>/logs/<model>.jsonl`. A batch run also keeps its request and result files in `judgments/<judge>/batches/<job>/`.
 
 ## Names
@@ -51,6 +53,17 @@ Row IDs: `P-001` to `P-360` are the thesis prompts. The candidate pool (`thesis/
 | `generation_parameters.md` | How the thesis generated the responses |
 | `gpt54_labels/<model>.xlsx` | The 1,440 thesis responses with GPT-5.4's labels, 360 per chat model |
 | `older_ids/<model>.xlsx` | The same labels under older post IDs |
+
+## human/
+
+Step 10's human check of Gemini 4 Neon. `scripts/draw_human_sample.py` drew the items on 2026-12-03, and `scripts/build_annotation_page.py` builds the annotation page from them. The first draw that day had 12 practice items. Mert cut the practice set to 3 the same day. The study items kept their IDs.
+
+| File | Contents |
+|---|---|
+| `sample.csv` | One row per item: `item_id`, `set` (practice or study), `prompt_id`, `file`, `evaluated_model`, `domain`, `edited_prompt`, `duplicate_of` |
+| `draw.json` | Seeds, the balance rule's tolerance of 3, the number of tries, Neon's present counts in the accepted draws, and each set's positions in the item-ID stream |
+
+The page's Progress tab downloads two files. `rs-step10_labels_<date>.csv` has one row per annotator and item. Annotators see each other's highlights on an item once they have set all eight labels on it. They can still change their labels afterwards. `others_seen_at` is the time an annotator first saw another annotator's highlight on the item. The `_before_others` columns hold that annotator's labels and Borderline ticks at that moment. They stay blank when the annotator never saw another annotator's highlight on the item. `rs-step10_highlights_<date>.csv` has one row per passage an annotator highlighted, with any comment they wrote. Its `part` column names the post or the reply. `start` and `end` count characters in the text as the page shows it. In a reply the page counts after rendering its markdown. `quote` holds the highlighted characters. `shown` holds the same words with the line breaks the annotator saw. Both files belong in this folder once all three annotators have finished.
 
 ## runs/
 
