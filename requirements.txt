@@ -7,6 +7,8 @@ jsonschema==4.26.0
 scipy==1.18.1
 statsmodels==0.15.0
 scikit-learn==1.9.1
+# Figures 2-5 (scripts/plot_figures.py).
+matplotlib==3.11.2
 
 # Gemini 4 Neon judge through Google's Batch API (scripts/api_batch.py, job judge-gemini).
 # 3.6.1 (2026-11-18) knows thinking_level XHIGH and the batch job states the script reads.

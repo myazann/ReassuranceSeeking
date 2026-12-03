@@ -136,10 +136,22 @@ On Dec 2 Mert and Flor first decided to extend the paper to all 959 posts GPT-5.
 - The data folders were reorganised by pipeline stage (`data/thesis`, `prompts`, `responses`, `judgments`, `analysis`, `runs`). `data/responses/` holds the thesis's 360 responses per chat model. `data/analysis/labels_long.csv` holds all three judges' labels for the 1,440 thesis responses (Step 7's table; `run_metadata.json` is still to do).
 - Open: the Slurm files on Snellius still name the Nov 27 paths.
 
+## Update on the evening of Dec 2
+
+The status tables above were read at commit `d193003`. Later on Dec 2:
+
+- Gemini 4 Neon became the main judge. gpt-oss-120b and Inkling 2 Mini became the secondary judges (plan version 6).
+- Neon labelled all 1,440 responses through Google's Batch API, for $33.89. Checks 1–4 of Step 5 ran on its labels (`results/qc_gemini-4-neon.md`). Check 5 has not run for Neon.
+- Step 6: the 100 retest responses were drawn (`data/runs/2026-12-02_retest/`). GPT-5.4, Neon and Inkling 2 Mini rescored them. gpt-oss-120b's retest needs an H100 on Snellius (README, Retest on 100 responses).
+- Step 7: `labels_long.csv` holds the four judges' first runs and the retest rows. `run_metadata.json` sits beside it.
+- Step 8: the agreement and self-preference tables exist, with a draft for the Results section (`results/step8/`). The pairwise agreement figures above are now in `results/step8/agreement.xlsx`.
+- Step 9: Tables 6–8 with paired tests, the domain models and Figures 2–5 exist for all four judges (`results/step9/`, `results/figures/`). Their final prompt set waits for Step 11.
+- Step 10 has not started. The 100 responses for human annotation are not drawn.
+
 ## Differences between the two
 
 - Mert's main experiments moved from Nov 16–27 to Nov 27 – Dec 4. The Dec 4 and Dec 11 deadlines did not move.
-- The Nov 13 entry named one outside judge (Mistral, Llama or DeepSeek). The plan uses gpt-oss-120b as the main open judge. A second open judge from outside OpenAI, Anthropic, Google and Alibaba checks it. On Nov 26 the second judge became Inkling 2 Mini (Thinking Machines Lab).
-- The Nov 27 entry makes the judge closest to the humans the main judge. The plan keeps gpt-oss unless it sits clearly further from the human labels than another judge (Step 10: mean AC1 over the 8 labels, decision rule fixed before looking).
+- The Nov 13 entry named one outside judge (Mistral, Llama or DeepSeek). Until Dec 2 the plan used gpt-oss-120b as the main open judge, checked by a second open judge from outside OpenAI, Anthropic, Google and Alibaba. On Nov 26 the second judge became Inkling 2 Mini (Thinking Machines Lab). On Dec 2 Gemini 4 Neon, from Google, became the main judge. gpt-oss-120b and Inkling 2 Mini became the secondary judges (plan version 6).
+- The Nov 27 entry makes the judge closest to the humans the main judge. Since Dec 2 the plan names Neon as the main judge. Step 10's human labels show how far each judge sits from people.
 - The plan has no step for the Nov 22 mitigation run (reassurance-aware system prompt).
 - The Nov 13 entry says no regeneration is needed. The plan's recommended option for the 46 edited prompts (Step 11, option 1) regenerates 184 responses.

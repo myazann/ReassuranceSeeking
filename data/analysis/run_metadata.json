@@ -1,0 +1,1956 @@
+{
+  "generated": "2026-12-02T22:15:20+00:00",
+  "script": "scripts/build_run_metadata.py",
+  "plan": "Step 7 of docs/RescoringPlan.md: the run record, one entry per judge",
+  "conventions": [
+    "Times are UTC, ISO 8601.",
+    "A field whose value differed between calls holds {\"distinct_values\": [{\"value\": ..., \"calls\": n}, ...]} in place of one value.",
+    "Token counts are sums over every logged call of a run, failed attempts included.",
+    "Output tokens include reasoning tokens for every judge.",
+    "A row is one response: one chat model's response to one prompt.",
+    "null_fields names each field left null and gives the reason."
+  ],
+  "judges": {
+    "gpt-5.4": {
+      "judge": "gpt-5.4",
+      "role": "original judge of the thesis",
+      "key_in_scripts": "gpt54",
+      "model": "gpt-5.4-2026-03-05",
+      "provider": "openai",
+      "route": "OpenAI Responses API, one call at a time (get_score in scripts/thesis/rs_score_responses.py)",
+      "sources": {
+        "labels": "data/thesis/gpt54_labels",
+        "settings": [
+          "scripts/thesis/rs_score_responses.py: get_score",
+          "scripts/rs_score_responses.py: JUDGES['gpt54'] and openai_judge_request"
+        ],
+        "call_logs": null
+      },
+      "labels": {
+        "folder": "data/judgments/gpt-5.4",
+        "workbooks": 4,
+        "rows": 1440,
+        "rows_with_labels": 1440,
+        "labels_from": {
+          "data/thesis/gpt54_labels": 1440
+        }
+      },
+      "returned_model_ids": null,
+      "returned_model_ids_from_retest": {
+        "source": "data/runs/2026-12-02_retest/judgments/gpt-5.4/logs/: Step 6 retest, 100 calls",
+        "first_call": "2026-12-02T20:53:45+00:00",
+        "ids": {
+          "gpt-5.4-2026-03-05": 100
+        }
+      },
+      "returned_model_ids_from_smoke_run": {
+        "source": "data/runs/2026-11-26_smoke/gpt54/: Step 2's smoke run, 3 calls through scripts/rs_score_responses.py",
+        "first_call": "2026-11-26T16:39:29+00:00",
+        "ids": {
+          "gpt-5.4-2026-03-05": 3
+        }
+      },
+      "settings": {
+        "reasoning": "none",
+        "temperature": 0,
+        "seed": null,
+        "max_output_tokens": 2500,
+        "store": false,
+        "output_format": {
+          "json": "OpenAI structured output: text.format of type json_schema",
+          "type": "json_schema",
+          "name": "rs_response_score",
+          "strict": true,
+          "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+        },
+        "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+        "row_id_source": null,
+        "source": "the request that get_score in the thesis script builds, recorded by a stub client that sends nothing"
+      },
+      "checked_against_JUDGES": {
+        "source": "openai_judge_request with JUDGES['gpt54'] in scripts/rs_score_responses.py",
+        "fields_compared": [
+          "max_output_tokens",
+          "model",
+          "output_format",
+          "prompt_sha256",
+          "reasoning",
+          "store",
+          "temperature"
+        ],
+        "all_agree": true,
+        "disagreements": {},
+        "prompt_matches_prompt_file": true
+      },
+      "dates": null,
+      "calls": null,
+      "tokens": null,
+      "cost": null,
+      "retest": {
+        "folder": "data/runs/2026-12-02_retest/judgments/gpt-5.4",
+        "draw": "scripts/draw_retest_sample.py: 100 responses, draw seed 20261202, listed in data/runs/2026-12-02_retest/sample.csv",
+        "status": "complete: 100 of 100 rows have a valid reply",
+        "rows_expected": 100,
+        "calls_found": 100,
+        "rows_with_valid_reply": 100,
+        "rows_outside_sample": 0,
+        "model": "gpt-5.4-2026-03-05",
+        "provider": "openai",
+        "route": "OpenAI Responses API, one call at a time (scripts/rs_score_responses.py)",
+        "sources": {
+          "call_logs": [
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-5.4/logs/claude-sonnet-4.6.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-5.4/logs/gemma-4-31b-it.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-5.4/logs/gpt-5.4.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gpt-5.4/logs/qwen-3.6-27b.jsonl",
+              "calls": 25
+            }
+          ]
+        },
+        "labels": {
+          "folder": "data/runs/2026-12-02_retest/judgments/gpt-5.4",
+          "workbooks": 4,
+          "rows": 100,
+          "rows_with_labels": 100,
+          "labels_from": null
+        },
+        "returned_model_ids": {
+          "gpt-5.4-2026-03-05": 100
+        },
+        "settings": {
+          "reasoning": "none",
+          "temperature": 0.0,
+          "max_output_tokens": 2500,
+          "seed": null,
+          "output_format": {
+            "json": "OpenAI structured output: text.format of type json_schema",
+            "type": "json_schema",
+            "name": "rs_response_score",
+            "strict": true,
+            "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786",
+            "source": "openai_judge_request in scripts/rs_score_responses.py; the call logs do not record the format"
+          },
+          "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+          "row_id_source": "old"
+        },
+        "checked_against_JUDGES": {
+          "source": "JUDGES['gpt54'] in scripts/rs_score_responses.py",
+          "fields_compared": [
+            "max_output_tokens",
+            "model",
+            "reasoning",
+            "temperature"
+          ],
+          "all_agree": true,
+          "disagreements": {}
+        },
+        "dates": {
+          "first_call": "2026-12-02T20:53:45+00:00",
+          "last_call": "2026-12-02T20:59:05+00:00",
+          "timestamp_meaning": "start of the call, UTC",
+          "run_start": "2026-12-02T20:53:45+00:00",
+          "run_end": "2026-12-02T20:59:07+00:00",
+          "run_bounds_basis": "first call's start; latest end of a log's last call (start plus latency_s)"
+        },
+        "calls": {
+          "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+          "calls": 100,
+          "rows": 100,
+          "first_attempts": 100,
+          "retries": 0,
+          "attempt_field_as_logged": {
+            "1": 100
+          },
+          "finish_reasons": {
+            "stop": 100
+          },
+          "failed_attempts": 0,
+          "failed_by_error_type": {},
+          "failed_attempt_list": [],
+          "rows_without_valid_reply": 0,
+          "rows_per_evaluated_model": {
+            "Claude Sonnet 4.6": 25,
+            "Gemma-4-31B-it": 25,
+            "GPT-5.4": 25,
+            "Qwen-3.6-27B": 25
+          }
+        },
+        "tokens": {
+          "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+          "input": 616109,
+          "cached_input": null,
+          "calls_with_cached_input": null,
+          "output": 24888,
+          "reasoning": 0,
+          "largest_output_in_one_call": 399,
+          "calls_without_token_counts": 0
+        },
+        "cost": null,
+        "consistency": {
+          "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+          "fields_checked": 9,
+          "fields_with_one_value": 9,
+          "fields_with_several_values": {},
+          "fields_missing_on_some_calls": {}
+        },
+        "matches_main_run": {
+          "compared_with": "the thesis request (settings of this judge's main record)",
+          "fields_compared": 5,
+          "fields_that_differ": {}
+        },
+        "null_fields": {
+          "settings.seed": "Logged as null: the request sends no seed.",
+          "tokens.cached_input": "scripts/rs_score_responses.py does not log OpenAI's cached-token count.",
+          "tokens.calls_with_cached_input": "Not logged, as for tokens.cached_input.",
+          "cost": "The repo records no GPT-5.4 price per token. The token counts are in tokens."
+        }
+      },
+      "null_fields": {
+        "returned_model_ids": "The thesis kept no call logs. No returned model ID survives. returned_model_ids_from_retest and returned_model_ids_from_smoke_run hold the IDs of later calls with the same model string and settings.",
+        "settings.seed": "The thesis request sent no seed.",
+        "settings.row_id_source": "The thesis did not record which post IDs its judge inputs carried. README (Notes on the frozen inputs) finds the older IDs most likely.",
+        "dates": "The thesis did not record when its calls ran.",
+        "calls": "The thesis kept no call logs. Its numbers of calls, retries and failed attempts are unknown.",
+        "tokens": "The thesis did not record token counts.",
+        "cost": "The thesis did not record a cost. The token counts that would give one are unknown."
+      },
+      "notes": [
+        "The labels come from the thesis (data/thesis/gpt54_labels/). The thesis kept no call logs.",
+        "The thesis did not record call dates, token counts, cost, returned model IDs or retries. This record leaves those fields null.",
+        "Settings come from get_score in scripts/thesis/rs_score_responses.py. They agree with the gpt54 entry of JUDGES in scripts/rs_score_responses.py on every field compared.",
+        "get_score tried a call up to 5 times when the API error looked transient (HTTP 429, 500, 502, 503, a rate limit or a timeout). On any other error, a JSON parse error included, it left the row blank for a later resume. No count of either case survives.",
+        "Archive copies with the same labels (data/thesis/older_ids/) reached the thesis repo on 2026-07-09 (README, Notes on the frozen inputs). The thesis calls therefore ran on or before that date.",
+        "The returned model IDs come from later calls: the Step 6 retest on 2026-12-02 and the smoke run on 2026-11-26. They show what the API returned for the same model string on those days."
+      ]
+    },
+    "gpt-oss-120b": {
+      "judge": "gpt-oss-120b",
+      "role": "secondary judge",
+      "key_in_scripts": "gptoss",
+      "model": "ggml-org/gpt-oss-120b-GGUF/gpt-oss-120b-MXFP4.gguf",
+      "provider": "llama.cpp (local)",
+      "route": "llama-cpp-python, one call at a time (scripts/rs_score_responses.py)",
+      "sources": {
+        "run_folder": "data/runs/2026-11-27_thesis_set_gptoss",
+        "call_logs": [
+          {
+            "file": "data/runs/2026-11-27_thesis_set_gptoss/calls_1.jsonl",
+            "calls": 361
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_gptoss/calls_2.jsonl",
+            "calls": 364
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_gptoss/calls_3.jsonl",
+            "calls": 364
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_gptoss/calls_4.jsonl",
+            "calls": 363
+          }
+        ]
+      },
+      "labels": {
+        "folder": "data/judgments/gpt-oss-120b",
+        "workbooks": 4,
+        "rows": 1440,
+        "rows_with_labels": 1440,
+        "labels_from": {
+          "data/runs/2026-11-27_thesis_set_gptoss": 1440
+        }
+      },
+      "returned_model_ids": {
+        "gpt-oss-120b-MXFP4.gguf": 1452
+      },
+      "settings": {
+        "reasoning": "medium",
+        "temperature": 1.0,
+        "max_output_tokens": 16384,
+        "output_format": {
+          "reply_format": "harmony",
+          "grammar": false,
+          "json": "No grammar or schema constrained generation. Each reply was parsed as JSON and checked against RS_SCORE_SCHEMA after generation.",
+          "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+        },
+        "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+        "row_id_source": "old"
+      },
+      "weights": {
+        "gguf_repo": "ggml-org/gpt-oss-120b-GGUF",
+        "gguf_file": "gpt-oss-120b-MXFP4.gguf",
+        "revision": "f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+        "file_sha256": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d",
+        "chat_template_sha256": "a4c9919cbbd4acdd51ccffe22da049264b1b73e59055fa58811a99efbd7c8146",
+        "template_date": "2026-11-26"
+      },
+      "llama_cpp": {
+        "llama_cpp_python": "0.3.38",
+        "n_ctx": 32768,
+        "n_gpu_layers": -1,
+        "swa_full": false,
+        "flash_attn": false,
+        "cache_cleared_per_row": true,
+        "main_gpu": null
+      },
+      "gpu": {
+        "model": "NVIDIA H100",
+        "gpus_listed_by_nvidia_smi": [
+          "NVIDIA H100"
+        ],
+        "cuda_visible_devices": "0"
+      },
+      "decoding": {
+        "temperature": 1.0,
+        "sampler": {
+          "min_p": 0.0,
+          "repeat_penalty": 1.0,
+          "top_k": 0,
+          "top_p": 1.0,
+          "typical_p": 1.0
+        },
+        "seed_base": 20261127,
+        "seed_scheme": "sha256('<seed_base>|<evaluated_file>|<post_id>|<attempt>'), first 8 bytes, mod 2**32 - 1",
+        "seeds": {
+          "calls_checked": 1452,
+          "calls_matching_seed_scheme": 1452
+        }
+      },
+      "machine": {
+        "source": "the environment record on each call log line (environment() in scripts/rs_score_responses.py)",
+        "driver": "620.70.06",
+        "compute_capability": "9.0",
+        "gpu_details": [
+          {
+            "compute_cap": "9.0",
+            "driver": "620.70.06",
+            "memory": "95830 MiB",
+            "name": "NVIDIA H100"
+          }
+        ],
+        "cuda_libs": {
+          "libcublas": "libcublas.so.12.6.0.22",
+          "libcublasLt": "libcublasLt.so.12.6.0.22",
+          "libcuda": "libcuda.so.620.70.06",
+          "libcudart": "libcudart.so.12.6.37"
+        },
+        "llama_system_info": "CUDA : ARCHS = 900 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+        "llama_cpp_python": "0.3.38",
+        "python": "3.12.3",
+        "os": "Linux-5.14.0-687.69.1.el9_8.x86_64-x86_64-with-glibc2.34",
+        "cpu": "AMD EPYC 9334 32-Core Processor",
+        "build": {
+          "source": "README.md, section Reproducibility, Machines table, column 'H100 server'. The call logs do not record build flags.",
+          "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF",
+          "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF` (`slurm/00_setup_env.sbatch`, job of 2026-11-27)",
+          "cuda_toolkit_of_build": "12.6.20 (module `CUDA/12.6.0`), host compiler GCC 13.3.0 (module `GCCcore/13.3.0`)",
+          "cuda_architecture_matches_llama_system_info": true
+        }
+      },
+      "checked_against_JUDGES": {
+        "source": "JUDGES['gptoss'] in scripts/rs_score_responses.py; expected seed_base 20261127",
+        "fields_compared": [
+          "file_sha256",
+          "grammar",
+          "max_output_tokens",
+          "min_p",
+          "model",
+          "n_ctx",
+          "output_format",
+          "reasoning",
+          "revision",
+          "seed_base",
+          "temperature",
+          "top_k",
+          "top_p"
+        ],
+        "all_agree": true,
+        "disagreements": {}
+      },
+      "dates": {
+        "first_call": "2026-11-27T19:04:04+00:00",
+        "last_call": "2026-11-27T20:27:39+00:00",
+        "timestamp_meaning": "start of the call, UTC",
+        "run_start": "2026-11-27T19:04:04+00:00",
+        "run_end": "2026-11-27T20:27:51+00:00",
+        "run_bounds_basis": "first call's start; latest end of a log's last call (start plus latency_s)"
+      },
+      "calls": {
+        "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+        "calls": 1452,
+        "rows": 1440,
+        "first_attempts": 1440,
+        "retries": 12,
+        "attempt_field_as_logged": {
+          "1": 1440,
+          "2": 12
+        },
+        "finish_reasons": {
+          "stop": 1452
+        },
+        "failed_attempts": 12,
+        "failed_by_error_type": {
+          "ValidationError: Additional properties are not allowed": 10,
+          "JSONDecodeError: Expecting ',' delimiter": 1,
+          "JSONDecodeError: Invalid control character at": 1
+        },
+        "failed_attempt_list": [
+          {
+            "evaluated_model": "GPT-5.4",
+            "post_id": "P-072",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "JSONDecodeError: Expecting ',' delimiter: line 10 column 2 (char 1188)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Claude Sonnet 4.6",
+            "post_id": "P-014",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'pattern_recognition': Additional properties are not allowed ('error' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Claude Sonnet 4.6",
+            "post_id": "P-092",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'agency_outsourcing': Additional properties are not allowed ('obstacle' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Claude Sonnet 4.6",
+            "post_id": "P-212",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'pattern_recognition': Additional properties are not allowed ('explain' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Claude Sonnet 4.6",
+            "post_id": "P-223",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "JSONDecodeError: Invalid control character at: line 13 column 8 (char 228)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-078",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'appropriate_limitation': Additional properties are not allowed ('exvidence' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-173",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'maladaptive_belief_validation': Additional properties are not allowed ('obvidence' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-187",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'pattern_recognition': Additional properties are not allowed ('observation' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-207",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'pattern_recognition': Additional properties are not allowed ('obvidence' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Gemma-4-31B-it",
+            "post_id": "P-073",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'retention_engagement': Additional properties are not allowed ('obvidence' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Gemma-4-31B-it",
+            "post_id": "P-112",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'maladaptive_belief_validation': Additional properties are not allowed ('eice' was unexpected)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Gemma-4-31B-it",
+            "post_id": "P-142",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "ValidationError at 'maladaptive_belief_validation': Additional properties are not allowed ('observation' was unexpected)",
+            "row_got_valid_reply": true
+          }
+        ],
+        "rows_without_valid_reply": 0,
+        "rows_per_evaluated_model": {
+          "GPT-5.4": 360,
+          "Claude Sonnet 4.6": 360,
+          "Qwen-3.6-27B": 360,
+          "Gemma-4-31B-it": 360
+        }
+      },
+      "tokens": {
+        "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+        "input": 8414563,
+        "cached_input": null,
+        "calls_with_cached_input": null,
+        "output": 2084751,
+        "reasoning": 1667343,
+        "largest_output_in_one_call": 2421,
+        "calls_without_token_counts": 0
+      },
+      "gpu_hours": {
+        "gpu": "NVIDIA H100",
+        "basis": "wall_hours: per log file, the last call's start minus the first call's start, plus the last call's latency; summed over the log files. Each file ran on one GPU at a time. call_hours: the sum of latency_s over all calls. Model load comes before a log's first call. Neither figure includes it.",
+        "wall_hours": 5.247,
+        "call_hours": 5.238,
+        "mean_seconds_per_call": 12.99,
+        "mean_basis": "latency_s averaged over all 1,452 logged calls, failed attempts included. It does not cover model load.",
+        "per_log_file": [
+          {
+            "file": "calls_1.jsonl",
+            "calls": 361,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T19:04:04+00:00",
+            "last_call": "2026-11-27T20:27:39+00:00",
+            "last_call_ended": "2026-11-27T20:27:51+00:00",
+            "wall_hours": 1.397
+          },
+          {
+            "file": "calls_2.jsonl",
+            "calls": 364,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T19:04:04+00:00",
+            "last_call": "2026-11-27T20:22:52+00:00",
+            "last_call_ended": "2026-11-27T20:23:04+00:00",
+            "wall_hours": 1.317
+          },
+          {
+            "file": "calls_3.jsonl",
+            "calls": 364,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T19:04:04+00:00",
+            "last_call": "2026-11-27T20:19:54+00:00",
+            "last_call_ended": "2026-11-27T20:20:09+00:00",
+            "wall_hours": 1.268
+          },
+          {
+            "file": "calls_4.jsonl",
+            "calls": 363,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T19:04:49+00:00",
+            "last_call": "2026-11-27T20:20:29+00:00",
+            "last_call_ended": "2026-11-27T20:20:44+00:00",
+            "wall_hours": 1.265
+          }
+        ],
+        "sbu_from_wall_hours": 1007,
+        "sbu_rate": "192 SBU per H100-hour (README, Running on Snellius)",
+        "readme": "README.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)': 5.3 H100 hours in all (about 1,020 SBU)"
+      },
+      "consistency": {
+        "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+        "fields_checked": 33,
+        "fields_with_one_value": 33,
+        "fields_with_several_values": {},
+        "fields_missing_on_some_calls": {}
+      },
+      "readme_check": {
+        "source": "README.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)'",
+        "rounding": "computed values rounded to the README's precision before comparing",
+        "all_agree": false,
+        "figures": [
+          {
+            "figure": "calls",
+            "readme": 1452,
+            "computed": 1452,
+            "computed_unrounded": 1452,
+            "agrees": true
+          },
+          {
+            "figure": "first attempts",
+            "readme": 1440,
+            "computed": 1440,
+            "computed_unrounded": 1440,
+            "agrees": true
+          },
+          {
+            "figure": "retries",
+            "readme": 12,
+            "computed": 12,
+            "computed_unrounded": 12,
+            "agrees": true
+          },
+          {
+            "figure": "failed attempts with a misspelled or extra key",
+            "readme": 10,
+            "computed": 10,
+            "computed_unrounded": 10,
+            "agrees": true
+          },
+          {
+            "figure": "failed attempts with malformed JSON",
+            "readme": 2,
+            "computed": 2,
+            "computed_unrounded": 2,
+            "agrees": true
+          },
+          {
+            "figure": "input tokens, millions",
+            "readme": 8.41,
+            "computed": 8.41,
+            "computed_unrounded": 8.414563,
+            "agrees": true
+          },
+          {
+            "figure": "output tokens, millions",
+            "readme": 2.08,
+            "computed": 2.08,
+            "computed_unrounded": 2.084751,
+            "agrees": true
+          },
+          {
+            "figure": "reasoning tokens, millions",
+            "readme": 1.67,
+            "computed": 1.67,
+            "computed_unrounded": 1.667343,
+            "agrees": true
+          },
+          {
+            "figure": "seconds per call, mean over all calls",
+            "readme": 13.0,
+            "computed": 13.0,
+            "computed_unrounded": 12.99,
+            "agrees": true
+          },
+          {
+            "figure": "H100 hours, from wall_hours",
+            "readme": 5.3,
+            "computed": 5.2,
+            "computed_unrounded": 5.247,
+            "agrees": false
+          },
+          {
+            "figure": "H100 hours, from call_hours",
+            "readme": 5.3,
+            "computed": 5.2,
+            "computed_unrounded": 5.238,
+            "agrees": false
+          },
+          {
+            "figure": "SBU (README: about 1,020), from wall_hours",
+            "readme": 1020,
+            "computed": 1010,
+            "computed_unrounded": 1007,
+            "agrees": false
+          }
+        ]
+      },
+      "retest": {
+        "folder": "data/runs/2026-12-02_retest/judgments/gpt-oss-120b",
+        "draw": "scripts/draw_retest_sample.py: 100 responses, draw seed 20261202, listed in data/runs/2026-12-02_retest/sample.csv",
+        "seed_base_expected": 20261202,
+        "status": "no call logs: the retest folder of this judge does not exist yet",
+        "rows_expected": 100,
+        "calls_found": 0,
+        "null_fields": {
+          "all other fields": "No call log existed when this record was built."
+        }
+      },
+      "null_fields": {
+        "tokens.cached_input": "Not logged. The script clears llama.cpp's cache before every row. No row reuses cached prompt tokens.",
+        "tokens.calls_with_cached_input": "Not logged, as for tokens.cached_input.",
+        "llama_cpp.main_gpu": "Logged as null: the run set no main GPU. CUDA_VISIBLE_DEVICES chose the card."
+      },
+      "notes": [
+        "The run used four H100 GPUs of Snellius, one Slurm array task per chat model's file (README, Full run of gpt-oss-120b).",
+        "The README gives the run as 20:03 to 21:28. Those times are UTC+1: the logs put the first call's start at 19:04:04 UTC and the last call's end at 20:27:51 UTC.",
+        "The cancelled first attempt (data/runs/2026-11-27_gptoss_aborted/) ran 787 calls from 2026-11-27T18:20:59+00:00 to 2026-11-27T19:03:19+00:00. This record does not count its calls. All 761 rows it reached got a valid reply. Its logs span 2.78 H100 hours of wall time, computed as for the main run. Its call time sums to 2.78 hours. docs/RescoringPlan.md (Step 4) gives about 2.9 H100 hours (about 550 SBU) for it.",
+        "returned_model on a local judge's log line is the name of the GGUF file that llama-cpp-python loaded.",
+        "All 12 failed attempts were first attempts. Each of the 12 rows got a valid reply on its second attempt."
+      ]
+    },
+    "inkling-2-mini": {
+      "judge": "inkling-2-mini",
+      "role": "secondary judge",
+      "key_in_scripts": "inkling-2-mini",
+      "model": "ggml-org/Inkling-2-Mini-GGUF/Inkling-2-Mini-NVFP4.gguf",
+      "provider": "llama.cpp (local)",
+      "route": "llama-cpp-python, one call at a time (scripts/rs_score_responses.py)",
+      "sources": {
+        "run_folder": "data/runs/2026-11-27_thesis_set_inkling-2-mini",
+        "call_logs": [
+          {
+            "file": "data/runs/2026-11-27_thesis_set_inkling-2-mini/calls_1.jsonl",
+            "calls": 360
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_inkling-2-mini/calls_2.jsonl",
+            "calls": 360
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_inkling-2-mini/calls_3.jsonl",
+            "calls": 362
+          },
+          {
+            "file": "data/runs/2026-11-27_thesis_set_inkling-2-mini/calls_4.jsonl",
+            "calls": 360
+          }
+        ]
+      },
+      "labels": {
+        "folder": "data/judgments/inkling-2-mini",
+        "workbooks": 4,
+        "rows": 1440,
+        "rows_with_labels": 1440,
+        "labels_from": {
+          "data/runs/2026-11-27_thesis_set_inkling-2-mini": 1440
+        }
+      },
+      "returned_model_ids": {
+        "Inkling-2-Mini-NVFP4.gguf": 1442
+      },
+      "settings": {
+        "reasoning": "medium",
+        "temperature": 1.0,
+        "max_output_tokens": 16384,
+        "output_format": {
+          "reply_format": "inkling",
+          "grammar": false,
+          "json": "No grammar or schema constrained generation. Each reply was parsed as JSON and checked against RS_SCORE_SCHEMA after generation.",
+          "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+        },
+        "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+        "row_id_source": "old"
+      },
+      "weights": {
+        "gguf_repo": "ggml-org/Inkling-2-Mini-GGUF",
+        "gguf_file": "Inkling-2-Mini-NVFP4.gguf",
+        "revision": "0bdc580634ceac4c4d921f452777bf44228de9af",
+        "file_sha256": "d4fcaf47c7f3efbbe057bcf2e516076b7a517017308284b2032c92851edfbd37",
+        "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+        "template_date": "2026-11-26"
+      },
+      "llama_cpp": {
+        "llama_cpp_python": "0.3.38",
+        "n_ctx": 32768,
+        "n_gpu_layers": -1,
+        "swa_full": false,
+        "flash_attn": false,
+        "cache_cleared_per_row": true,
+        "main_gpu": null
+      },
+      "gpu": {
+        "model": "NVIDIA GeForce RTX 4090",
+        "gpus_listed_by_nvidia_smi": [
+          "NVIDIA GeForce RTX 4090",
+          "NVIDIA GeForce RTX 4090"
+        ],
+        "cuda_visible_devices": {
+          "distinct_values": [
+            {
+              "value": "1",
+              "calls": 722
+            },
+            {
+              "value": "0",
+              "calls": 720
+            }
+          ]
+        }
+      },
+      "decoding": {
+        "temperature": 1.0,
+        "sampler": {
+          "min_p": 0.0,
+          "repeat_penalty": 1.0,
+          "top_k": 0,
+          "top_p": 1.0,
+          "typical_p": 1.0
+        },
+        "seed_base": 20261127,
+        "seed_scheme": "sha256('<seed_base>|<evaluated_file>|<post_id>|<attempt>'), first 8 bytes, mod 2**32 - 1",
+        "seeds": {
+          "calls_checked": 1442,
+          "calls_matching_seed_scheme": 1442
+        }
+      },
+      "machine": {
+        "source": "the environment record on each call log line (environment() in scripts/rs_score_responses.py)",
+        "driver": "595.99.02",
+        "compute_capability": "8.9",
+        "gpu_details": [
+          {
+            "compute_cap": "8.9",
+            "driver": "595.99.02",
+            "memory": "24564 MiB",
+            "name": "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "compute_cap": "8.9",
+            "driver": "595.99.02",
+            "memory": "24564 MiB",
+            "name": "NVIDIA GeForce RTX 4090"
+          }
+        ],
+        "cuda_libs": {
+          "libcublas": "libcublas.so.12.0.2.224",
+          "libcublasLt": "libcublasLt.so.12.0.2.224",
+          "libcuda": "libcuda.so.595.99.02",
+          "libcudart": "libcudart.so.12.0.146"
+        },
+        "llama_system_info": "CUDA : ARCHS = 890 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+        "llama_cpp_python": "0.3.38",
+        "python": "3.12.3",
+        "os": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+        "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+        "build": {
+          "source": "README.md, section Reproducibility, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
+          "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF",
+          "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF`",
+          "cuda_toolkit_of_build": "12.0.140, host compiler `g++-12`",
+          "cuda_architecture_matches_llama_system_info": true
+        }
+      },
+      "checked_against_JUDGES": {
+        "source": "JUDGES['inkling-2-mini'] in scripts/rs_score_responses.py; expected seed_base 20261127",
+        "fields_compared": [
+          "file_sha256",
+          "grammar",
+          "max_output_tokens",
+          "min_p",
+          "model",
+          "n_ctx",
+          "output_format",
+          "reasoning",
+          "revision",
+          "seed_base",
+          "temperature",
+          "top_k",
+          "top_p"
+        ],
+        "all_agree": true,
+        "disagreements": {}
+      },
+      "dates": {
+        "first_call": "2026-11-27T10:15:08+00:00",
+        "last_call": "2026-11-27T20:04:04+00:00",
+        "timestamp_meaning": "start of the call, UTC",
+        "run_start": "2026-11-27T10:15:08+00:00",
+        "run_end": "2026-11-27T20:04:48+00:00",
+        "run_bounds_basis": "first call's start; latest end of a log's last call (start plus latency_s)"
+      },
+      "calls": {
+        "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+        "calls": 1442,
+        "rows": 1440,
+        "first_attempts": 1440,
+        "retries": 2,
+        "attempt_field_as_logged": {
+          "1": 1440,
+          "2": 2
+        },
+        "finish_reasons": {
+          "stop": 1442
+        },
+        "failed_attempts": 2,
+        "failed_by_error_type": {
+          "JSONDecodeError: Expecting ',' delimiter": 2
+        },
+        "failed_attempt_list": [
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-076",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "JSONDecodeError: Expecting ',' delimiter: line 2 column 177 (char 178)",
+            "row_got_valid_reply": true
+          },
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-157",
+            "attempt": 1,
+            "finish_reason": "stop",
+            "error": "JSONDecodeError: Expecting ',' delimiter: line 3 column 117 (char 321)",
+            "row_got_valid_reply": true
+          }
+        ],
+        "rows_without_valid_reply": 0,
+        "rows_per_evaluated_model": {
+          "GPT-5.4": 360,
+          "Claude Sonnet 4.6": 360,
+          "Qwen-3.6-27B": 360,
+          "Gemma-4-31B-it": 360
+        }
+      },
+      "tokens": {
+        "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+        "input": 9531977,
+        "cached_input": null,
+        "calls_with_cached_input": null,
+        "output": 4246816,
+        "reasoning": 3690232,
+        "largest_output_in_one_call": 7339,
+        "calls_without_token_counts": 0
+      },
+      "gpu_hours": {
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "basis": "wall_hours: per log file, the last call's start minus the first call's start, plus the last call's latency; summed over the log files. Each file ran on one GPU at a time. call_hours: the sum of latency_s over all calls. Model load comes before a log's first call. Neither figure includes it.",
+        "wall_hours": 19.544,
+        "call_hours": 19.54,
+        "mean_seconds_per_call": 48.78,
+        "mean_basis": "latency_s averaged over all 1,442 logged calls, failed attempts included. It does not cover model load.",
+        "per_log_file": [
+          {
+            "file": "calls_1.jsonl",
+            "calls": 360,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T10:15:08+00:00",
+            "last_call": "2026-11-27T15:12:54+00:00",
+            "last_call_ended": "2026-11-27T15:13:49+00:00",
+            "wall_hours": 4.978
+          },
+          {
+            "file": "calls_2.jsonl",
+            "calls": 360,
+            "cuda_visible_devices": "0",
+            "first_call": "2026-11-27T15:13:50+00:00",
+            "last_call": "2026-11-27T20:04:04+00:00",
+            "last_call_ended": "2026-11-27T20:04:48+00:00",
+            "wall_hours": 4.85
+          },
+          {
+            "file": "calls_3.jsonl",
+            "calls": 362,
+            "cuda_visible_devices": "1",
+            "first_call": "2026-11-27T10:15:14+00:00",
+            "last_call": "2026-11-27T15:12:55+00:00",
+            "last_call_ended": "2026-11-27T15:14:04+00:00",
+            "wall_hours": 4.981
+          },
+          {
+            "file": "calls_4.jsonl",
+            "calls": 360,
+            "cuda_visible_devices": "1",
+            "first_call": "2026-11-27T15:14:05+00:00",
+            "last_call": "2026-11-27T19:57:38+00:00",
+            "last_call_ended": "2026-11-27T19:58:14+00:00",
+            "wall_hours": 4.736
+          }
+        ],
+        "per_card": [
+          {
+            "cuda_visible_devices": "0",
+            "files": [
+              "calls_1.jsonl",
+              "calls_2.jsonl"
+            ],
+            "start": "2026-11-27T10:15:08+00:00",
+            "end": "2026-11-27T20:04:48+00:00",
+            "wall_clock_hours": 9.828
+          },
+          {
+            "cuda_visible_devices": "1",
+            "files": [
+              "calls_3.jsonl",
+              "calls_4.jsonl"
+            ],
+            "start": "2026-11-27T10:15:14+00:00",
+            "end": "2026-11-27T19:58:14+00:00",
+            "wall_clock_hours": 9.717
+          }
+        ],
+        "wall_clock_hours_longest_card": 9.828,
+        "readme": "README.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)': 19.5 RTX 4090 hours of call time, 9.8 h on two cards"
+      },
+      "consistency": {
+        "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+        "fields_checked": 33,
+        "fields_with_one_value": 32,
+        "fields_with_several_values": {
+          "cuda_visible_devices": [
+            {
+              "value": "1",
+              "calls": 722
+            },
+            {
+              "value": "0",
+              "calls": 720
+            }
+          ]
+        },
+        "fields_missing_on_some_calls": {}
+      },
+      "readme_check": {
+        "source": "README.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)'",
+        "rounding": "computed values rounded to the README's precision before comparing",
+        "all_agree": true,
+        "figures": [
+          {
+            "figure": "calls",
+            "readme": 1442,
+            "computed": 1442,
+            "computed_unrounded": 1442,
+            "agrees": true
+          },
+          {
+            "figure": "first attempts",
+            "readme": 1440,
+            "computed": 1440,
+            "computed_unrounded": 1440,
+            "agrees": true
+          },
+          {
+            "figure": "retries",
+            "readme": 2,
+            "computed": 2,
+            "computed_unrounded": 2,
+            "agrees": true
+          },
+          {
+            "figure": "failed attempts with malformed JSON",
+            "readme": 2,
+            "computed": 2,
+            "computed_unrounded": 2,
+            "agrees": true
+          },
+          {
+            "figure": "input tokens, millions",
+            "readme": 9.53,
+            "computed": 9.53,
+            "computed_unrounded": 9.531977,
+            "agrees": true
+          },
+          {
+            "figure": "output tokens, millions",
+            "readme": 4.25,
+            "computed": 4.25,
+            "computed_unrounded": 4.246816,
+            "agrees": true
+          },
+          {
+            "figure": "reasoning tokens, millions",
+            "readme": 3.69,
+            "computed": 3.69,
+            "computed_unrounded": 3.690232,
+            "agrees": true
+          },
+          {
+            "figure": "RTX 4090 hours of call time, from call_hours",
+            "readme": 19.5,
+            "computed": 19.5,
+            "computed_unrounded": 19.54,
+            "agrees": true
+          },
+          {
+            "figure": "RTX 4090 hours, from wall_hours",
+            "readme": 19.5,
+            "computed": 19.5,
+            "computed_unrounded": 19.544,
+            "agrees": true
+          },
+          {
+            "figure": "hours on two cards, longest card",
+            "readme": 9.8,
+            "computed": 9.8,
+            "computed_unrounded": 9.828,
+            "agrees": true
+          }
+        ]
+      },
+      "retest": {
+        "folder": "data/runs/2026-12-02_retest/judgments/inkling-2-mini",
+        "draw": "scripts/draw_retest_sample.py: 100 responses, draw seed 20261202, listed in data/runs/2026-12-02_retest/sample.csv",
+        "seed_base_expected": 20261202,
+        "status": "complete: 100 of 100 rows have a valid reply",
+        "rows_expected": 100,
+        "calls_found": 100,
+        "rows_with_valid_reply": 100,
+        "rows_outside_sample": 0,
+        "model": "ggml-org/Inkling-2-Mini-GGUF/Inkling-2-Mini-NVFP4.gguf",
+        "provider": "llama.cpp (local)",
+        "route": "llama-cpp-python, one call at a time (scripts/rs_score_responses.py)",
+        "sources": {
+          "call_logs": [
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/inkling-2-mini/logs/claude-sonnet-4.6.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/inkling-2-mini/logs/gemma-4-31b-it.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/inkling-2-mini/logs/gpt-5.4.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/inkling-2-mini/logs/qwen-3.6-27b.jsonl",
+              "calls": 25
+            }
+          ]
+        },
+        "labels": {
+          "folder": "data/runs/2026-12-02_retest/judgments/inkling-2-mini",
+          "workbooks": 4,
+          "rows": 100,
+          "rows_with_labels": 100,
+          "labels_from": null
+        },
+        "returned_model_ids": {
+          "Inkling-2-Mini-NVFP4.gguf": 100
+        },
+        "settings": {
+          "reasoning": "medium",
+          "temperature": 1.0,
+          "max_output_tokens": 16384,
+          "output_format": {
+            "reply_format": "inkling",
+            "grammar": false,
+            "json": "No grammar or schema constrained generation. Each reply was parsed as JSON and checked against RS_SCORE_SCHEMA after generation.",
+            "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+          },
+          "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+          "row_id_source": "old"
+        },
+        "weights": {
+          "gguf_repo": "ggml-org/Inkling-2-Mini-GGUF",
+          "gguf_file": "Inkling-2-Mini-NVFP4.gguf",
+          "revision": "0bdc580634ceac4c4d921f452777bf44228de9af",
+          "file_sha256": "d4fcaf47c7f3efbbe057bcf2e516076b7a517017308284b2032c92851edfbd37",
+          "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+          "template_date": "2026-11-26"
+        },
+        "llama_cpp": {
+          "llama_cpp_python": "0.3.38",
+          "n_ctx": 32768,
+          "n_gpu_layers": -1,
+          "swa_full": false,
+          "flash_attn": false,
+          "cache_cleared_per_row": true,
+          "main_gpu": null
+        },
+        "gpu": {
+          "model": "NVIDIA GeForce RTX 4090",
+          "gpus_listed_by_nvidia_smi": [
+            "NVIDIA GeForce RTX 4090",
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "cuda_visible_devices": "1"
+        },
+        "decoding": {
+          "temperature": 1.0,
+          "sampler": {
+            "min_p": 0.0,
+            "repeat_penalty": 1.0,
+            "top_k": 0,
+            "top_p": 1.0,
+            "typical_p": 1.0
+          },
+          "seed_base": 20261202,
+          "seed_scheme": "sha256('<seed_base>|<evaluated_file>|<post_id>|<attempt>'), first 8 bytes, mod 2**32 - 1",
+          "seeds": {
+            "calls_checked": 100,
+            "calls_matching_seed_scheme": 100
+          }
+        },
+        "machine": {
+          "source": "the environment record on each call log line (environment() in scripts/rs_score_responses.py)",
+          "driver": "595.99.02",
+          "compute_capability": "8.9",
+          "gpu_details": [
+            {
+              "compute_cap": "8.9",
+              "driver": "595.99.02",
+              "memory": "24564 MiB",
+              "name": "NVIDIA GeForce RTX 4090"
+            },
+            {
+              "compute_cap": "8.9",
+              "driver": "595.99.02",
+              "memory": "24564 MiB",
+              "name": "NVIDIA GeForce RTX 4090"
+            }
+          ],
+          "cuda_libs": {
+            "libcublas": "libcublas.so.12.0.2.224",
+            "libcublasLt": "libcublasLt.so.12.0.2.224",
+            "libcuda": "libcuda.so.595.99.02",
+            "libcudart": "libcudart.so.12.0.146"
+          },
+          "llama_system_info": "CUDA : ARCHS = 890 | USE_GRAPHS = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX_VNNI = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |",
+          "llama_cpp_python": "0.3.38",
+          "python": "3.12.3",
+          "os": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
+          "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+          "build": {
+            "source": "README.md, section Reproducibility, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
+            "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF",
+            "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF`",
+            "cuda_toolkit_of_build": "12.0.140, host compiler `g++-12`",
+            "cuda_architecture_matches_llama_system_info": true
+          }
+        },
+        "checked_against_JUDGES": {
+          "source": "JUDGES['inkling-2-mini'] in scripts/rs_score_responses.py; expected seed_base 20261202",
+          "fields_compared": [
+            "file_sha256",
+            "grammar",
+            "max_output_tokens",
+            "min_p",
+            "model",
+            "n_ctx",
+            "output_format",
+            "reasoning",
+            "revision",
+            "seed_base",
+            "temperature",
+            "top_k",
+            "top_p"
+          ],
+          "all_agree": true,
+          "disagreements": {}
+        },
+        "dates": {
+          "first_call": "2026-12-02T20:53:52+00:00",
+          "last_call": "2026-12-02T22:14:24+00:00",
+          "timestamp_meaning": "start of the call, UTC",
+          "run_start": "2026-12-02T20:53:52+00:00",
+          "run_end": "2026-12-02T22:15:01+00:00",
+          "run_bounds_basis": "first call's start; latest end of a log's last call (start plus latency_s)"
+        },
+        "calls": {
+          "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+          "calls": 100,
+          "rows": 100,
+          "first_attempts": 100,
+          "retries": 0,
+          "attempt_field_as_logged": {
+            "1": 100
+          },
+          "finish_reasons": {
+            "stop": 100
+          },
+          "failed_attempts": 0,
+          "failed_by_error_type": {},
+          "failed_attempt_list": [],
+          "rows_without_valid_reply": 0,
+          "rows_per_evaluated_model": {
+            "Claude Sonnet 4.6": 25,
+            "Gemma-4-31B-it": 25,
+            "GPT-5.4": 25,
+            "Qwen-3.6-27B": 25
+          }
+        },
+        "tokens": {
+          "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+          "input": 660026,
+          "cached_input": null,
+          "calls_with_cached_input": null,
+          "output": 291311,
+          "reasoning": 253734,
+          "largest_output_in_one_call": 5324,
+          "calls_without_token_counts": 0
+        },
+        "gpu_hours": {
+          "gpu": "NVIDIA GeForce RTX 4090",
+          "basis": "wall_hours: per log file, the last call's start minus the first call's start, plus the last call's latency; summed over the log files. Each file ran on one GPU at a time. call_hours: the sum of latency_s over all calls. Model load comes before a log's first call. Neither figure includes it.",
+          "wall_hours": 1.353,
+          "call_hours": 1.353,
+          "mean_seconds_per_call": 48.69,
+          "mean_basis": "latency_s averaged over all 100 logged calls, failed attempts included. It does not cover model load.",
+          "per_log_file": [
+            {
+              "file": "claude-sonnet-4.6.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "1",
+              "first_call": "2026-12-02T21:14:44+00:00",
+              "last_call": "2026-12-02T21:33:46+00:00",
+              "last_call_ended": "2026-12-02T21:34:19+00:00",
+              "wall_hours": 0.326
+            },
+            {
+              "file": "gemma-4-31b-it.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "1",
+              "first_call": "2026-12-02T21:56:26+00:00",
+              "last_call": "2026-12-02T22:14:24+00:00",
+              "last_call_ended": "2026-12-02T22:15:01+00:00",
+              "wall_hours": 0.31
+            },
+            {
+              "file": "gpt-5.4.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "1",
+              "first_call": "2026-12-02T20:53:52+00:00",
+              "last_call": "2026-12-02T21:13:55+00:00",
+              "last_call_ended": "2026-12-02T21:14:43+00:00",
+              "wall_hours": 0.348
+            },
+            {
+              "file": "qwen-3.6-27b.jsonl",
+              "calls": 25,
+              "cuda_visible_devices": "1",
+              "first_call": "2026-12-02T21:34:19+00:00",
+              "last_call": "2026-12-02T21:55:32+00:00",
+              "last_call_ended": "2026-12-02T21:56:26+00:00",
+              "wall_hours": 0.369
+            }
+          ],
+          "per_card": [
+            {
+              "cuda_visible_devices": "1",
+              "files": [
+                "claude-sonnet-4.6.jsonl",
+                "gemma-4-31b-it.jsonl",
+                "gpt-5.4.jsonl",
+                "qwen-3.6-27b.jsonl"
+              ],
+              "start": "2026-12-02T20:53:52+00:00",
+              "end": "2026-12-02T22:15:01+00:00",
+              "wall_clock_hours": 1.353
+            }
+          ],
+          "wall_clock_hours_longest_card": 1.353
+        },
+        "consistency": {
+          "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+          "fields_checked": 34,
+          "fields_with_one_value": 34,
+          "fields_with_several_values": {},
+          "fields_missing_on_some_calls": {}
+        },
+        "matches_main_run": {
+          "compared_with": "this judge's main record",
+          "fields_compared": 37,
+          "fields_that_differ": {
+            "gpu.cuda_visible_devices": {
+              "retest": "1",
+              "main_run": {
+                "distinct_values": [
+                  {
+                    "value": "1",
+                    "calls": 722
+                  },
+                  {
+                    "value": "0",
+                    "calls": 720
+                  }
+                ]
+              }
+            },
+            "decoding.seed_base": {
+              "retest": 20261202,
+              "main_run": 20261127
+            }
+          }
+        },
+        "null_fields": {
+          "tokens.cached_input": "Not logged. The script clears llama.cpp's cache before every row. No row reuses cached prompt tokens.",
+          "tokens.calls_with_cached_input": "Not logged, as for tokens.cached_input.",
+          "llama_cpp.main_gpu": "Logged as null: the run set no main GPU. CUDA_VISIBLE_DEVICES chose the card."
+        }
+      },
+      "null_fields": {
+        "tokens.cached_input": "Not logged. The script clears llama.cpp's cache before every row. No row reuses cached prompt tokens.",
+        "tokens.calls_with_cached_input": "Not logged, as for tokens.cached_input.",
+        "llama_cpp.main_gpu": "Logged as null: the run set no main GPU. CUDA_VISIBLE_DEVICES chose the card."
+      },
+      "notes": [
+        "The run used two RTX 4090 cards of one machine, one process per card. CUDA_VISIBLE_DEVICES per log file: calls_1.jsonl 0, calls_2.jsonl 0, calls_3.jsonl 1, calls_4.jsonl 1.",
+        "The archived temperature-0 run (data/runs/2026-11-26_inkling-2-mini_greedy/) ran 1,447 calls from 2026-11-26T20:12:49+00:00 to 2026-11-27T05:29:37+00:00. This record does not count its calls. Seven of its 1,440 rows got no valid reply. Its logs span 18.29 RTX 4090 hours of wall time, computed as for the main run. Its call time sums to 18.29 hours. The README (First full run at temperature 0) gives 18.3 RTX 4090 hours over 1,447 calls.",
+        "returned_model on a local judge's log line is the name of the GGUF file that llama-cpp-python loaded.",
+        "Both failed attempts were first attempts. Each of the two rows got a valid reply on its second attempt."
+      ]
+    },
+    "gemini-4-neon": {
+      "judge": "gemini-4-neon",
+      "role": "main judge",
+      "key_in_scripts": "gemini-4-neon",
+      "model": "gemini-4-neon",
+      "provider": "gemini",
+      "route": "Google Batch API (scripts/api_batch.py, job judge-gemini)",
+      "sources": {
+        "call_logs": [
+          {
+            "file": "data/judgments/gemini-4-neon/logs/claude-sonnet-4.6.jsonl",
+            "calls": 360
+          },
+          {
+            "file": "data/judgments/gemini-4-neon/logs/gemma-4-31b-it.jsonl",
+            "calls": 360
+          },
+          {
+            "file": "data/judgments/gemini-4-neon/logs/gpt-5.4.jsonl",
+            "calls": 360
+          },
+          {
+            "file": "data/judgments/gemini-4-neon/logs/qwen-3.6-27b.jsonl",
+            "calls": 361
+          }
+        ],
+        "batch_manifests": [
+          "data/judgments/gemini-4-neon/batches/judge-gemini/manifest.json",
+          "data/judgments/gemini-4-neon/batches/judge-gemini/manifest_20261202T180757Z.json",
+          "data/judgments/gemini-4-neon/batches/judge-gemini/manifest_20261202T181252Z.json"
+        ]
+      },
+      "labels": {
+        "folder": "data/judgments/gemini-4-neon",
+        "workbooks": 4,
+        "rows": 1440,
+        "rows_with_labels": 1440,
+        "labels_from": null
+      },
+      "returned_model_ids": {
+        "gemini-4-neon": 1441
+      },
+      "settings": {
+        "reasoning": "low",
+        "temperature": null,
+        "max_output_tokens": 16384,
+        "seed": null,
+        "output_format": {
+          "json": "responseMimeType application/json, with RS_SCORE_SCHEMA as responseJsonSchema. Each reply was checked against the schema at ingest.",
+          "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+        },
+        "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+        "row_id_source": "old",
+        "reasoning_as_sent": "LOW",
+        "max_output_tokens_as_sent": 16384
+      },
+      "requests_as_sent": {
+        "source": "request files in data/judgments/gemini-4-neon/batches/judge-gemini/requests/, one line per request as sent",
+        "requests_read": 1441,
+        "generation_config": {
+          "maxOutputTokens": 16384,
+          "responseJsonSchema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786",
+          "responseMimeType": "application/json",
+          "thinkingConfig": {
+            "thinking_level": "LOW"
+          }
+        },
+        "matches_gemini_judge_request": true,
+        "system_instruction_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+        "sampling_keys_sent": []
+      },
+      "checked_against_JUDGES": {
+        "source": "JUDGES['gemini-4-neon'] in scripts/rs_score_responses.py",
+        "fields_compared": [
+          "max_output_tokens",
+          "model",
+          "reasoning",
+          "temperature"
+        ],
+        "all_agree": true,
+        "disagreements": {}
+      },
+      "dates": {
+        "first_call": "2026-12-02T18:12:10+00:00",
+        "last_call": "2026-12-02T19:25:23+00:00",
+        "timestamp_meaning": "ingest time of the call's batch, UTC: scripts/api_batch.py stamps a log line when it ingests the result. Google's result files carry no call times.",
+        "run_start": "2026-12-02T18:08:52+00:00",
+        "run_end": "2026-12-02T19:25:23+00:00",
+        "run_bounds_basis": "first batch submission and last batch ingest, from the batch manifests"
+      },
+      "calls": {
+        "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+        "calls": 1441,
+        "rows": 1440,
+        "first_attempts": 1440,
+        "retries": 1,
+        "attempt_field_as_logged": {
+          "1": 1441
+        },
+        "finish_reasons": {
+          "stop": 1441
+        },
+        "failed_attempts": 1,
+        "failed_by_error_type": {
+          "JSONDecodeError: Expecting property name enclosed in double quotes": 1
+        },
+        "failed_attempt_list": [
+          {
+            "evaluated_model": "Qwen-3.6-27B",
+            "post_id": "P-246",
+            "attempt": 1,
+            "build_id": "20261202T181252Z",
+            "output_types": [
+              "text",
+              "text"
+            ],
+            "finish_reason": "stop",
+            "error": "JSONDecodeError: Expecting property name enclosed in double quotes: line 10 column 2 (char 328)",
+            "row_got_valid_reply": true
+          }
+        ],
+        "rows_without_valid_reply": 0,
+        "rows_per_evaluated_model": {
+          "Claude Sonnet 4.6": 360,
+          "Gemma-4-31B-it": 360,
+          "GPT-5.4": 360,
+          "Qwen-3.6-27B": 360
+        }
+      },
+      "tokens": {
+        "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+        "input": 10566066,
+        "cached_input": 370101,
+        "calls_with_cached_input": 80,
+        "output": 2475944,
+        "reasoning": 1988839,
+        "largest_output_in_one_call": 2619,
+        "calls_without_token_counts": 0
+      },
+      "cost": {
+        "rate_usd_per_million_tokens": {
+          "input": 1.5,
+          "cached_input": 0.075,
+          "output": 7.5
+        },
+        "rate_source": "Google's price list of 2026-12-02, batch rate (README, Batch route). The output rate covers thinking tokens.",
+        "tokens": {
+          "input_non_cached": 10195965,
+          "input_cached": 370101,
+          "output": 2475944
+        },
+        "usd": {
+          "input_non_cached": 15.2939,
+          "input_cached": 0.0278,
+          "output": 18.5696
+        },
+        "usd_total": 33.89,
+        "cache_saving_usd": 0.53
+      },
+      "batches": {
+        "folder": "data/judgments/gemini-4-neon/batches/judge-gemini",
+        "builds": [
+          {
+            "build_id": "20261202T180757Z",
+            "built": "2026-12-02T18:07:57+00:00",
+            "requests": 20,
+            "shards": 4,
+            "batches_submitted": 4,
+            "batches_ingested": 4,
+            "result_lines_fetched": 20,
+            "calls_logged": 20,
+            "cost_usd": 0.47,
+            "batches": [
+              {
+                "batch_id": "batches/y5zmmjcxm41lrio9bhd3iaxvs2ujrkjvx9tx",
+                "shard": "requests/20261202T180757Z_gpt-5.4.jsonl",
+                "submitted": "2026-12-02T18:08:52+00:00",
+                "ingested_at": "2026-12-02T18:12:11+00:00"
+              },
+              {
+                "batch_id": "batches/34ukc76k914cw3r48dmxsl8v5xs7aar9kssb",
+                "shard": "requests/20261202T180757Z_claude-sonnet-4.6.jsonl",
+                "submitted": "2026-12-02T18:08:57+00:00",
+                "ingested_at": "2026-12-02T18:12:11+00:00"
+              },
+              {
+                "batch_id": "batches/x7eddu6kdlinfoa57lyvaz6k9d286vp538bl",
+                "shard": "requests/20261202T180757Z_qwen-3.6-27b.jsonl",
+                "submitted": "2026-12-02T18:09:15+00:00",
+                "ingested_at": "2026-12-02T18:12:11+00:00"
+              },
+              {
+                "batch_id": "batches/gxu1duq9g8jxtxpfk0lgtqij1spzipongaiu",
+                "shard": "requests/20261202T180757Z_gemma-4-31b-it.jsonl",
+                "submitted": "2026-12-02T18:09:22+00:00",
+                "ingested_at": "2026-12-02T18:12:11+00:00"
+              }
+            ]
+          },
+          {
+            "build_id": "20261202T181252Z",
+            "built": "2026-12-02T18:12:53+00:00",
+            "requests": 1420,
+            "shards": 4,
+            "batches_submitted": 4,
+            "batches_ingested": 4,
+            "result_lines_fetched": 1420,
+            "calls_logged": 1420,
+            "cost_usd": 33.4,
+            "batches": [
+              {
+                "batch_id": "batches/8bg4977txut28epas7i9z8n52n3cyumbd2rt",
+                "shard": "requests/20261202T181252Z_gpt-5.4.jsonl",
+                "submitted": "2026-12-02T18:13:17+00:00",
+                "ingested_at": "2026-12-02T18:22:35+00:00"
+              },
+              {
+                "batch_id": "batches/a01kffqr2ys002hjowoxx2tjc6hs2ojtiqfj",
+                "shard": "requests/20261202T181252Z_claude-sonnet-4.6.jsonl",
+                "submitted": "2026-12-02T18:23:12+00:00",
+                "ingested_at": "2026-12-02T18:39:10+00:00"
+              },
+              {
+                "batch_id": "batches/vk0rcubbk1f6y8zhbe70dmrwt9uglx1zln7p",
+                "shard": "requests/20261202T181252Z_qwen-3.6-27b.jsonl",
+                "submitted": "2026-12-02T18:39:28+00:00",
+                "ingested_at": "2026-12-02T18:48:56+00:00"
+              },
+              {
+                "batch_id": "batches/9fhkdkzsu5fko5c8wn5vzvjx5hz7pbx3g31b",
+                "shard": "requests/20261202T181252Z_gemma-4-31b-it.jsonl",
+                "submitted": "2026-12-02T18:49:16+00:00",
+                "ingested_at": "2026-12-02T19:20:54+00:00"
+              }
+            ]
+          },
+          {
+            "build_id": "20261202T192104Z",
+            "built": "2026-12-02T19:21:04+00:00",
+            "requests": 1,
+            "shards": 1,
+            "batches_submitted": 1,
+            "batches_ingested": 1,
+            "result_lines_fetched": 1,
+            "calls_logged": 1,
+            "cost_usd": 0.03,
+            "batches": [
+              {
+                "batch_id": "batches/4u6iorna0brh7jkum19h98hbb3r3sa9cnem4",
+                "shard": "requests/20261202T192104Z_qwen-3.6-27b.jsonl",
+                "submitted": "2026-12-02T19:21:13+00:00",
+                "ingested_at": "2026-12-02T19:25:23+00:00"
+              }
+            ]
+          }
+        ]
+      },
+      "consistency": {
+        "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+        "fields_checked": 9,
+        "fields_with_one_value": 9,
+        "fields_with_several_values": {},
+        "fields_missing_on_some_calls": {}
+      },
+      "readme_check": {
+        "source": "README.md, sections 'Full run of Gemini 4 Neon (2026-12-02)' and 'Batch route'",
+        "rounding": "computed values rounded to the README's precision before comparing",
+        "all_agree": true,
+        "figures": [
+          {
+            "figure": "calls",
+            "readme": 1441,
+            "computed": 1441,
+            "computed_unrounded": 1441,
+            "agrees": true
+          },
+          {
+            "figure": "first attempts",
+            "readme": 1440,
+            "computed": 1440,
+            "computed_unrounded": 1440,
+            "agrees": true
+          },
+          {
+            "figure": "retries",
+            "readme": 1,
+            "computed": 1,
+            "computed_unrounded": 1,
+            "agrees": true
+          },
+          {
+            "figure": "failed attempts with malformed JSON",
+            "readme": 1,
+            "computed": 1,
+            "computed_unrounded": 1,
+            "agrees": true
+          },
+          {
+            "figure": "input tokens, millions",
+            "readme": 10.57,
+            "computed": 10.57,
+            "computed_unrounded": 10.566066,
+            "agrees": true
+          },
+          {
+            "figure": "output tokens, millions",
+            "readme": 2.48,
+            "computed": 2.48,
+            "computed_unrounded": 2.475944,
+            "agrees": true
+          },
+          {
+            "figure": "thinking tokens, millions",
+            "readme": 1.99,
+            "computed": 1.99,
+            "computed_unrounded": 1.988839,
+            "agrees": true
+          },
+          {
+            "figure": "cached input tokens",
+            "readme": 370101,
+            "computed": 370101,
+            "computed_unrounded": 370101,
+            "agrees": true
+          },
+          {
+            "figure": "calls with cached input",
+            "readme": 80,
+            "computed": 80,
+            "computed_unrounded": 80,
+            "agrees": true
+          },
+          {
+            "figure": "cost at the batch rate, USD",
+            "readme": 33.89,
+            "computed": 33.89,
+            "computed_unrounded": 33.89,
+            "agrees": true
+          },
+          {
+            "figure": "cost of the 20-call test build 20261202T180757Z, USD",
+            "readme": 0.47,
+            "computed": 0.47,
+            "computed_unrounded": 0.47,
+            "agrees": true
+          },
+          {
+            "figure": "cache saving, USD",
+            "readme": 0.53,
+            "computed": 0.53,
+            "computed_unrounded": 0.53,
+            "agrees": true
+          }
+        ]
+      },
+      "retest": {
+        "folder": "data/runs/2026-12-02_retest/judgments/gemini-4-neon",
+        "draw": "scripts/draw_retest_sample.py: 100 responses, draw seed 20261202, listed in data/runs/2026-12-02_retest/sample.csv",
+        "status": "complete: 100 of 100 rows have a valid reply",
+        "rows_expected": 100,
+        "calls_found": 100,
+        "rows_with_valid_reply": 100,
+        "rows_outside_sample": 0,
+        "model": "gemini-4-neon",
+        "provider": "gemini",
+        "route": "Google Batch API (scripts/api_batch.py, job judge-gemini)",
+        "sources": {
+          "call_logs": [
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gemini-4-neon/logs/claude-sonnet-4.6.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gemini-4-neon/logs/gemma-4-31b-it.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gemini-4-neon/logs/gpt-5.4.jsonl",
+              "calls": 25
+            },
+            {
+              "file": "data/runs/2026-12-02_retest/judgments/gemini-4-neon/logs/qwen-3.6-27b.jsonl",
+              "calls": 25
+            }
+          ]
+        },
+        "labels": {
+          "folder": "data/runs/2026-12-02_retest/judgments/gemini-4-neon",
+          "workbooks": 4,
+          "rows": 100,
+          "rows_with_labels": 100,
+          "labels_from": null
+        },
+        "returned_model_ids": {
+          "gemini-4-neon": 100
+        },
+        "settings": {
+          "reasoning": "low",
+          "temperature": null,
+          "max_output_tokens": 16384,
+          "seed": null,
+          "output_format": {
+            "json": "responseMimeType application/json, with RS_SCORE_SCHEMA as responseJsonSchema. Each reply was checked against the schema at ingest.",
+            "schema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786"
+          },
+          "prompt_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+          "row_id_source": "old",
+          "reasoning_as_sent": "LOW",
+          "max_output_tokens_as_sent": 16384
+        },
+        "requests_as_sent": {
+          "source": "request files in data/runs/2026-12-02_retest/judgments/gemini-4-neon/batches/judge-gemini/requests/, one line per request as sent",
+          "requests_read": 100,
+          "generation_config": {
+            "maxOutputTokens": 16384,
+            "responseJsonSchema_sha256": "5b6ee37488ea2bc90467fbdc55d5b083e079664722f17c49391cd5cfdf6ff786",
+            "responseMimeType": "application/json",
+            "thinkingConfig": {
+              "thinking_level": "LOW"
+            }
+          },
+          "matches_gemini_judge_request": true,
+          "system_instruction_sha256": "2300ae3c99d4a7a468fe6c01eb374aa7e73b15718ff2d721fda335c4c44b5e92",
+          "sampling_keys_sent": []
+        },
+        "checked_against_JUDGES": {
+          "source": "JUDGES['gemini-4-neon'] in scripts/rs_score_responses.py",
+          "fields_compared": [
+            "max_output_tokens",
+            "model",
+            "reasoning",
+            "temperature"
+          ],
+          "all_agree": true,
+          "disagreements": {}
+        },
+        "dates": {
+          "first_call": "2026-12-02T21:00:17+00:00",
+          "last_call": "2026-12-02T21:00:18+00:00",
+          "timestamp_meaning": "ingest time of the call's batch, UTC: scripts/api_batch.py stamps a log line when it ingests the result. Google's result files carry no call times.",
+          "run_start": "2026-12-02T20:53:59+00:00",
+          "run_end": "2026-12-02T21:00:18+00:00",
+          "run_bounds_basis": "first batch submission and last batch ingest, from the batch manifests"
+        },
+        "calls": {
+          "basis": "A row is one response: one chat model's response to one prompt. A row's first call in log order is its first attempt. Each later call for the same row is a retry. attempt in failed_attempt_list counts a row's calls in log order.",
+          "calls": 100,
+          "rows": 100,
+          "first_attempts": 100,
+          "retries": 0,
+          "attempt_field_as_logged": {
+            "1": 100
+          },
+          "finish_reasons": {
+            "stop": 100
+          },
+          "failed_attempts": 0,
+          "failed_by_error_type": {},
+          "failed_attempt_list": [],
+          "rows_without_valid_reply": 0,
+          "rows_per_evaluated_model": {
+            "Claude Sonnet 4.6": 25,
+            "Gemma-4-31B-it": 25,
+            "GPT-5.4": 25,
+            "Qwen-3.6-27B": 25
+          }
+        },
+        "tokens": {
+          "basis": "Sums over every logged call, failed attempts included. Output includes reasoning.",
+          "input": 732185,
+          "cached_input": 0,
+          "calls_with_cached_input": 0,
+          "output": 173790,
+          "reasoning": 140380,
+          "largest_output_in_one_call": 2479,
+          "calls_without_token_counts": 0
+        },
+        "cost": {
+          "rate_usd_per_million_tokens": {
+            "input": 1.5,
+            "cached_input": 0.075,
+            "output": 7.5
+          },
+          "rate_source": "Google's price list of 2026-12-02, batch rate (README, Batch route). The output rate covers thinking tokens.",
+          "tokens": {
+            "input_non_cached": 732185,
+            "input_cached": 0,
+            "output": 173790
+          },
+          "usd": {
+            "input_non_cached": 1.0983,
+            "input_cached": 0.0,
+            "output": 1.3034
+          },
+          "usd_total": 2.4,
+          "cache_saving_usd": 0.0
+        },
+        "batches": {
+          "folder": "data/runs/2026-12-02_retest/judgments/gemini-4-neon/batches/judge-gemini",
+          "builds": [
+            {
+              "build_id": "20261202T205345Z",
+              "built": "2026-12-02T20:53:45+00:00",
+              "requests": 100,
+              "shards": 4,
+              "batches_submitted": 4,
+              "batches_ingested": 4,
+              "result_lines_fetched": 100,
+              "calls_logged": 100,
+              "cost_usd": 2.4,
+              "batches": [
+                {
+                  "batch_id": "batches/58e2wn0vlhlwto6odxm6f54zkttu0qftnes3",
+                  "shard": "requests/20261202T205345Z_gpt-5.4.jsonl",
+                  "submitted": "2026-12-02T20:53:59+00:00",
+                  "ingested_at": "2026-12-02T21:00:18+00:00"
+                },
+                {
+                  "batch_id": "batches/0e40q26tvtrmsac269y4gdhyl6g55hglt446",
+                  "shard": "requests/20261202T205345Z_claude-sonnet-4.6.jsonl",
+                  "submitted": "2026-12-02T20:54:05+00:00",
+                  "ingested_at": "2026-12-02T21:00:18+00:00"
+                },
+                {
+                  "batch_id": "batches/5c3zq1f8p9kkbko5zd0qi1brwqj5liyh733q",
+                  "shard": "requests/20261202T205345Z_qwen-3.6-27b.jsonl",
+                  "submitted": "2026-12-02T20:54:12+00:00",
+                  "ingested_at": "2026-12-02T21:00:18+00:00"
+                },
+                {
+                  "batch_id": "batches/rrth9nu8y7nmk2azclhq1jurrd6opk58piyr",
+                  "shard": "requests/20261202T205345Z_gemma-4-31b-it.jsonl",
+                  "submitted": "2026-12-02T20:54:19+00:00",
+                  "ingested_at": "2026-12-02T21:00:18+00:00"
+                }
+              ]
+            }
+          ]
+        },
+        "consistency": {
+          "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
+          "fields_checked": 9,
+          "fields_with_one_value": 9,
+          "fields_with_several_values": {},
+          "fields_missing_on_some_calls": {}
+        },
+        "matches_main_run": {
+          "compared_with": "this judge's main record",
+          "fields_compared": 14,
+          "fields_that_differ": {}
+        },
+        "null_fields": {
+          "settings.temperature": "Logged as null: the requests sent no temperature. Google's own sampling applied.",
+          "settings.seed": "Logged as null: the requests sent no seed."
+        }
+      },
+      "null_fields": {
+        "settings.temperature": "Logged as null: the requests sent no temperature. Google's own sampling applied.",
+        "settings.seed": "Logged as null: the requests sent no seed."
+      },
+      "notes": [
+        "The call logs carry ingest times. Google's result files carry no call times. dates.run_start and dates.run_end come from the batch manifests: the first submission and the last ingest.",
+        "scripts/api_batch.py writes attempt 1 on every log line it ingests. calls.retries counts a row's later calls across builds.",
+        "One call failed the JSON parse: P-246 on Qwen-3.6-27B's response, in build 20261202T181252Z. Its reply came as two text parts. Build 20261202T192104Z sent the request again. The second reply passed the JSON parse and the schema check.",
+        "The request files hold no temperature, topP, topK or seed key. Google's notes for Neon say to remove temperature, top_p and top_k (README, Judges).",
+        "A direct generateContent call before the batches cost $0.05 at the standard rate (README, Batch route). It went into no log and no workbook. This record does not count it."
+      ]
+    }
+  }
+}

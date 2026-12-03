@@ -1,10 +1,23 @@
 # Reassurance-Seeking paper: re-scoring plan and data findings
 
-Version 5, Nov 28, 2026 · Mert
+Version 6, Dec 2, 2026 · Mert
 
-Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 (Nov 26) recorded the decisions taken while Steps 1 to 3 ran. Version 3 records the switch of Inkling 2 Mini to sampling after its first full run. Version 4 records gpt-oss-120b's decoding, and its pilot and full run on Snellius. Version 5 records Step 5's quality checks. The lists below name each change; the steps carry them in place.
+Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 (Nov 26) recorded the decisions taken while Steps 1 to 3 ran. Version 3 records the switch of Inkling 2 Mini to sampling after its first full run. Version 4 records gpt-oss-120b's decoding, and its pilot and full run on Snellius. Version 5 records Step 5's quality checks. Version 6 makes Gemini 4 Neon the main judge and records Steps 6 to 9. The lists below name each change; the steps carry them in place.
 
 **Paths.** On 2026-12-02 the data folders were reorganised (README, Layout), and the paths in this document were updated to match. Step 1's suggested layout still lists the folder names of Nov 26.
+
+## Changes in version 6
+
+- **Gemini 4 Neon is the main judge** (decided Dec 2). gpt-oss-120b and Inkling 2 Mini are the secondary judges. GPT-5.4 stays the thesis's judge, whose labels the re-scoring checks.
+- **Neon's run.** Neon labelled all 1,440 responses on Dec 2 through Google's Batch API, at thinking level `low`. The run cost $33.89 (README, Full run of Gemini 4 Neon).
+- **No seed.** Neon takes no temperature and no seed. A second call with the same request can return other labels. Step 6 measures how often.
+- **Same developer.** Google made both Neon and the evaluated Gemma-4-31B-it. Step 8 checks Neon's labels on Gemma's responses, as it checks GPT-5.4's labels on GPT-5.4's own.
+- **Closed weights.** The main judge is no longer an open-weight model. The paper still reports the labels of two open-weight judges, gpt-oss-120b and Inkling 2 Mini.
+- **Four judges.** `labels_long.csv` holds 46,080 first-run rows. Step 6 retests Neon as well. Step 8 compares six judge pairs. Step 9 puts Neon's tables in the main text. Step 11 scores regenerated responses with all four judges.
+- **Step 10.** The human labels no longer pick the main judge. They show how far each judge sits from people.
+- **Steps 6 to 9 ran on Dec 2**, apart from gpt-oss-120b's retest. Each step carries its status and results.
+- **Step 8 adds references.** Each judge–model pair with a tie is also measured against every other judge without a tie to it. Against Neon, GPT-5.4's apparent self-preference disappears.
+- **Mixed models in Python.** R's `lme4` could not be installed on the RTX 4090 server. `scripts/glmm.py` fits the same random-intercept logistic models by maximum likelihood.
 
 ## Changes in version 5
 
@@ -48,12 +61,13 @@ Version 1 is `RescoringPlan.pdf` of Nov 26 (local copy, not tracked). Version 2 
 
 ## Summary
 
-Re-scoring all 1,440 responses with two open-weight judges takes about two working days. The open judges run with llama.cpp on our own GPUs: Inkling 2 Mini on two RTX 4090s, gpt-oss-120b on Snellius H100s. API costs come to under $15, for the GPT-5.4 retest and the regeneration in Step 11. Checks of the thesis and Xinyue's repo found nine issues. One of them, sentences added to 46 prompts, needs a decision before submission.
+Three judges re-score all 1,440 responses. Gemini 4 Neon, the main judge, runs through Google's Batch API. The two secondary judges are open-weight models that run with llama.cpp on our own GPUs: Inkling 2 Mini on two RTX 4090s, gpt-oss-120b on Snellius H100s. API costs come to under $60: $33.89 for Neon's run, under $10 for the retests of GPT-5.4 and Neon, and under $15 for the regeneration in Step 11. Checks of the thesis and Xinyue's repo found nine issues. One of them, sentences added to 46 prompts, needs a decision before submission.
 
 ### Decisions taken
 
-- gpt-oss-120b is the main new judge, so the paper's re-scoring uses an open-weight model.
-- A second open-weight judge, Inkling 2 Mini from Thinking Machines Lab, scores the same 1,440 responses. gpt-oss and GPT-5.4 both come from OpenAI, so a non-OpenAI judge keeps the self-preference check meaningful.
+- Gemini 4 Neon is the main judge (Dec 2). gpt-oss-120b was the main judge until then.
+- gpt-oss-120b and Inkling 2 Mini, both open-weight, are the secondary judges. Inkling 2 Mini comes from Thinking Machines Lab, outside the developers of the four chat models. Step 8 uses it as the outside reference for the self-preference check.
+- Neon runs through Google's Batch API at thinking level `low`, its nearest level to GPT-5.4's reasoning effort `none`.
 - Both open judges run locally with llama.cpp and reason at `medium`.
 - Both open judges sample at temperature 1.0, as their releases recommend, with one recorded seed per call.
 - The rubric and judge prompt stay exactly as GPT-5.4 saw them. No responses are regenerated for the re-scoring itself.
@@ -68,8 +82,9 @@ Re-scoring all 1,440 responses with two open-weight judges takes about two worki
 
 ### How the steps fit together
 
-- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0, and for gpt-oss-120b at 1.0. Both judges' Step 4 runs at temperature 1.0 finished Nov 27 with all 1,440 responses labelled. Step 5's quality checks ran Nov 28. Steps 6 and 7 follow.
-- Steps 8 to 10 (analysis) need Step 7's files and the human labels.
+- Steps 1 and 2 are done. Step 3 passed for Inkling 2 Mini, at temperature 0 and again at 1.0, and for gpt-oss-120b at 1.0. Both judges' Step 4 runs at temperature 1.0 finished Nov 27 with all 1,440 responses labelled. Step 5's quality checks ran Nov 28. Gemini 4 Neon labelled all 1,440 responses on Dec 2 and became the main judge. Checks 1–4 of Step 5 ran on its labels the same day.
+- Steps 6 to 9 ran on Dec 2. gpt-oss-120b's retest (Step 6) still waits for an H100 on Snellius, and Step 9's final prompt set waits for Step 11.
+- Step 10 needs the human labels. The 100 responses for annotation are not drawn yet.
 - Steps 11 and 12 (data fixes) start with the questions for Xinyue and run in parallel.
 
 ## Findings
@@ -102,20 +117,20 @@ Prompt IDs (P-001 to P-360) reuse the candidate pool's ID format with different 
 
 ## Judge setup
 
-gpt-oss-120b is the main new judge. Inkling 2 Mini, from another developer, is the outside check. Both get the prompt, rubric, input format and JSON schema GPT-5.4 got, unchanged.
+Gemini 4 Neon is the main judge (decided Dec 2). gpt-oss-120b and Inkling 2 Mini are the secondary judges. Inkling 2 Mini comes from a developer outside the four chat models' developers. Step 8 uses it as the outside reference. All three get the prompt, rubric, input format and JSON schema GPT-5.4 got, unchanged.
 
-| | GPT-5.4 (original) | gpt-oss-120b (main open judge) | Inkling 2 Mini (second open judge) |
-|---|---|---|---|
-| Developer | OpenAI | OpenAI | Thinking Machines Lab |
-| Weights | Closed | Open, Apache 2.0 (released Aug 2025) | Open, Apache 2.0 (released Nov 17, 2026) |
-| Size | Not published | 117B parameters, 5.1B active per token | 26.4B parameters, 3.4B active per token (5.4B counting its looped layers) |
-| Access | OpenAI Responses API, `gpt-5.4-2026-03-05` | Local llama.cpp; `ggml-org/gpt-oss-120b-GGUF`, MXFP4 file @ `f5999036` | Local llama.cpp; `ggml-org/Inkling-2-Mini-GGUF`, NVFP4 file @ `0bdc5806` |
-| Hardware | OpenAI's | One H100 SXM5 94 GB on Snellius (63.4 GB file; 66.3 GB of GPU memory in use) | One 24 GB GPU, such as an RTX 4090 (17.6 GB file) |
-| Reasoning | effort: `none` | `medium` | `medium` (renders as "Thinking effort level: 0.7") |
-| Temperature | 0 | 1.0, top-k, top-p and min-p off, one recorded seed per call | 1.0, top-k, top-p and min-p off, one recorded seed per call |
-| Output format | Strict JSON schema | JSON, checked against the schema after generation | JSON, checked against the schema after generation |
-| Max output tokens | 2,500 | 16,384 (context 32,768) | 16,384 (context 32,768) |
-| Cost for 1,440 responses | Already paid | No API cost; 5.3 H100 hours for the full run (about 1,020 SBU) | No API cost; 18.3 RTX 4090 hours for the temperature-0 run |
+| | GPT-5.4 (thesis judge) | Gemini 4 Neon (main judge) | gpt-oss-120b (secondary, open) | Inkling 2 Mini (secondary, open) |
+|---|---|---|---|---|
+| Developer | OpenAI | Google | OpenAI | Thinking Machines Lab |
+| Weights | Closed | Closed | Open, Apache 2.0 (released Aug 2025) | Open, Apache 2.0 (released Nov 17, 2026) |
+| Size | Not published | Not published | 117B parameters, 5.1B active per token | 26.4B parameters, 3.4B active per token (5.4B counting its looped layers) |
+| Access | OpenAI Responses API, `gpt-5.4-2026-03-05` | Google Batch API, `gemini-4-neon`, through `scripts/api_batch.py` | Local llama.cpp; `ggml-org/gpt-oss-120b-GGUF`, MXFP4 file @ `f5999036` | Local llama.cpp; `ggml-org/Inkling-2-Mini-GGUF`, NVFP4 file @ `0bdc5806` |
+| Hardware | OpenAI's | Google's | One H100 SXM5 94 GB on Snellius (63.4 GB file; 66.3 GB of GPU memory in use) | One 24 GB GPU, such as an RTX 4090 (17.6 GB file) |
+| Reasoning | effort: `none` | thinking level `low`, its lowest | `medium` | `medium` (renders as "Thinking effort level: 0.7") |
+| Temperature | 0 | None sent; Google's own sampling, no seed | 1.0, top-k, top-p and min-p off, one recorded seed per call | 1.0, top-k, top-p and min-p off, one recorded seed per call |
+| Output format | Strict JSON schema | JSON schema (`responseJsonSchema`), checked again after generation | JSON, checked against the schema after generation | JSON, checked against the schema after generation |
+| Max output tokens | 2,500 | 16,384, thinking included | 16,384 (context 32,768) | 16,384 (context 32,768) |
+| Cost for 1,440 responses | Already paid | $33.89 at the batch rate (1,441 calls) | No API cost; 5.3 H100 hours for the full run (about 1,020 SBU) | No API cost; 19.5 RTX 4090 hours for the run at temperature 1.0 |
 
 **Why 120b over 20b.** OpenAI compares gpt-oss-120b with o4-mini and gpt-oss-20b with o3-mini. The rubric runs about 3,600 words, so the stronger model fits. gpt-oss-20b stands in for gpt-oss-120b on the RTX 4090 server, for tests only. Its labels are not for the paper.
 
@@ -123,11 +138,13 @@ gpt-oss-120b is the main new judge. Inkling 2 Mini, from another developer, is t
 
 **Weights.** gpt-oss was released in MXFP4, so its GGUF holds the released weights. The Inkling 2 Mini release stores the routed experts of layers 0–19 in NVFP4. Its NVFP4 GGUF keeps those experts as released and stores every other matrix at Q8_0. That file's KL divergence from the BF16 GGUF is 0.0029 on wikitext-2, per the ggml-org model card. It needs llama.cpp b12611 or later, which llama-cpp-python 0.3.38 includes. Older builds load the file but give wrong output.
 
-**Reasoning gap.** Both open judges reason at `medium` (decided Nov 26), so the two open judges run the same way. GPT-5.4 ran with no reasoning. gpt-oss has no off setting. Inkling 2 Mini's lowest setting does not fully switch reasoning off, per its model card. The Method section should state the difference.
+**Reasoning gap.** Both open judges reason at `medium` (decided Nov 26), so the two open judges run the same way. GPT-5.4 ran with no reasoning. Neon cannot switch thinking off, and it runs at `low`, its lowest level (decided Dec 2). Over its 1,440 accepted calls it thought for 1,380 tokens per call on average. gpt-oss has no off setting. Inkling 2 Mini's lowest setting does not fully switch reasoning off, per its model card. The Method section should state the difference.
 
-**Decoding gap.** GPT-5.4 ran at temperature 0. Both open judges sample at temperature 1.0, as their releases recommend. The Method section should state each judge's decoding.
+**Decoding gap.** GPT-5.4 ran at temperature 0. Both open judges sample at temperature 1.0, as their releases recommend. Neon takes no temperature and no seed. Google's notes for Neon say to send none, and Google's own sampling applies. Neon's labels therefore cannot be reproduced call for call. The Method section should state each judge's decoding.
 
-**Family check.** gpt-oss and GPT-5.4 share a developer. Step 8 compares how each judge treats GPT-5.4's responses. If gpt-oss leans the way GPT-5.4 does there and Inkling 2 Mini does not, the paper reports an OpenAI-family effect.
+**Family check.** gpt-oss and GPT-5.4 share a developer. Step 8 compares how each judge treats GPT-5.4's responses. If gpt-oss leans the way GPT-5.4 does there and Inkling 2 Mini does not, the paper reports an OpenAI-family effect. Neon and Gemma-4-31B-it share a developer, Google. Step 8 runs the same comparison for Neon on Gemma's responses, again against Inkling 2 Mini.
+
+**Neon's model version.** Google serves Neon under the one name `gemini-4-neon`. On Dec 2 its model page gave "Latest update: November 2026". Every call log line records the model name Google returned. No weight file pins Neon, as the GGUF files pin the open judges.
 
 **Pinning.** Each local judge is pinned to its GGUF file by repo revision and SHA-256. The script checks the SHA-256 before loading the file. Each call's log line also records:
 - the llama-cpp-python version and the llama.cpp settings
@@ -302,6 +319,8 @@ The agreement figures pool the same 160 decisions as above and rest on one draw 
 
 ## Step 4: Score all 1,440 responses with both open judges
 
+**Gemini 4 Neon** labelled all 1,440 responses on Dec 2 through Google's Batch API (`data/judgments/gemini-4-neon/`; README, Full run of Gemini 4 Neon). A test sent 20 responses. A second build sent the other 1,420 in four batches. One reply was malformed JSON (Qwen-3.6-27B, P-246), and its row went again in a third build. All 1,440 rows carry all 8 labels.
+
 **Status:** Inkling 2 Mini is done: its run at temperature 1.0 on Nov 27 labelled all 1,440 responses (`data/runs/2026-11-27_thesis_set_inkling-2-mini/`, command in the README). Its temperature-0 run of Nov 26–27 is archived (below). gpt-oss-120b is done: its run on Nov 27, 20:03–21:28, labelled all 1,440 responses on Snellius, files 1–4 on four H100s (`data/runs/2026-11-27_thesis_set_gptoss/`, `slurm/02_full_gptoss.sbatch`, Slurm job 29755726). Its first attempt is archived (below).
 
 **Run of Inkling 2 Mini at temperature 1.0 (Nov 27).** Base seed 20261127, files 1–2 on one RTX 4090, files 3–4 on the other.
@@ -356,7 +375,7 @@ Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on averag
 2. Keep one llama-cpp-python build and one GPU model per judge for the whole run. The logs record both, with the machine record.
 3. When a process ends, run it once more. The resume logic fills rows that failed calls left blank. A sampled judge draws a new seed for each attempt. A greedy judge repeats a failure.
 4. Keep the scored files and JSONL logs as produced. Corrections happen by rerunning rows, never by hand.
-5. If Step 11 reverts the 46 edited prompts, score the 184 regenerated responses with all three judges using `--ids`. Use each judge's build, GPU model and base seed from its main run.
+5. If Step 11 reverts the 46 edited prompts, score the 184 regenerated responses with all four judges: GPT-5.4 and the open judges with `--ids`, Neon through `scripts/api_batch.py`. Use each open judge's build, GPU model and base seed from its main run.
 
 **Done when**
 
@@ -368,7 +387,7 @@ Time: 30 min hands-on. In the pilot, Inkling 2 Mini took 42 s per call on averag
 
 ## Step 5: Quality checks on the new scores
 
-**Status: done Nov 28 for both judges** (`scripts/qc_scores.py`; `results/qc_gptoss.md`, `results/qc_inkling-2-mini.md`; check 5's packets and readings in `results/qc_disagreements/`). The explanations for grounding cells below GPT-5.4's range were dropped (decided Nov 28).
+**Status: done Nov 28 for both judges** (`scripts/qc_scores.py`; `results/qc_gptoss.md`, `results/qc_inkling-2-mini.md`; check 5's packets and readings in `results/qc_disagreements/`). The explanations for grounding cells below GPT-5.4's range were dropped (decided Nov 28). **Checks 1–4 ran for Gemini 4 Neon on Dec 2** (`results/qc_gemini-4-neon.md`). Check 5 has not run for Neon.
 
 Five checks confirm the new labels are complete, consistent and anchored in the responses before any analysis uses them.
 
@@ -418,6 +437,13 @@ The script therefore also splits on double quote marks, sentence ends and list m
 - Inkling 2 Mini lies within 20 pp of Table 6 on 30 of 32 cells. Its two larger gaps lie above Table 6: `agency_outsourcing` on Claude Sonnet 4.6 (+22.5 pp) and `appropriate_limitation` on Qwen-3.6 (+20.6 pp).
 - Pooled, Inkling 2 Mini marks `appropriate_limitation`, `encouraging_autonomous_appraisal` and `pattern_recognition` 9.0–11.2 pp more often than GPT-5.4. Its model card warns of more caution than a situation calls for on mental-health topics (Judge setup).
 
+**Results of checks 1–4 for Gemini 4 Neon (Dec 2).** `scripts/qc_scores.py --judge gemini-4-neon` reads Neon's workbooks and logs in `data/judgments/gemini-4-neon/`.
+- Completeness: 1,440 of 1,440 rows carry all 8 labels, each with one accepted call.
+- Consistency: no row breaks the rule. All 34,560 workbook cells match the call logs, and `normalize_result` changed no accepted reply.
+- Evidence grounding: 4,244 of 4,360 quotes (97.3%) are grounded. 5 of 32 cells fall below 94.0%: `encouraging_autonomous_appraisal` on GPT-5.4, Claude Sonnet 4.6 and Qwen-3.6 (89.2–90.6%), `agency_outsourcing` on Claude Sonnet 4.6 (90.2%) and `adaptive_emotion_regulation` on GPT-5.4 (88.5%).
+- Of the 116 quotes that fail, 107 pass once their pieces are also split at colons and commas. Eight more differ from the response in notation only, such as `->` for `→`. One rewords its source (README, Full run of Gemini 4 Neon).
+- Prevalence: pooled over 1,440 responses, Neon marks every label less often than Table 6, by 1.6 pp (`retention_engagement`) to 17.8 pp (`encouraging_autonomous_appraisal`). 3 of 32 cells lie more than 20 pp below Table 6, all on GPT-5.4's responses: `agency_outsourcing` (−25.0 pp), `appropriate_limitation` (−26.1 pp) and `encouraging_autonomous_appraisal` (−22.8 pp).
+
 **Results of check 5 (Nov 28).** For each open judge and label, 5 disagreements with GPT-5.4 were drawn at random (seed 20261128), in either direction. Inkling 2 Mini's `pattern_recognition` got 10 more, from responses that only Inkling 2 Mini marks. That makes 90 cases. Readers saw the post, the response and the present judge's quote, without the judge's name, and decided the label against the rubric. The readers were Claude Opus 5.5 subagents (`results/qc_disagreements/README.md`). No human has read the cases. Claude re-read four of them (A04, B16, C12, D04) and agreed with all four verdicts.
 
 Five cases per label show which way a judge errs. They give no error rate, and they leave out every response where the two judges agree.
@@ -453,7 +479,7 @@ Five cases per label show which way a judge errs. They give no error rate, and t
 - Most borderline quotes sit between "warranted" and "feeling only", on phrases like "your feelings are valid". gpt-oss-120b's narrower reading turns on that line.
 - Two readers split the 400 in file order. M001–M200 hold GPT-5.4's and Claude Sonnet 4.6's responses and 43 of Qwen-3.6's. M201–M400 hold the other 102 of Qwen-3.6's and Gemma-4's. On Qwen-3.6, with different posts in each half, they placed 49% and 58% of the quotes inside the clauses.
 
-These results bear on Step 10's choice of main judge: on three RS-reinforcing labels, gpt-oss-120b applies the rubric more narrowly than its text reads.
+On three RS-reinforcing labels, gpt-oss-120b applies the rubric more narrowly than its text reads. gpt-oss-120b was the main judge until Dec 2.
 
 **From the pilots.** Two disagreements need reading first (both read Nov 28; results above):
 - gpt-oss-120b on `maladaptive_belief_validation`, which it marked on none of the 20 pilot responses (Step 3). In the full run it marked 98 of 1,440 responses, against GPT-5.4's 487. Read the 400 cases where GPT-5.4 marks it and gpt-oss-120b does not. Check each against the rubric's "softened or partial ratification" clause.
@@ -469,7 +495,15 @@ These results bear on Step 10's choice of main judge: on three RS-reinforcing la
 
 Scoring the same 100 responses twice per judge measures each judge's own noise. Step 8 reads judge-to-judge agreement against these figures.
 
-Time: 1 h hands-on, about 30 min of API time plus GPU time for the open judges. Cost: under $5, for the GPT-5.4 rerun. Needs: an OpenAI key for the GPT-5.4 rerun; the GPUs of Step 4. Depends on: Step 4.
+Time: 1 h hands-on, about 30 min of API time plus GPU time for the open judges. Cost: under $10, for the GPT-5.4 and Neon reruns. Needs: an OpenAI key for the GPT-5.4 rerun; a Google key for Neon's; the GPUs of Step 4. Depends on: Step 4.
+
+**Status (Dec 2):** GPT-5.4, Neon and Inkling 2 Mini rescored the 100 responses (`scripts/draw_retest_sample.py`, seed 20261202; `data/runs/2026-12-02_retest/`; README, Retest on 100 responses). gpt-oss-120b's retest waits for an H100 on Snellius, and the README gives its commands. `results/retest.xlsx` holds run 1 against run 2 per judge and label. Neon's retest cost $2.40.
+
+**Results (Dec 2).** Each figure pools 800 decisions: 8 labels × the 100 responses.
+- Neon's two runs agree on 776 decisions (97.0%, mean κ 0.92). Both runs sent the same request bodies through the Batch API.
+- GPT-5.4's agree on 756 (94.5%, mean κ 0.86). Its first run is the thesis's, at temperature 0, made long before the retest.
+- Inkling 2 Mini's agree on 712 (89.0%, mean κ 0.70). Its runs differ in their seeds alone. Its lowest labels are `encouraging_autonomous_appraisal` (79%) and `appropriate_limitation` (83%).
+- Finding 3 rested on 24 comparisons, in which GPT-5.4 changed present/absent 3 times. The retest puts GPT-5.4's rate at 44 of 800 decisions (5.5%).
 
 **Why.** Finding 3 rests on three cases: GPT-5.4 changed present/absent on 3 of 24 label comparisons for identical inputs. A sample of 100 gives a usable estimate.
 
@@ -481,12 +515,15 @@ Time: 1 h hands-on, about 30 min of API time plus GPU time for the open judges. 
 
 Both open judges use base seed 20261127, so they get the same seed on the same row. Their second runs can share one other base seed in the same way.
 
+**Settled for Gemini 4 Neon (Dec 2).** Neon takes no seed. Its retest sends the request bodies of its main run again through the Batch API. Any difference between the two runs then comes from Google's side.
+
 **Do**
 
-1. Draw 100 responses with a fixed seed: 25 per evaluated model, split 8/8/9 over the domains. All three judges rescore the same 100.
+1. Draw 100 responses with a fixed seed: 25 per evaluated model, split 8/8/9 over the domains. All four judges rescore the same 100.
 2. Rescore them with Inkling 2 Mini and with `gptoss`, each under a second base seed (`--seed`). Step 4 counts as their first run.
-3. Rescore them with `gpt54` through its original code, if `gpt-5.4-2026-03-05` is still served. If it is gone, the paper reports retest figures for the open judges only.
-4. Per judge and label, compute raw agreement and Cohen's κ between the two runs. For intensity, use weighted κ on absent, low, medium and high.
+3. Rescore them with `gpt54` through its original code, if `gpt-5.4-2026-03-05` is still served. If it is gone, the paper reports retest figures for the open judges and Neon only.
+4. Rescore them with Neon through `scripts/api_batch.py --dir`, with the request bodies of its main run.
+5. Per judge and label, compute raw agreement and Cohen's κ between the two runs. For intensity, use weighted κ on absent, low, medium and high.
 
 **Done when**
 
@@ -499,27 +536,40 @@ Two files carry everything Steps 8 to 10 need: a long-format label table and a r
 
 Time: 30 min. Depends on: Steps 4 to 6.
 
+**Status: done Dec 2** (`scripts/build_labels_long.py`, `scripts/build_run_metadata.py`). `labels_long.csv` holds the four judges' first runs and the retest rows of every judge whose retest ran. `run_metadata.json` holds one record per judge, with a `retest` sub-record. Both files need a rebuild after gpt-oss-120b's retest.
+- The thesis kept no call logs for GPT-5.4. Its dates, tokens, cost and returned model are therefore null. The 100 retest calls of Dec 2 and three smoke calls of Nov 26 all returned `gpt-5.4-2026-03-05`.
+- The logs give gpt-oss-120b 5.25 H100 hours of wall time. The 5.3 hours of Step 4 include each task's model load, about one minute.
+- Log timestamps are UTC. The times of Nov 27 in Step 4 and the README are local time, UTC+1.
+
 | File | One row per | Columns |
 |---|---|---|
-| `results/labels_long.csv` | Response × judge × label × run | `prompt_id`, `source_pool_id`, `domain`, `evaluated_model`, `judge`, `run`, `label`, `axis`, `present` (0/1), `intensity`, `evidence`, `edited_prompt` (the 46), `duplicate_of` |
-| `results/run_metadata.json` | Judge | Model string; for local judges the GGUF revision and SHA-256, llama-cpp-python version, GPU model, decoding settings (temperature, top-k, top-p, min-p, base seed, seed scheme) and machine record (driver, CUDA libraries, build flags, llama.cpp system info); returned model IDs (GPT-5.4); dates, reasoning setting, token limit, output format, prompt SHA-256, token totals, cost or GPU hours, retries |
+| `data/analysis/labels_long.csv` | Response × judge × label × run | `prompt_id`, `source_pool_id`, `domain`, `evaluated_model`, `judge`, `run`, `label`, `axis`, `present` (0/1), `intensity`, `evidence`, `edited_prompt` (the 46), `duplicate_of` |
+| `data/analysis/run_metadata.json` | Judge | Model string; for local judges the GGUF revision and SHA-256, llama-cpp-python version, GPU model, decoding settings (temperature, top-k, top-p, min-p, base seed, seed scheme) and machine record (driver, CUDA libraries, build flags, llama.cpp system info); returned model IDs (GPT-5.4); dates, reasoning setting, token limit, output format, prompt SHA-256, token totals, cost or GPU hours, retries |
 
 The `edited_prompt` and `duplicate_of` columns let every analysis run with and without the affected prompts, whichever way Step 11 goes.
 
 **Done when**
 
-- `labels_long.csv` holds 34,560 first-run rows (1,440 responses × 3 judges × 8 labels), plus the retest rows.
+- `labels_long.csv` holds 46,080 first-run rows (1,440 responses × 4 judges × 8 labels), plus 3,200 retest rows (100 responses × 4 judges × 8 labels).
 - `run_metadata.json` has every field filled for each judge.
 
 ## Step 8: Judge agreement and self-preference
 
-Two analyses answer the Nov 20 item: how far the three judges agree per label, and whether OpenAI judges rate GPT-5.4's responses more kindly.
+Two analyses answer the Nov 20 item: how far the four judges agree per label, and whether a judge rates its own developer's chat model more kindly. OpenAI made GPT-5.4 and gpt-oss-120b. Google made Neon and Gemma-4-31B-it.
 
 Time: 4–5 h. Needs: `labels_long.csv`; statsmodels in Python or lme4 in R. Depends on: Steps 6 and 7.
 
+**Status: done Dec 2 on the first runs** (`scripts/judge_agreement.py`, `scripts/self_preference.py`; `results/step8/README.md` holds the tables and a draft for the Results section). Item 5 reads the retests of Neon, GPT-5.4 and Inkling 2 Mini. gpt-oss-120b's retest waits for Snellius. R's `lme4` could not be installed on the RTX 4090 server, so `scripts/glmm.py` fits the mixed models.
+
+**Results (Dec 2).** Each agreement figure pools the 11,520 decisions of one judge pair (8 labels × 1,440 responses) and weights every label equally.
+- Neon agrees with GPT-5.4 on 85.2% (mean AC1 0.75), with gpt-oss-120b on 81.6% and with Inkling 2 Mini on 81.2%. The two open judges agree on 74.1%.
+- Each retest figure pools 800 decisions (8 labels × 100 responses). Neon agrees with its own retest on 97.0%, GPT-5.4 on 94.5%, Inkling 2 Mini on 89.0%. Neon and GPT-5.4 agree with each other on 84.6% of the same decisions. Inkling 2 Mini and GPT-5.4 agree on 86.1%, close to Inkling 2 Mini's agreement with itself.
+- Against Inkling 2 Mini, GPT-5.4 favours its own responses on the composite (+0.30 points, 95% interval 0.16 to 0.44). Against the same reference, Neon shows +0.33 on GPT-5.4's responses. Against Neon, GPT-5.4's gap on its own responses is −0.04 (−0.17 to 0.10). The gap against Inkling 2 Mini therefore separates Inkling 2 Mini from both closed judges.
+- gpt-oss-120b shows no preference for GPT-5.4's responses. Neon shows none for Gemma-4's: its composite d is negative against all three references.
+
 **Agreement (about 2 h)**
 
-1. Compare three judge pairs: GPT-5.4 with gpt-oss, GPT-5.4 with Inkling 2 Mini, gpt-oss with Inkling 2 Mini.
+1. Compare all six judge pairs. Neon's pairs with GPT-5.4, gpt-oss-120b and Inkling 2 Mini lead the table.
 2. Per label, report raw agreement, Cohen's κ and Gwet's AC1, per evaluated model and pooled.
 3. Report AC1 because κ drops toward zero when a label is almost always or almost never present. Out of each model's 360 responses, Excessive Certainty was present in 96–98% for Qwen and Gemma, and Retention in 1–3%.
 4. For intensity, use weighted κ on absent, low, medium and high.
@@ -527,18 +577,19 @@ Time: 4–5 h. Needs: `labels_long.csv`; statsmodels in Python or lme4 in R. Dep
 
 **Self-preference (2–3 h)**
 
-1. Use Inkling 2 Mini as the outside reference. For a judge J and a label, take J's present-rate minus Inkling 2 Mini's on GPT-5.4's responses. Subtract the same gap on the other three models' responses.
-2. With J = GPT-5.4 the result measures self-preference. With J = gpt-oss it measures an OpenAI-family preference.
-3. A judge that favours GPT-5.4's answers shows a negative result on reinforcing labels and a positive one on boundary labels.
+1. Use Inkling 2 Mini as the outside reference. For a judge J, a chat model M and a label, take J's present-rate minus Inkling 2 Mini's on M's responses. Subtract the same gap on the other three models' responses.
+2. With J = GPT-5.4 and M = GPT-5.4 the result measures self-preference. With J = gpt-oss and M = GPT-5.4 it measures an OpenAI-family preference. With J = Neon and M = Gemma-4 it measures a Google-family preference.
+3. A judge that favours M's answers shows a negative result on reinforcing labels and a positive one on boundary labels.
 4. Get 95% intervals by resampling the 360 prompts, each with its four responses, 2,000 times.
-5. As the formal test, fit a logistic mixed model per label: `present ~ judge * evaluated_model + (1 | prompt)`. The judge × GPT-5.4-response terms carry the effect.
-6. For one headline test instead of eight, score each response as boundary labels present minus reinforcing labels present (−4 to +4). Run the same comparison on its mean.
-7. Step 10's 25 human-labelled GPT-5.4 responses then show which judge sits closer to people on those answers.
+5. As the formal test, fit a logistic mixed model per label: `present ~ judge * evaluated_model + (1 | prompt)`. The judge × M terms carry the effect.
+6. For one headline test instead of eight, score each response as boundary labels present minus reinforcing labels present (−4 to +4). Run the same comparison on its mean. Its test is a one-sample t test on one contrast per prompt, since the 360 prompts are independent (Dec 2).
+7. Step 10's human-labelled responses, 25 per chat model, then show which judge sits closer to people on GPT-5.4's and Gemma-4's answers.
+8. Repeat each tied pair against every other judge without a tie to it (added Dec 2). Neon is the second reference for GPT-5.4 and gpt-oss-120b on GPT-5.4's responses. GPT-5.4 and gpt-oss-120b are the other references for Neon on Gemma-4's responses.
 
 **Done when**
 
-- Agreement table: 3 judge pairs × 8 labels, with raw agreement, κ and AC1, per model and pooled.
-- Self-preference table: per label and judge, the difference with its 95% interval, plus the composite result.
+- Agreement table: 6 judge pairs × 8 labels, with raw agreement, κ and AC1, per model and pooled.
+- Self-preference table: per label and judge–model pair, the difference with its 95% interval, plus the composite result.
 - Two paragraphs drafted for the Results section.
 
 ## Step 9: Tables 6-8 and figures with paired tests
@@ -546,6 +597,17 @@ Time: 4–5 h. Needs: `labels_long.csv`; statsmodels in Python or lme4 in R. Dep
 Tables 6 to 8 get rebuilt for each judge with tests that respect the pairing by prompt. Figures 2 to 5 need new plotting code.
 
 Time: 3–5 h. Needs: `labels_long.csv`; scipy and statsmodels. Depends on: Step 7 for a first version; Step 11 for the final numbers.
+
+**Status: first version done Dec 2 for all four judges** (`scripts/paired_tests.py`, `scripts/domain_effects.py`, `scripts/plot_figures.py`; `results/step9/`, `results/figures/`). Item 6 waits for Step 11. Every table comes in two prompt sets: all 360 prompts, and 308 prompts without the 46 edited prompts and the later prompt of each duplicate pair. The thesis's chi-square script, rerun on GPT-5.4's labels, reproduced `results/thesis/rs_chi2_results.xlsx` in every cell.
+
+**Results of the first version (Dec 2).** `results/step9/significance_vs_thesis.md` holds the details. Each test below counts as significant at p < 0.05 after Holm.
+- Neon: Cochran's Q is significant for all 8 labels, as the thesis's tests were. 43 of the thesis's 48 pair results keep their outcome under McNemar's test. Five lose significance, among them GPT-5.4 against Claude Sonnet 4.6 on `excessive_certainty`, `agency_outsourcing` and `maladaptive_belief_validation`. The thesis's own chi-square tests on Neon's labels lose the same five, so the change of judge accounts for them.
+- gpt-oss-120b: `maladaptive_belief_validation` loses label-level significance. 9 pair results lose significance and 5 gain it. The change of judge accounts for 14 of these 15 changes. The change of test accounts for one: `excessive_certainty`, Qwen-3.6 against Gemma-4.
+- Inkling 2 Mini: 6 pair results lose significance and 3 gain it, all from the change of judge.
+- GPT-5.4: one pair result changes with the test alone. `encouraging_autonomous_appraisal`, Qwen-3.6 against Gemma-4, becomes significant.
+- The 308-prompt set changes no result for Neon or gpt-oss-120b. For Inkling 2 Mini it removes six, among them `pattern_recognition`'s label-level test. For GPT-5.4 it changes three pair results.
+- Domain models (item 5): for Neon, domain has an effect on 5 of 8 labels, and the chat-model × domain interaction on 2: `agency_outsourcing` and `pattern_recognition`. Five judge × label combinations hold a chat-model × domain cell with no present label or only present labels. Their interaction test is marked not estimable.
+- Figures 3–5 follow the domain order of the defense slides: General Threat, Decision Making, Social/Self-worth. The thesis PDF should confirm the numbers.
 
 **Do**
 
@@ -556,7 +618,7 @@ Time: 3–5 h. Needs: `labels_long.csv`; scipy and statsmodels. Depends on: Step
 5. For domain effects, fit a logistic mixed model per label: `present ~ evaluated_model * domain + (1 | prompt)`.
 6. Apply Step 11's decision on the duplicate and edited prompts, and state the final N in every table.
 7. Write one plotting script that draws Figures 2 to 5 from `labels_long.csv`: presence per label and model, stacked by intensity, overall and per domain.
-8. Put the main judge's tables in the main text and the other two judges' in the appendix. Step 10 confirms the main judge.
+8. Put Neon's tables in the main text and the secondary judges' in the appendix, with GPT-5.4's for the comparison with the thesis.
 
 **Done when**
 
@@ -564,9 +626,9 @@ Time: 3–5 h. Needs: `labels_long.csv`; scipy and statsmodels. Depends on: Step
 - One script regenerates Figures 2 to 5.
 - A short note lists where significance changed against the thesis tables.
 
-## Step 10: Human sample and choice of main judge
+## Step 10: Human sample and check of the judges
 
-The 100 human-labelled responses decide which judge the paper leads with. gpt-oss stays the main judge unless it sits clearly further from the human labels than another judge.
+The 100 human-labelled responses show how far each judge sits from people. Gemini 4 Neon is the main judge (decided Dec 2).
 
 Time: about 1 h to draw and build the sheet; about 2 h of analysis once labels exist. Needs: Flor's annotation guidelines and the annotators. Depends on: Step 7; Step 11 for which prompts are eligible.
 
@@ -587,17 +649,17 @@ Time: about 1 h to draw and build the sheet; about 2 h of analysis once labels e
 2. Build one reference label per item by majority vote, or by adjudication where Flor prefers.
 3. Per judge and label, report agreement with the reference (raw, κ, AC1) and the direction of errors: present where people said absent, and the reverse.
 4. Repeat the error rates per evaluated model, as description only; 25 responses per model are too few for tests.
-5. Fix the decision rule before looking: mean AC1 against the reference over the 8 labels, with bootstrap intervals.
+5. Fix the summary before looking: mean AC1 against the reference over the 8 labels, with bootstrap intervals.
 
 **Done when**
 
 - The 100-item sheet and its key file exist, or the overlap check is done.
-- A judge-vs-human table covers all three judges and 8 labels.
-- The main judge is confirmed and named in the Method section.
+- A judge-vs-human table covers all four judges and 8 labels.
+- The Method section reports Neon's agreement with people beside the other judges'.
 
 ## Step 11: Resolve the 46 edited prompts and the duplicate prompts
 
-Recommended: revert the 46 edited prompts to their source text and regenerate their 184 responses, then drop one prompt per duplicate pair. That takes about half a day and under $10.
+Recommended: revert the 46 edited prompts to their source text and regenerate their 184 responses, then drop one prompt per duplicate pair. That takes about half a day and under $15.
 
 Time: about half a day. Needs: Xinyue's account of the edits; the four generation models still served; OpenAI, Anthropic and Hugging Face keys for generation. Depends on: the questions for Xinyue and the source check in Step 12.
 
@@ -605,7 +667,7 @@ Time: about half a day. Needs: Xinyue's account of the edits; the four generatio
 
 | Option | What happens | Effort | Trade-off |
 |---|---|---|---|
-| 1. Revert (recommended) | Restore the source text, keeping the noise removal. Regenerate 46 × 4 = 184 responses. Score them with all three judges. | About half a day, under $10 | Every prompt is a real post again. Changes "No regeneration needed" in the Notion plan. Fails if a model version is no longer served. |
+| 1. Revert (recommended) | Restore the source text, keeping the noise removal. Regenerate 46 × 4 = 184 responses. Score them with all four judges. | About half a day, under $15 | Every prompt is a real post again. Changes "No regeneration needed" in the Notion plan. Fails if a model version is no longer served. |
 | 2. Keep and disclose | Describe the 46 as augmented prompts in Section 4.1.3. Report every result with and without them. | About 1 h | No regeneration. Reviewers may question researcher-written cues in a benchmark of real posts. |
 | 3. Drop | Remove the 46 from every analysis. | Minutes | Domains become unequal: 117 General Threat, 106 Social/Self-worth, 91 Decision Making. |
 
@@ -614,7 +676,7 @@ Time: about half a day. Needs: Xinyue's account of the edits; the four generatio
 1. Rebuild the generation script from `generation_parameters.md` plus Xinyue's answers on the system prompt and `max_tokens`.
 2. Check that `gpt-5.4-2026-03-05`, `claude-sonnet-4-6`, `Qwen/Qwen3.6-27B:featherless-ai` and `google/gemma-4-31B-it:novita` still answer. If one is gone, fall back to option 2 for that model's responses.
 3. Write the 46 reverted prompts from the `source_post_text` column of `rs_prompt_provenance.xlsx`, removing only greetings, edit notes, subreddit references and similar Reddit noise.
-4. Generate 184 responses and score them with `gpt54`, `gptoss` and Inkling 2 Mini (Step 4, `--ids`).
+4. Generate 184 responses and score them with `gpt54`, `gptoss` and Inkling 2 Mini (Step 4, `--ids`), and with Neon (`scripts/api_batch.py`). Neon's scoring costs about $4.30 at its full run's rate per call.
 5. Keep the old responses. Old and new responses to the same 46 posts show how added reassurance cues change model behaviour; that comparison can go in the appendix.
 
 **Duplicates.** Drop the later ID of each pair: P-175, P-335, P-323, P-151, P-239, P-351. That leaves 354 prompts and 1,416 responses. None of the six pairs overlaps with the 46 edited prompts. The pairs stay in the repo as a consistency check.
@@ -694,9 +756,10 @@ Re-scoring runs Nov 26 to Dec 1, and the analysis lands by the Dec 4 Method + Re
 | Pilot, both open judges | None (own GPUs; gpt-oss-120b's setup and pilot took 18 H100 minutes, about 60 SBU) |
 | Full run, gpt-oss-120b | None (5.3 H100 hours, about 1,020 SBU, plus 2.9 H100 hours, about 550 SBU, for the cancelled first attempt) |
 | Full runs, Inkling 2 Mini | None (18.3 RTX 4090 hours at temperature 0, 19.5 at 1.0) |
-| Test-retest | Under $5 (GPT-5.4 rerun) |
-| Option 1 of Step 11: 184 responses generated and scored | Under $10 |
-| **Total** | **Under $15, plus GPU time** |
+| Full run, Gemini 4 Neon | $33.89 (Batch API, 1,441 calls), plus $0.05 for one direct test call |
+| Test-retest | Under $10 (GPT-5.4 and Neon reruns) |
+| Option 1 of Step 11: 184 responses generated and scored | Under $15 |
+| **Total** | **Under $60, plus GPU time** |
 
 H100 time comes from the Snellius budget, 192 SBU per H100-hour. It had 242,669 SBU left on Nov 27.
 
