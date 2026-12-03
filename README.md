@@ -74,6 +74,7 @@ Current files carry the chat model's name: `gpt-5.4`, `claude-sonnet-4.6`, `qwen
 | `prompts/response_judge_v1.md` | GPT-5.4 judge prompt, byte for byte | `SYSTEM_PROMPT` in the thesis `rs_score_responses.py` |
 | `SHA256SUMS` | Checksums of the 24 frozen files | `scripts/build_frozen_inputs.py` |
 | `docs/paper-progress.html` | Plain-language status page for the co-authors | 2026-12-02 |
+| `docs/rescoring-results.html` | Results page for the co-authors: every step of the re-scoring plan, Step 8 in most detail. One file, with the data and Figure 2 inside. Ignored by git, like every `*.html` | `scripts/build_summary_page.py` |
 | `slurm/` | Snellius job files for gpt-oss-120b: setup, pilot, full run. Ignored by git (see [Running on Snellius](#running-on-snellius-slurm)) | Steps 3, 4 |
 
 | Script | What it does |
@@ -93,6 +94,7 @@ Current files carry the chat model's name: `gpt-5.4`, `claude-sonnet-4.6`, `qwen
 | `scripts/domain_effects.py` | Step 9's domain models per judge and label, with likelihood-ratio tests |
 | `scripts/paired_tests.py` | Step 9's Table 6 and paired tests per judge (Cochran's Q, exact McNemar with Holm, bootstrap intervals), and the note on significance against the thesis |
 | `scripts/plot_figures.py` | Figures 2–5 per judge from `labels_long.csv` |
+| `scripts/build_summary_page.py` | Builds `docs/rescoring-results.html` from the result files, with the template `scripts/summary_page.html.tmpl` |
 | `scripts/pilot_summary.py` | Summary of a pilot run folder |
 | `scripts/thesis/` | The four thesis scripts, unchanged |
 
@@ -433,7 +435,8 @@ HF_HUB_OFFLINE=1 python scripts/rs_score_responses.py --judge gptoss --seed 2026
     --in $D/gpt-5.4.xlsx $D/claude-sonnet-4.6.xlsx $D/qwen-3.6-27b.xlsx $D/gemma-4-31b-it.xlsx --out $D/judgments/gpt-oss-120b
 # back on the RTX 4090 server
 rsync -av <user>@snellius.surf.nl:<checkout>/data/runs/2026-12-02_retest/judgments/gpt-oss-120b data/runs/2026-12-02_retest/judgments/
-python scripts/build_labels_long.py && python scripts/judge_agreement.py
+python scripts/build_labels_long.py && python scripts/judge_agreement.py && python scripts/build_run_metadata.py
+python scripts/build_summary_page.py      # docs/rescoring-results.html
 ```
 
 ### Smoke runs
