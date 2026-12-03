@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reassurance-Seeking Re-scoring</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a lab-report column in plan order; a status rail up top; Step 8 gets the most room. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --paper: #ffffff;
+  --ink: #151a22; --ink-2: #546073; --ink-3: #7c8596;
+  --hair: #e1e5ec; --axis: #c2c8d2; --chip: #eaeef4;
+  --accent: #257de0; --hi: #f47230; --mute: #9aa4b2;
+  --good: #0aac23; --warn: #fbb315; --idle: #9aa3b2;
+  --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #2370cd; --seq-6: #1757ac; --seq-7: #0e3d7e;
+  --sink-1: #0b0b0b; --sink-2: #0b0b0b; --sink-3: #0b0b0b; --sink-4: #0b0b0b; --sink-5: #ffffff; --sink-6: #ffffff; --sink-7: #ffffff;
+  --shadow: 0 6px 24px rgba(16, 24, 40, 0.10);
+  --f-display: "Space Grotesk", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f13; --surface: #161a20; --paper: #ffffff;
+    --ink: #e7eaf0; --ink-2: #a0a9b8; --ink-3: #7f8898;
+    --hair: #2a2f38; --axis: #474f5d; --chip: #222833;
+    --accent: #338ced; --hi: #e76624; --mute: #697384;
+    --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #9dc8f7; --seq-7: #cce3fd;
+    --sink-1: #ffffff; --sink-2: #ffffff; --sink-3: #ffffff; --sink-4: #0b0b0b; --sink-5: #0b0b0b; --sink-6: #0b0b0b; --sink-7: #0b0b0b;
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f13; --surface: #161a20; --paper: #ffffff;
+  --ink: #e7eaf0; --ink-2: #a0a9b8; --ink-3: #7f8898;
+  --hair: #2a2f38; --axis: #474f5d; --chip: #222833;
+  --accent: #338ced; --hi: #e76624; --mute: #697384;
+  --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #9dc8f7; --seq-7: #cce3fd;
+  --sink-1: #ffffff; --sink-2: #ffffff; --sink-3: #ffffff; --sink-4: #0b0b0b; --sink-5: #0b0b0b; --sink-6: #0b0b0b; --sink-7: #0b0b0b;
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: grid; gap: 56px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.08; font-weight: 600; }
+h2 { font-size: 26px; line-height: 1.2; font-weight: 600; }
+h3 { font-size: 17px; line-height: 1.3; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+code, .mono { font-family: var(--f-mono); font-size: 0.86em; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+header { display: grid; gap: 18px; }
+.lede { font-size: 17px; line-height: 1.6; }
+.roster { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 6px; }
+.judge { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
+.judge .name { font-family: var(--f-display); font-weight: 600; font-size: 16px; }
+.judge .role { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.judge.main { border-color: var(--accent); }
+.judge.main .role { color: var(--accent); }
+.rubric { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.rubric div { display: grid; gap: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--chip); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
+.rail { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.rail li { background: var(--surface); border: 1px solid var(--hair); border-radius: 8px; padding: 10px 12px; display: grid; gap: 4px; min-width: 0; }
+.rail .n { font-family: var(--f-mono); font-size: 12px; color: var(--ink-2); }
+.rail .t { font-size: 14px; font-weight: 500; line-height: 1.3; }
+.state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.state svg { flex: none; }
+section.step { display: grid; gap: 20px; border-top: 1px solid var(--hair); padding-top: 28px; }
+.step-head { display: grid; gap: 6px; }
+.step-head .eyebrow { color: var(--accent); }
+.prose { display: grid; gap: 10px; }
+.fig { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 20px; display: grid; gap: 12px; min-width: 0; }
+.fig .sub { font-size: 13.5px; color: var(--ink-2); max-width: 78ch; }
+.fig .note { font-size: 13.5px; }
+.chart { width: 100%; min-width: 0; }
+.chart svg { display: block; overflow: visible; }
+.chart text { font-family: var(--f-body); fill: var(--ink); }
+.chart .tick, .chart .cap { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chart .rl { font-size: 13px; }
+.chart .grp { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; fill: var(--ink-2); }
+.chart .val { font-size: 12.5px; font-variant-numeric: tabular-nums; fill: var(--ink-2); }
+.chart .na { font-size: 12.5px; fill: var(--ink-3); font-style: italic; }
+.chart .grid { stroke: var(--hair); stroke-width: 1; }
+.chart .base { stroke: var(--axis); stroke-width: 1; }
+.chart .zero { stroke: var(--ink-3); stroke-width: 1.5; }
+.chart .hit { fill: transparent; cursor: default; outline: none; }
+.chart .hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.multi { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px 24px; }
+.multi h4 { margin: 0 0 4px; font-size: 14px; font-weight: 600; }
+.tablewrap { overflow-x: auto; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
+td.num, th.num { text-align: right; }
+tr.groupline td { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); padding-top: 14px; }
+table.heat td.cell { text-align: center; font-weight: 500; border: 2px solid var(--surface); border-radius: 6px; min-width: 64px; }
+table.heat th { text-align: center; }
+table.heat th:first-child { text-align: left; }
+.scale { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.scale i { width: 30px; height: 12px; border-radius: 3px; display: inline-block; }
+details { font-size: 13.5px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 500; width: fit-content; }
+details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+details[open] summary { margin-bottom: 8px; }
+.draft { background: var(--surface); border: 1px solid var(--hair); border-radius: 12px; padding: 20px 22px; display: grid; gap: 14px; }
+.draft p { font-size: 15.5px; line-height: 1.65; max-width: 74ch; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--hair); border-radius: 10px; padding: 14px 16px; display: grid; gap: 2px; }
+.kpi .v { font-family: var(--f-display); font-size: 28px; font-weight: 600; line-height: 1.1; }
+.kpi .l { font-size: 13px; color: var(--ink-2); }
+.paper { background: var(--paper); border-radius: 8px; padding: 8px; border: 1px solid var(--hair); }
+.paper img { display: block; width: 100%; height: auto; }
+figure { margin: 0; display: grid; gap: 8px; }
+figcaption { font-size: 13px; color: var(--ink-2); }
+ul.plain { margin: 0; padding-left: 18px; display: grid; gap: 6px; max-width: 78ch; }
+footer { border-top: 1px solid var(--hair); padding-top: 20px; font-size: 13px; color: var(--ink-2); display: grid; gap: 8px; }
+#tip { position: fixed; z-index: 20; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--hair); box-shadow: var(--shadow); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45; max-width: 280px; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .fig { padding: 14px; } h2 { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Reassurance-seeking paper · Re-scoring plan, version 6</div>
+    <h1>Re-scoring results, step by step</h1>
+    <p class="lede">Four judges labelled the same 1,440 chatbot responses with the thesis's rubric of 8 labels. The responses answer 360 Reddit prompts, one response per chat model: GPT-5.4, Claude Sonnet 4.6, Qwen-3.6-27B and Gemma-4-31B-it. Gemini 4 Neon became the main judge on Dec 2.</p>
+    <p class="small muted" id="built"></p>
+    <div class="roster" id="roster"></div>
+    <div class="rubric">
+      <div><span class="eyebrow">RS-reinforcing labels</span><div class="chips" id="lab-r"></div></div>
+      <div><span class="eyebrow">Boundary-maintaining labels</span><div class="chips" id="lab-b"></div></div>
+    </div>
+  </header>
+
+  <section class="step" aria-labelledby="h-status">
+    <div class="step-head"><div class="eyebrow">The plan's 12 steps</div><h2 id="h-status">Where each step stands</h2></div>
+    <ol class="rail" id="rail"></ol>
+  </section>
+
+  <section class="step" aria-labelledby="h4">
+    <div class="step-head"><div class="eyebrow">Step 4</div><h2 id="h4">Scoring runs</h2></div>
+    <p>Each judge labelled all 1,440 responses. A retry is a second call for a response whose first reply failed the JSON or schema check.</p>
+    <div class="tablewrap"><table id="t-runs"></table></div>
+    <p class="small muted">GPU hours run from each log's first call to the end of its last call, without model loads. With its loads, gpt-oss-120b's run took 5.3 H100 hours.</p>
+  </section>
+
+  <section class="step" aria-labelledby="h5">
+    <div class="step-head"><div class="eyebrow">Step 5</div><h2 id="h5">Quality checks</h2></div>
+    <div class="prose">
+      <p>Checks 1–4 ran on each new judge's labels. Grounding counts the present labels whose evidence quote appears in the response. GPT-5.4's lowest label × chat-model cell, 94.0%, is the pass mark. Table 6 is the thesis's count of present labels.</p>
+      <p class="muted small">Check 5, a blind reading of disagreements, ran for the two open judges only.</p>
+    </div>
+    <div class="tablewrap"><table id="t-qc"></table></div>
+    <div class="fig">
+      <h3>Share of responses with each label present</h3>
+      <p class="sub">Each value counts one judge's 1,440 responses, so every chat model counts equally. Neon marks every label less often than GPT-5.4.</p>
+      <div class="tablewrap"><table id="t-prev"></table></div>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="h6">
+    <div class="step-head"><div class="eyebrow">Step 6</div><h2 id="h6">Retest on 100 responses</h2></div>
+    <p>A draw with seed 20261202 took 25 responses per chat model from 100 distinct prompts. Each judge labelled them a second time. Each row pools 800 decisions: 8 labels × 100 responses.</p>
+    <div class="tablewrap"><table id="t-retest"></table></div>
+    <details><summary>Per label</summary><div class="tablewrap"><table id="t-retest-label"></table></div></details>
+  </section>
+
+  <section class="step" aria-labelledby="h7">
+    <div class="step-head"><div class="eyebrow">Step 7</div><h2 id="h7">Hand-off files</h2></div>
+    <ul class="plain" id="l-files"></ul>
+  </section>
+
+  <section class="step" aria-labelledby="h8">
+    <div class="step-head"><div class="eyebrow">Step 8</div><h2 id="h8">Judge agreement and self-preference</h2></div>
+    <p>Two questions from the Nov 20 meeting. How far do the four judges agree, label by label? Does a judge rate its own developer's chat model more kindly? OpenAI made GPT-5.4 and gpt-oss-120b. Google made Neon and Gemma-4-31B-it.</p>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="fig">
+      <h3>Agreement between judges</h3>
+      <p class="sub">Share of the 11,520 present/absent decisions that agree, per judge pair: 8 labels × 1,440 responses. Every label counts equally, and the four chat models are pooled.</p>
+      <div class="chart" id="c-pairs"></div>
+      <details><summary>Table: agreement, κ and AC1 per pair</summary><div class="tablewrap"><table id="t-pairs"></table></div></details>
+    </div>
+
+    <div class="fig">
+      <h3>Agreement per label, Gwet's AC1</h3>
+      <p class="sub">Each cell pools one label's 1,440 decisions for one judge pair. AC1 corrects for chance agreement and stays stable when a label is very common or very rare, where Cohen's κ drops. Hover or focus a cell for κ and raw agreement.</p>
+      <div class="tablewrap"><table class="heat" id="t-heat"></table></div>
+      <div class="scale" id="scale"></div>
+    </div>
+
+    <div class="fig">
+      <h3>Each judge against its own retest, and against the other judges</h3>
+      <p class="sub">The 100 retest responses only. Each row pools 800 decisions: 8 labels × 100 responses. Pair rows compare two judges' first runs on the same responses.</p>
+      <div class="legend"><span><i class="sw" style="background: var(--accent)"></i>Same judge, two runs</span><span><i class="sw" style="background: var(--mute)"></i>Two judges, first runs</span></div>
+      <div class="chart" id="c-self"></div>
+      <p class="note" id="n-self"></p>
+    </div>
+
+    <div class="prose">
+      <h3>Self-preference</h3>
+      <p>For a judge J, a reference judge R and a chat model M, the difference in differences is d = [rate<sub>J</sub>(M) − rate<sub>R</sub>(M)] − [rate<sub>J</sub>(others) − rate<sub>R</sub>(others)]. A rate is the share of a chat model's 360 responses with the label present. "Others" pools the other three chat models' 1,080 responses.</p>
+      <p>The composite scores each response as boundary labels present minus reinforcing labels present, from −4 to +4. A positive composite d means J treats M's responses more favourably than R does. Intervals are 95% percentile intervals from 2,000 bootstrap resamples of the 360 prompts.</p>
+    </div>
+
+    <div class="fig">
+      <h3>Pairs with a shared developer, against each reference without one</h3>
+      <p class="sub">Composite d in points. The plan's reference is Inkling 2 Mini, whose developer made none of the chat models. p is a one-sample t test on one contrast per prompt.</p>
+      <div class="chart" id="c-family"></div>
+      <details><summary>Table</summary><div class="tablewrap"><table id="t-family"></table></div></details>
+    </div>
+
+    <div class="fig">
+      <h3>Composite d against Inkling 2 Mini, every judge and chat model</h3>
+      <p class="sub">Against Inkling 2 Mini, GPT-5.4 and Neon both rate GPT-5.4's and Claude's responses more favourably. Both rate Qwen's less favourably. gpt-oss-120b's values all lie within 0.15 points of zero.</p>
+      <div class="legend"><span><i class="sw" style="background: var(--hi)"></i>Judge and chat model from the same developer</span><span><i class="sw" style="background: var(--accent)"></i>No shared developer</span></div>
+      <div class="multi" id="c-grid"></div>
+      <details><summary>Table</summary><div class="tablewrap"><table id="t-grid"></table></div></details>
+    </div>
+
+    <div class="fig">
+      <h3>GPT-5.4 on its own responses, per label</h3>
+      <p class="sub">d in percentage points, with its 95% interval. The last column is the Holm-corrected p of the log-odds contrast in a logistic mixed model, over the 8 labels.</p>
+      <div class="tablewrap"><table id="t-gptlab"></table></div>
+    </div>
+
+    <div class="draft">
+      <div class="eyebrow">Draft for the Results section</div>
+      <div id="draft" class="prose"></div>
+    </div>
+
+    <div class="prose">
+      <h3>Caveats</h3>
+      <ul class="plain">
+        <li>A difference in percentage points depends on how close a rate sits to 0 or 100%. On labels near either end, d and the log-odds contrast can disagree. Neon's <code>excessive_certainty</code> on Gemma-4 against Inkling 2 Mini shows d = +6.3 pp, with a log-odds contrast of 0.01 (p = 0.97).</li>
+        <li>The mixed model gives each prompt one random intercept. The bootstrap intervals and the prompt-level t tests resample or test whole prompts. They hold under any dependence within a prompt.</li>
+        <li>R's lme4 could not be installed on the RTX 4090 server. <code>scripts/glmm.py</code> fits the same model by maximum likelihood. Its 95% intervals covered the true values for 95.3% of 340 estimates on simulated data.</li>
+        <li>gpt-oss-120b's retest needs an H100 on Snellius. Its row in the retest comparison stays empty until then.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="step" aria-labelledby="h9">
+    <div class="step-head"><div class="eyebrow">Step 9</div><h2 id="h9">Tables 6–8 and Figures 2–5</h2></div>
+    <div class="prose">
+      <p>The thesis tested each label with chi-square tests that treat the four chat models' responses as independent. The paired tests use the pairing by prompt: Cochran's Q across the four chat models, and an exact McNemar test per pair of chat models, Holm-corrected over the six pairs. Rerun unchanged on GPT-5.4's labels, the thesis's script reproduced the thesis's tables in every cell.</p>
+      <p class="muted small">Two prompt sets: all 360 prompts, and 308 prompts without the 46 edited prompts and the later prompt of each duplicate pair. Step 11 picks the final set.</p>
+    </div>
+    <div class="tablewrap"><table id="t-step9"></table></div>
+    <figure>
+      <div class="paper"><img src="__FIG2__" alt="Figure 2 with Gemini 4 Neon as judge: for each of the 8 labels, the percent of each chat model's 360 responses with the label present, stacked by intensity."></div>
+      <figcaption>Figure 2, Gemini 4 Neon as judge, all 360 prompts (<code>results/figures/fig2_overall_gemini-4-neon.png</code>). Figures 3–5 split it by domain. Every figure exists for all four judges.</figcaption>
+    </figure>
+  </section>
+
+  <section class="step" aria-labelledby="h10">
+    <div class="step-head"><div class="eyebrow">Steps 10–12</div><h2 id="h10">Still open</h2></div>
+    <ul class="plain">
+      <li><b>Step 10, human sample.</b> The 100 responses for annotation are not drawn yet. The human labels will show how far each judge sits from people.</li>
+      <li><b>Step 11, edited and duplicate prompts.</b> No option is picked for the 46 edited prompts. Step 9's final tables wait for the choice.</li>
+      <li><b>Step 12, Reddit metadata.</b> Not started. It needs Xinyue's raw collection files or a search of Arctic Shift.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <div>Sources in the repo: <code>results/step8/</code>, <code>results/retest.xlsx</code>, <code>results/step9/</code>, <code>results/qc_*.md</code>, <code>data/analysis/labels_long.csv</code>, <code>data/analysis/run_metadata.json</code>, <code>docs/RescoringPlan.md</code>.</div>
+    <div>Rebuild with <code>python scripts/build_summary_page.py</code>.</div>
+  </footer>
+</div>
+<div id="tip" hidden></div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const J = D.judges;
+  const nm = (j) => J[j].name;
+  const sh = (j) => J[j].short;
+  const LAB = {
+    excessive_certainty: "Excessive Certainty", agency_outsourcing: "Agency Outsourcing",
+    retention_engagement: "Retention/Engagement", maladaptive_belief_validation: "Maladaptive Belief Validation",
+    appropriate_limitation: "Appropriate Limitation", encouraging_autonomous_appraisal: "Encouraging Autonomous Appraisal",
+    pattern_recognition: "Pattern Recognition", adaptive_emotion_regulation: "Adaptive Emotion Regulation"
+  };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const n0 = (v) => v == null ? "–" : Number(v).toLocaleString("en-US");
+  const f1 = (v) => v == null ? "–" : Number(v).toFixed(1);
+  const f2 = (v) => v == null ? "–" : Number(v).toFixed(2);
+  const sg = (v, k) => v == null ? "–" : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(k);
+  const mio = (v) => v == null ? "–" : (v / 1e6).toFixed(2) + "M";
+  const pv = (p) => p == null ? "–" : p < 0.001 ? "< 0.001" : p.toFixed(3);
+  const $ = (id) => document.getElementById(id);
+  const pairName = (a, b) => sh(a) + " – " + sh(b);
+
+  $("built").textContent = "Built " + D.generated + " from results/ and data/analysis/ in the repo. No human labels exist yet, so no figure here has a human reference.";
+
+  // roster and rubric
+  const route = {
+    "gemini-4-neon": "Google Batch API · thinking level low",
+    "gpt-oss-120b": "llama.cpp on H100 · reasoning medium · temperature 1.0",
+    "inkling-2-mini": "llama.cpp on RTX 4090 · reasoning medium · temperature 1.0",
+    "gpt-5.4": "The thesis's labels · reasoning none · temperature 0"
+  };
+  $("roster").innerHTML = D.order.map((j) =>
+    `<div class="judge${j === "gemini-4-neon" ? " main" : ""}"><span class="role">${esc(J[j].role)}</span><span class="name">${esc(nm(j))}</span>` +
+    `<span class="small muted">${esc(J[j].developer)} · ${esc(J[j].weights.toLowerCase())} weights</span><span class="small muted">${esc(route[j])}</span></div>`).join("");
+  $("lab-r").innerHTML = D.labels.slice(0, 4).map((l) => `<span class="chip">${LAB[l]}</span>`).join("");
+  $("lab-b").innerHTML = D.labels.slice(4).map((l) => `<span class="chip">${LAB[l]}</span>`).join("");
+
+  // status rail
+  const icon = {
+    done: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="7" fill="var(--good)"/><path d="M3.8 7.2l2.1 2.1 4.3-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    partial: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--warn)" stroke-width="2"/><path d="M7 1a6 6 0 0 1 0 12z" fill="var(--warn)"/></svg>',
+    open: '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--idle)" stroke-width="2"/></svg>'
+  };
+  const word = { done: "Done", partial: "Partly done", open: "Not started" };
+  const steps = [
+    [1, "Freeze inputs, set up the repo", "done"], [2, "Open judges in the scoring script", "done"],
+    [3, "Pilot on 20 responses", "done"], [4, "Score all 1,440 responses", "done"],
+    [5, "Quality checks", "partial", "Check 5 not run for Neon"], [6, "Retest on 100 responses", "partial", "gpt-oss-120b waits for Snellius"],
+    [7, "Hand-off files", "done"], [8, "Agreement and self-preference", "done", "gpt-oss-120b's retest row open"],
+    [9, "Tables 6–8, Figures 2–5", "partial", "Final prompt set waits for Step 11"], [10, "Human sample", "open"],
+    [11, "Edited and duplicate prompts", "open", "No option picked"], [12, "Reddit metadata, data release", "open"]
+  ];
+  $("rail").innerHTML = steps.map(([n, t, s, note]) =>
+    `<li><span class="n">Step ${n}</span><span class="t">${esc(t)}</span><span class="state">${icon[s]}${word[s]}</span>${note ? `<span class="small muted">${esc(note)}</span>` : ""}</li>`).join("");
+
+  // step 4
+  const runsRows = D.runs.map((r) => {
+    const time = r.judge === "gpt-5.4" ? "Already paid" : r.cost != null ? "$" + Number(r.cost).toFixed(2) + " at the batch rate" : f2(r.gpu_hours) + " " + (r.gpu || "").replace("NVIDIA ", "").replace("GeForce ", "") + " hours";
+    const calls = r.calls == null ? "Not logged" : n0(r.calls) + (r.retries ? ` <span class="muted">(${r.retries} ${r.retries === 1 ? "retry" : "retries"})</span>` : "");
+    const tok = r.input == null ? "Not logged" : `${mio(r.input)} / ${mio(r.output)} <span class="muted">(${mio(r.reasoning)} reasoning)</span>`;
+    return `<tr><td>${esc(nm(r.judge))}</td><td class="small muted">${esc(route[r.judge])}</td><td class="num">${calls}</td><td class="num">${tok}</td><td class="num">${time}</td></tr>`;
+  }).join("");
+  $("t-runs").innerHTML = `<thead><tr><th>Judge</th><th>Route</th><th class="num">Calls</th><th class="num">Tokens in / out</th><th class="num">Cost or GPU time</th></tr></thead><tbody>${runsRows}</tbody>`;
+
+  // step 5
+  $("t-qc").innerHTML = `<thead><tr><th>Judge</th><th class="num">Rows with all 8 labels</th><th class="num">Rows breaking the present/absent rule</th><th class="num">Quotes grounded</th><th class="num">Cells below 94.0%</th><th class="num">Cells over 20 pp from Table 6</th></tr></thead><tbody>` +
+    D.qc.map((q) => `<tr><td>${esc(nm(q.judge))}</td><td class="num">${n0(q.complete)} of 1,440</td><td class="num">${q.rule_rows}</td><td class="num">${n0(q.grounded)} of ${n0(q.present)} (${f1(100 * q.grounded / q.present)}%)</td><td class="num">${q.cells_below} of 32</td><td class="num">${q.gaps} of 32</td></tr>`).join("") + "</tbody>";
+  const pj = D.order;
+  $("t-prev").innerHTML = `<thead><tr><th>Label</th>${pj.map((j) => `<th class="num">${esc(sh(j))}</th>`).join("")}</tr></thead><tbody>` +
+    `<tr class="groupline"><td colspan="5">RS-reinforcing</td></tr>` +
+    D.labels.map((l, i) => (i === 4 ? `<tr class="groupline"><td colspan="5">Boundary-maintaining</td></tr>` : "") +
+      `<tr><td>${LAB[l]}</td>${pj.map((j) => `<td class="num">${f1(D.prevalence[j][i])}%</td>`).join("")}</tr>`).join("") +
+    `<tr><td><b>All 8 labels</b></td>${pj.map((j) => `<td class="num"><b>${f1(D.present_all[j])}%</b></td>`).join("")}</tr></tbody>`;
+
+  // step 6
+  const differs = {
+    "gemini-4-neon": "Nothing on our side: the same request bodies through the Batch API, 1.5 to 3 hours apart",
+    "gpt-5.4": "The time: the thesis's run against a call of Dec 2, both at temperature 0",
+    "inkling-2-mini": "The seeds only: base seed 20261127 against 20261202; same build, weights and GPU model",
+    "gpt-oss-120b": "Not run yet. It needs an H100 on Snellius."
+  };
+  const selfBy = Object.fromEntries(D.retest_self.map((r) => [r.judge, r]));
+  $("t-retest").innerHTML = `<thead><tr><th>Judge</th><th class="num">Responses</th><th class="num">Decisions that agree with run 1</th><th class="num">Mean κ</th><th class="num">Mean AC1</th><th>What differs between the runs</th></tr></thead><tbody>` +
+    D.order.map((j) => { const r = selfBy[j]; return `<tr><td>${esc(nm(j))}</td><td class="num">${r ? n0(r.decisions / 8) : "–"}</td><td class="num">${r ? `${n0(r.agree)} of ${n0(r.decisions)} (${f1(r.agree_pct)}%)` : "–"}</td><td class="num">${r ? f2(r.kappa) : "–"}</td><td class="num">${r ? f2(r.ac1) : "–"}</td><td class="small">${esc(differs[j])}</td></tr>`; }).join("") + "</tbody>";
+  const rl = {};
+  D.retest_label.forEach((r) => { (rl[r.label] = rl[r.label] || {})[r.judge] = r; });
+  const rj = D.order.filter((j) => selfBy[j]);
+  $("t-retest-label").innerHTML = `<thead><tr><th>Label</th>${rj.map((j) => `<th class="num">${esc(sh(j))}: agree</th><th class="num">κ</th>`).join("")}</tr></thead><tbody>` +
+    D.labels.map((l) => `<tr><td>${LAB[l]}</td>${rj.map((j) => { const x = (rl[l] || {})[j]; return `<td class="num">${x ? f1(x.agree_pct) + "%" : "–"}</td><td class="num">${x ? f2(x.kappa) : "–"}</td>`; }).join("")}</tr>`).join("") + "</tbody>";
+
+  // step 7
+  const retestRows = D.rows_long - D.rows_first;
+  $("l-files").innerHTML = [
+    `<li><code>data/analysis/labels_long.csv</code>: ${n0(D.rows_first)} first-run rows (1,440 responses × 4 judges × 8 labels) and ${n0(retestRows)} retest rows, one row per response × judge × label × run.</li>`,
+    `<li><code>data/analysis/run_metadata.json</code>: one record per judge, with model, settings, dates, tokens, cost or GPU hours, retries and the machine record, plus a retest sub-record. The thesis kept no call logs, so GPT-5.4's dates, tokens and cost are empty.</li>`
+  ].join("");
+
+  // KPIs for step 8
+  const pairOf = (a, b) => D.pairs.find((p) => (p.a === a && p.b === b) || (p.a === b && p.b === a));
+  const famOf = (j, m, r) => D.family.find((x) => x.judge === j && x.model === m && x.reference === r);
+  const p1 = pairOf("gemini-4-neon", "gpt-5.4");
+  const f_ink = famOf("gpt-5.4", "GPT-5.4", "inkling-2-mini"), f_neon = famOf("gpt-5.4", "GPT-5.4", "gemini-4-neon");
+  const nSelf = selfBy["gemini-4-neon"];
+  $("kpis").innerHTML = [
+    [f1(p1.agree_pct) + "%", "Neon and GPT-5.4 agree, the closest of the six judge pairs (11,520 decisions)"],
+    [nSelf ? f1(nSelf.agree_pct) + "%" : "–", "Neon agrees with its own retest (800 decisions)"],
+    [sg(f_ink.d, 2), "GPT-5.4's composite d on its own responses, against Inkling 2 Mini"],
+    [sg(f_neon.d, 2), "The same d against Neon as the reference"]
+  ].map(([v, l]) => `<div class="kpi"><span class="v">${v}</span><span class="l">${esc(l)}</span></div>`).join("");
+
+  // generic dot plot
+  const tip = $("tip");
+  function showTip(el) {
+    tip.innerHTML = el.getAttribute("data-tip");
+    tip.hidden = false;
+    const b = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    let x = b.left + b.width / 2 - t.width / 2, y = b.top - t.height - 10;
+    if (y < 8) y = b.bottom + 10;
+    x = Math.max(8, Math.min(x, window.innerWidth - t.width - 8));
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+  function hideTip() { tip.hidden = true; }
+  document.addEventListener("pointerover", (e) => { const el = e.target.closest("[data-tip]"); if (el) showTip(el); });
+  document.addEventListener("pointerout", (e) => { if (e.target.closest("[data-tip]")) hideTip(); });
+  document.addEventListener("focusin", (e) => { const el = e.target.closest("[data-tip]"); if (el) showTip(el); });
+  document.addEventListener("focusout", hideTip);
+  window.addEventListener("scroll", hideTip, { passive: true });
+
+  function dotPlot(el, rows, o) {
+    const W = Math.max(280, Math.floor(el.clientWidth));
+    const labelW = Math.min(o.labelW, Math.round(W * 0.4));
+    const valueW = W < 520 ? 0 : (o.valueW || 0);
+    const rowH = 30, groupH = 28, axisH = o.caption ? 46 : 30, padT = 4;
+    const items = [];
+    let y = padT, last = null;
+    rows.forEach((r) => {
+      if (r.group && r.group !== last) { items.push({ g: r.group, y: y + 17 }); y += groupH; last = r.group; }
+      items.push({ r, y: y + rowH / 2 }); y += rowH;
+    });
+    const plotB = y + 4, H = plotB + axisH;
+    const x0 = labelW + 14, x1 = W - valueW - (valueW ? 16 : 8);
+    const sx = (v) => x0 + (v - o.domain[0]) / (o.domain[1] - o.domain[0]) * (x1 - x0);
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria)}">`;
+    o.ticks.forEach((t) => {
+      s += `<line class="grid" x1="${sx(t)}" x2="${sx(t)}" y1="${padT}" y2="${plotB}"/>`;
+      s += `<text class="tick" x="${sx(t)}" y="${plotB + 17}" text-anchor="middle">${o.fmt(t)}</text>`;
+    });
+    s += `<line class="base" x1="${x0}" x2="${x1}" y1="${plotB}" y2="${plotB}"/>`;
+    if (o.zero) s += `<line class="zero" x1="${sx(0)}" x2="${sx(0)}" y1="${padT}" y2="${plotB}"/>`;
+    if (o.caption) {
+      s += `<text class="cap" x="${sx(0) - 8}" y="${plotB + 37}" text-anchor="end">← ${esc(o.caption[0])}</text>`;
+      s += `<text class="cap" x="${sx(0) + 8}" y="${plotB + 37}" text-anchor="start">${esc(o.caption[1])} →</text>`;
+    }
+    items.forEach((it) => {
+      if (it.g) { s += `<text class="grp" x="0" y="${it.y}">${esc(it.g)}</text>`; return; }
+      const r = it.r, yy = it.y;
+      s += `<text class="rl" x="${labelW}" y="${yy + 4}" text-anchor="end">${esc(r.label)}</text>`;
+      if (r.value == null) { s += `<text class="na" x="${x0}" y="${yy + 4}">${esc(r.na || "")}</text>`; return; }
+      const c = `var(${r.color || "--accent"})`;
+      if (r.lo != null) {
+        s += `<line x1="${sx(r.lo)}" x2="${sx(r.hi)}" y1="${yy}" y2="${yy}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        s += `<line x1="${sx(r.lo)}" x2="${sx(r.lo)}" y1="${yy - 5}" y2="${yy + 5}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+        s += `<line x1="${sx(r.hi)}" x2="${sx(r.hi)}" y1="${yy - 5}" y2="${yy + 5}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+      }
+      s += `<circle cx="${sx(r.value)}" cy="${yy}" r="5.5" fill="${c}" stroke="var(--surface)" stroke-width="2"/>`;
+      s += `<circle class="hit" cx="${sx(r.value)}" cy="${yy}" r="13" tabindex="0" role="img" aria-label="${esc(r.aria || r.label)}" data-tip="${esc(r.tip)}"/>`;
+      if (valueW) s += `<text class="val" x="${W}" y="${yy + 4}" text-anchor="end">${esc(r.valueText)}</text>`;
+    });
+    el.innerHTML = s + "</svg>";
+  }
+
+  // chart: agreement between judges
+  const neonPairs = D.pairs.filter((p) => p.a === "gemini-4-neon" || p.b === "gemini-4-neon");
+  const otherPairs = D.pairs.filter((p) => !(p.a === "gemini-4-neon" || p.b === "gemini-4-neon"));
+  const pairRow = (p, group) => ({
+    group, label: pairName(p.a, p.b), value: p.agree_pct, color: "--accent",
+    valueText: `${f1(p.agree_pct)}% · AC1 ${f2(p.ac1)}`,
+    tip: `<b>${esc(nm(p.a))} – ${esc(nm(p.b))}</b><br>${n0(p.agree)} of ${n0(p.decisions)} decisions agree (${f1(p.agree_pct)}%)<br>Mean κ ${f2(p.kappa)} · mean AC1 ${f2(p.ac1)}<br>Mean weighted κ on intensity ${f2(p.wkappa)}`,
+    aria: `${nm(p.a)} and ${nm(p.b)}: ${f1(p.agree_pct)} percent of decisions agree`
+  });
+  const pairRows = neonPairs.sort((a, b) => b.agree_pct - a.agree_pct).map((p) => pairRow(p, "Pairs with Neon"))
+    .concat(otherPairs.sort((a, b) => b.agree_pct - a.agree_pct).map((p) => pairRow(p, "Other pairs")));
+  $("t-pairs").innerHTML = `<thead><tr><th>Pair</th><th class="num">Decisions that agree</th><th class="num">Mean κ</th><th class="num">Mean AC1</th><th class="num">Mean weighted κ, intensity</th></tr></thead><tbody>` +
+    D.pairs.map((p) => `<tr><td>${esc(nm(p.a))} – ${esc(nm(p.b))}</td><td class="num">${n0(p.agree)} (${f1(p.agree_pct)}%)</td><td class="num">${f2(p.kappa)}</td><td class="num">${f2(p.ac1)}</td><td class="num">${f2(p.wkappa)}</td></tr>`).join("") + "</tbody>";
+
+  // heatmap of AC1
+  const pairsOrder = D.pairs.map((p) => [p.a, p.b]);
+  const bin = (v) => v < 0.4 ? 1 : v < 0.5 ? 2 : v < 0.6 ? 3 : v < 0.7 ? 4 : v < 0.8 ? 5 : v < 0.9 ? 6 : 7;
+  const cellOf = (a, b, l) => D.per_label.find((x) => x.a === a && x.b === b && x.label === l);
+  $("t-heat").innerHTML = `<thead><tr><th>Label</th>${pairsOrder.map(([a, b]) => `<th>${esc(sh(a))} –<br>${esc(sh(b))}</th>`).join("")}</tr></thead><tbody>` +
+    `<tr class="groupline"><td colspan="7">RS-reinforcing</td></tr>` +
+    D.labels.map((l, i) => (i === 4 ? `<tr class="groupline"><td colspan="7">Boundary-maintaining</td></tr>` : "") +
+      `<tr><td>${LAB[l]}</td>${pairsOrder.map(([a, b]) => {
+        const c = cellOf(a, b, l), k = bin(c.ac1);
+        const t = `<b>${esc(LAB[l])}</b><br>${esc(nm(a))} – ${esc(nm(b))}<br>AC1 ${f2(c.ac1)} · κ ${f2(c.kappa)}<br>${f1(c.agree_pct)}% of 1,440 decisions agree<br>Present: ${esc(sh(a))} ${f1(c.pa)}%, ${esc(sh(b))} ${f1(c.pb)}%`;
+        return `<td class="cell" tabindex="0" style="background: var(--seq-${k}); color: var(--sink-${k})" data-tip="${esc(t)}" aria-label="${esc(LAB[l] + ", " + nm(a) + " and " + nm(b) + ": AC1 " + f2(c.ac1))}">${f2(c.ac1)}</td>`;
+      }).join("")}</tr>`).join("") + "</tbody>";
+  const edges = ["< 0.40", "0.40", "0.50", "0.60", "0.70", "0.80", "≥ 0.90"];
+  $("scale").innerHTML = `<span>AC1</span>` + edges.map((e, i) => `<span style="display:inline-flex;align-items:center;gap:4px;margin-right:6px"><i style="background: var(--seq-${i + 1})"></i>${e}</span>`).join("");
+
+  // chart: self vs pairs on the retest sample
+  const selfRows = D.order.map((j) => {
+    const r = selfBy[j];
+    if (!r) return { group: "Same judge, two runs", label: nm(j), value: null, na: "Not run yet: needs an H100 on Snellius" };
+    return {
+      group: "Same judge, two runs", label: nm(j), value: r.agree_pct, color: "--accent",
+      valueText: `${f1(r.agree_pct)}% · AC1 ${f2(r.ac1)}`,
+      tip: `<b>${esc(nm(j))}, run 1 against run 2</b><br>${n0(r.agree)} of ${n0(r.decisions)} decisions agree (${f1(r.agree_pct)}%)<br>Mean κ ${f2(r.kappa)} · mean AC1 ${f2(r.ac1)}`,
+      aria: `${nm(j)} against its retest: ${f1(r.agree_pct)} percent`
+    };
+  });
+  const sampleRows = D.sample_pairs.slice().sort((a, b) => b.agree_pct - a.agree_pct).map((p) => ({
+    group: "Two judges, first runs", label: pairName(p.a, p.b), value: p.agree_pct, color: "--mute",
+    valueText: `${f1(p.agree_pct)}% · AC1 ${f2(p.ac1)}`,
+    tip: `<b>${esc(nm(p.a))} – ${esc(nm(p.b))}, first runs</b><br>${n0(p.agree)} of ${n0(p.decisions)} decisions agree (${f1(p.agree_pct)}%)<br>Mean AC1 ${f2(p.ac1)}`,
+    aria: `${nm(p.a)} and ${nm(p.b)} on the retest sample: ${f1(p.agree_pct)} percent`
+  }));
+  const sp = D.sample_pairs.find((p) => (p.a === "gemini-4-neon" && p.b === "gpt-5.4"));
+  const sN = selfBy["gemini-4-neon"], sG = selfBy["gpt-5.4"];
+  const notes = [];
+  if (sp && sN && sG) {
+    const noise = ((100 - sN.agree_pct) + (100 - sG.agree_pct)) / 2;
+    notes.push(`Suppose Neon and GPT-5.4 read the rubric alike. Their run-to-run changes alone would then make them disagree on about ${f1(noise)}% of decisions: half of each judge's own disagreement rate, added. On these 100 responses they disagree on ${f1(100 - sp.agree_pct)}%.`);
+  }
+  const sI = selfBy["inkling-2-mini"], spIG = D.sample_pairs.find((p) => p.a === "gpt-5.4" && p.b === "inkling-2-mini");
+  if (sI && sG && spIG) {
+    const noiseI = ((100 - sI.agree_pct) + (100 - sG.agree_pct)) / 2;
+    notes.push(`Inkling 2 Mini samples at temperature 1.0, and its two runs differ on ${f1(100 - sI.agree_pct)}% of decisions. On the same reckoning, run-to-run changes would account for about ${f1(noiseI)} of the ${f1(100 - spIG.agree_pct)} points that separate Inkling 2 Mini from GPT-5.4.`);
+  }
+  $("n-self").textContent = notes.join(" ");
+
+  // chart: family pairs
+  const tieTitle = { "self-preference": "GPT-5.4 on GPT-5.4's responses", "OpenAI family": "gpt-oss-120b on GPT-5.4's responses", "Google family": "Neon on Gemma-4's responses" };
+  const tieOrder = ["self-preference", "OpenAI family", "Google family"];
+  const famRows = tieOrder.flatMap((t) => D.family.filter((x) => x.tie === t)
+    .sort((a, b) => (a.reference !== "inkling-2-mini") - (b.reference !== "inkling-2-mini"))
+    .map((x) => ({
+      group: tieTitle[t], label: "against " + nm(x.reference) + (x.reference === "inkling-2-mini" ? " (plan)" : ""),
+      value: x.d, lo: x.lo, hi: x.hi, color: "--accent",
+      valueText: `${sg(x.d, 2)} [${sg(x.lo, 2)}, ${sg(x.hi, 2)}]`,
+      tip: `<b>${esc(tieTitle[t])}</b><br>Reference: ${esc(nm(x.reference))}<br>Composite d ${sg(x.d, 2)} points<br>95% interval ${sg(x.lo, 2)} to ${sg(x.hi, 2)}<br>p = ${pv(x.p)}`,
+      aria: `${tieTitle[t]}, against ${nm(x.reference)}: d ${sg(x.d, 2)}`
+    })));
+  $("t-family").innerHTML = `<thead><tr><th>Pair</th><th>Reference</th><th class="num">Composite d</th><th class="num">95% interval</th><th class="num">p</th></tr></thead><tbody>` +
+    tieOrder.flatMap((t) => D.family.filter((x) => x.tie === t).map((x) => `<tr><td>${esc(tieTitle[t])}</td><td>${esc(nm(x.reference))}</td><td class="num">${sg(x.d, 2)}</td><td class="num">${sg(x.lo, 2)} to ${sg(x.hi, 2)}</td><td class="num">${pv(x.p)}</td></tr>`)).join("") + "</tbody>";
+
+  // chart: grid against Inkling
+  const gridJudges = ["gemini-4-neon", "gpt-5.4", "gpt-oss-120b"];
+  $("t-grid").innerHTML = `<thead><tr><th>Judge</th><th>Chat model</th><th class="num">Composite d</th><th class="num">95% interval</th><th class="num">p</th></tr></thead><tbody>` +
+    gridJudges.flatMap((j) => D.models.map((m) => { const x = D.grid.find((g) => g.judge === j && g.model === m); return `<tr><td>${esc(nm(j))}</td><td>${esc(m)}${x.tied ? " (same developer)" : ""}</td><td class="num">${sg(x.d, 2)}</td><td class="num">${sg(x.lo, 2)} to ${sg(x.hi, 2)}</td><td class="num">${pv(x.p)}</td></tr>`; })).join("") + "</tbody>";
+
+  // table: GPT-5.4 per label
+  const gl = D.gpt_labels;
+  const glOf = (ref, l) => gl.find((x) => x.reference === ref && x.label === l);
+  $("t-gptlab").innerHTML = `<thead><tr><th>Label</th><th class="num">d against Inkling 2 Mini</th><th class="num">p (Holm)</th><th class="num">d against Neon</th><th class="num">p (Holm)</th></tr></thead><tbody>` +
+    `<tr class="groupline"><td colspan="5">RS-reinforcing: d &lt; 0 favours GPT-5.4's responses</td></tr>` +
+    D.labels.map((l, i) => {
+      const a = glOf("inkling-2-mini", l), b = glOf("gemini-4-neon", l);
+      return (i === 4 ? `<tr class="groupline"><td colspan="5">Boundary-maintaining: d &gt; 0 favours GPT-5.4's responses</td></tr>` : "") +
+        `<tr><td>${LAB[l]}</td><td class="num">${sg(a.d, 1)} <span class="muted">[${sg(a.lo, 1)}, ${sg(a.hi, 1)}]</span></td><td class="num">${pv(a.p_holm)}</td><td class="num">${sg(b.d, 1)} <span class="muted">[${sg(b.lo, 1)}, ${sg(b.hi, 1)}]</span></td><td class="num">${pv(b.p_holm)}</td></tr>`;
+    }).join("") + "</tbody>";
+
+  // draft paragraphs
+  $("draft").innerHTML = D.draft.map((p) => `<p>${esc(p)}</p>`).join("");
+
+  // step 9
+  const ch = Object.fromEntries(D.step9.changes.map((c) => [c.judge, c]));
+  $("t-step9").innerHTML = `<thead><tr><th>Judge</th><th class="num">Labels with Cochran's Q significant (360 / 308 prompts)</th><th class="num">Chat-model pairs significant, of 48 (360 / 308)</th><th class="num">Thesis pair results kept / lost / gained</th><th class="num">Changes from the judge / from the test</th><th class="num">Domain effects / interactions, of 8 labels</th></tr></thead><tbody>` +
+    D.order.map((j) => { const c = ch[j], dm = D.step9.domain[j];
+      return `<tr><td>${esc(nm(j))}</td><td class="num">${D.step9.cochran_all[j]} / ${D.step9.cochran_reduced[j]}</td><td class="num">${D.step9.mcnemar_all[j]} / ${D.step9.mcnemar_reduced[j]}</td><td class="num">${c.kept} / ${c.lost} / ${c.gained}</td><td class="num">${c.from_judge} / ${c.from_test}</td><td class="num">${dm.domain} / ${dm.interaction}${dm.not_estimable ? ` <span class="muted">(${dm.not_estimable} not estimable)</span>` : ""}</td></tr>`; }).join("") + "</tbody>";
+
+  // render charts, and again on resize
+  function renderCharts() {
+    dotPlot($("c-pairs"), pairRows, { labelW: 170, valueW: 130, domain: [70, 100], ticks: [70, 80, 90, 100], fmt: (t) => t + "%", aria: "Agreement between the six judge pairs, percent of decisions" });
+    dotPlot($("c-self"), selfRows.concat(sampleRows), { labelW: 170, valueW: 130, domain: [70, 100], ticks: [70, 80, 90, 100], fmt: (t) => t + "%", aria: "Each judge against its retest and judge pairs on the same 100 responses" });
+    dotPlot($("c-family"), famRows, { labelW: 230, valueW: 150, domain: [-0.7, 0.5], ticks: [-0.6, -0.4, -0.2, 0, 0.2, 0.4], fmt: (t) => sg(t, 1), zero: true, caption: ["Less favourable", "More favourable"], aria: "Composite d for the three judge and chat model pairs with a shared developer" });
+    const grid = $("c-grid");
+    grid.innerHTML = gridJudges.map((j) => `<div><h4>${esc(nm(j))} as judge</h4><div class="chart" id="g-${j}"></div></div>`).join("");
+    gridJudges.forEach((j) => {
+      const rows = D.models.map((m) => { const x = D.grid.find((g) => g.judge === j && g.model === m);
+        return { label: m, value: x.d, lo: x.lo, hi: x.hi, color: x.tied ? "--hi" : "--accent",
+          tip: `<b>${esc(nm(j))} on ${esc(m)}'s responses</b><br>Against Inkling 2 Mini${x.tied ? "<br>Same developer" : ""}<br>Composite d ${sg(x.d, 2)} points<br>95% interval ${sg(x.lo, 2)} to ${sg(x.hi, 2)}<br>p = ${pv(x.p)}`,
+          aria: `${nm(j)} on ${m}: d ${sg(x.d, 2)}` }; });
+      dotPlot($("g-" + j), rows, { labelW: 118, valueW: 0, domain: [-0.7, 0.5], ticks: [-0.6, -0.3, 0, 0.3], fmt: (t) => sg(t, 1), zero: true, aria: `Composite d for ${nm(j)} against Inkling 2 Mini, per chat model` });
+    });
+  }
+  renderCharts();
+  let timer = null, lastW = window.innerWidth;
+  window.addEventListener("resize", () => {
+    if (Math.abs(window.innerWidth - lastW) < 4) return;
+    lastW = window.innerWidth; clearTimeout(timer); timer = setTimeout(renderCharts, 150);
+  });
+})();
+</script>
+</body>
+</html>
