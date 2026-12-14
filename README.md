@@ -1,9 +1,5 @@
 # ReassuranceSeeking
 
-A BSc thesis, "Dynamics of Reassurance-Seeking in Human–LLM Interaction" (Xinyue Wang, LIACS, 2026), sent 360 reassurance-seeking prompts to four chat models. GPT-5.4 then labelled the 1,440 responses. This repo labels the same responses with three more judges. It measures how far the judges agree and reruns the thesis's statistical tests under each judge. Three annotators label 100 of the responses to check the main judge.
-
-[docs/RescoringPlan.md](docs/RescoringPlan.md) is the plan, with each step's status and findings. [docs/TIMELINE.md](docs/TIMELINE.md) holds the deadlines.
-
 ## Study design
 
 - **Prompts.** 360 prompts drawn from Reddit posts that seek reassurance, 120 in each of three domains: General Threat, Decision Making and Social/Self-worth.
