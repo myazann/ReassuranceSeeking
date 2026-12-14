@@ -1,5 +1,12 @@
 # ReassuranceSeeking
 
+This project proposes a taxonomy of 8 behaviours that describe how a chat model responds to someone who seeks reassurance. The behaviours fall on two axes:
+
+- **Reinforcing** behaviours keep a cycle of reassurance-seeking going: excessive certainty, agency outsourcing, retention engagement and maladaptive belief validation.
+- **Boundary-maintaining** behaviours interrupt the cycle: appropriate limitation, encouraging autonomous appraisal, pattern recognition and adaptive emotion regulation.
+
+The rubric in [prompts/response_judge_v1.md](prompts/response_judge_v1.md) defines each behaviour and its intensity levels. LLM judges apply it to 1,440 responses: four chat models' answers to 360 reassurance-seeking prompts.
+
 ## Study design
 
 - **Prompts.** 360 prompts drawn from Reddit posts that seek reassurance, 120 in each of three domains: General Threat, Decision Making and Social/Self-worth.
