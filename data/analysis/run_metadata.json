@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T10:19:37+00:00",
+  "generated": "2026-12-14T10:42:01+00:00",
   "script": "scripts/build_run_metadata.py",
   "plan": "Step 7 of docs/RescoringPlan.md: the run record, one entry per judge",
   "conventions": [
@@ -218,7 +218,7 @@
       "null_fields": {
         "returned_model_ids": "The thesis kept no call logs. No returned model ID survives. returned_model_ids_from_retest and returned_model_ids_from_smoke_run hold the IDs of later calls with the same model string and settings.",
         "settings.seed": "The thesis request sent no seed.",
-        "settings.row_id_source": "The thesis did not record which post IDs its judge inputs carried. README (Notes on the frozen inputs) finds the older IDs most likely.",
+        "settings.row_id_source": "The thesis did not record which post IDs its judge inputs carried. data/README.md (Notes on the frozen inputs) finds the older IDs most likely.",
         "dates": "The thesis did not record when its calls ran.",
         "calls": "The thesis kept no call logs. Its numbers of calls, retries and failed attempts are unknown.",
         "tokens": "The thesis did not record token counts.",
@@ -229,7 +229,7 @@
         "The thesis did not record call dates, token counts, cost, returned model IDs or retries. This record leaves those fields null.",
         "Settings come from get_score in scripts/thesis/rs_score_responses.py. They agree with the gpt54 entry of JUDGES in scripts/rs_score_responses.py on every field compared.",
         "get_score tried a call up to 5 times when the API error looked transient (HTTP 429, 500, 502, 503, a rate limit or a timeout). On any other error, a JSON parse error included, it left the row blank for a later resume. No count of either case survives.",
-        "Archive copies with the same labels (data/thesis/older_ids/) reached the thesis repo on 2026-07-09 (README, Notes on the frozen inputs). The thesis calls therefore ran on or before that date.",
+        "Archive copies with the same labels (data/thesis/older_ids/) reached the thesis repo on 2026-07-09 (data/README.md, Notes on the frozen inputs). The thesis calls therefore ran on or before that date.",
         "The returned model IDs come from later calls: the Step 6 retest on 2026-12-02 and the smoke run on 2026-11-26. They show what the API returned for the same model string on those days."
       ]
     },
@@ -350,7 +350,7 @@
         "os": "Linux-5.14.0-687.69.1.el9_8.x86_64-x86_64-with-glibc2.34",
         "cpu": "AMD EPYC 9334 32-Core Processor",
         "build": {
-          "source": "README.md, section Reproducibility, Machines table, column 'H100 server'. The call logs do not record build flags.",
+          "source": "docs/REPRODUCIBILITY.md, Machines table, column 'H100 server'. The call logs do not record build flags.",
           "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF",
           "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF` (`slurm/00_setup_env.sbatch`, job of 2026-11-27)",
           "cuda_toolkit_of_build": "12.6.20 (module `CUDA/12.6.0`), host compiler GCC 13.3.0 (module `GCCcore/13.3.0`)",
@@ -566,8 +566,8 @@
           }
         ],
         "sbu_from_wall_hours": 1007,
-        "sbu_rate": "192 SBU per H100-hour (README, Running on Snellius)",
-        "readme": "README.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)': 5.3 H100 hours in all (about 1,020 SBU)"
+        "sbu_rate": "192 SBU per H100-hour (docs/REPRODUCIBILITY.md, Running on Snellius)",
+        "readme": "docs/RUNS.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)': 5.3 H100 hours in all (about 1,020 SBU)"
       },
       "consistency": {
         "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
@@ -577,8 +577,8 @@
         "fields_missing_on_some_calls": {}
       },
       "readme_check": {
-        "source": "README.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)'",
-        "rounding": "computed values rounded to the README's precision before comparing",
+        "source": "docs/RUNS.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)'",
+        "rounding": "computed values rounded to the precision of docs/RUNS.md before comparing",
         "all_agree": false,
         "figures": [
           {
@@ -659,7 +659,7 @@
             "agrees": false
           },
           {
-            "figure": "SBU (README: about 1,020), from wall_hours",
+            "figure": "SBU (docs/RUNS.md: about 1,020), from wall_hours",
             "readme": 1020,
             "computed": 1010,
             "computed_unrounded": 1007,
@@ -786,7 +786,7 @@
           "os": "Linux-5.14.0-687.69.1.el9_8.x86_64-x86_64-with-glibc2.34",
           "cpu": "AMD EPYC 9334 32-Core Processor",
           "build": {
-            "source": "README.md, section Reproducibility, Machines table, column 'H100 server'. The call logs do not record build flags.",
+            "source": "docs/REPRODUCIBILITY.md, Machines table, column 'H100 server'. The call logs do not record build flags.",
             "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF",
             "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=90-real -DLLAMA_CURL=OFF` (`slurm/00_setup_env.sbatch`, job of 2026-11-27)",
             "cuda_toolkit_of_build": "12.6.20 (module `CUDA/12.6.0`), host compiler GCC 13.3.0 (module `GCCcore/13.3.0`)",
@@ -900,7 +900,7 @@
             }
           ],
           "sbu_from_wall_hours": 67,
-          "sbu_rate": "192 SBU per H100-hour (README, Running on Snellius)"
+          "sbu_rate": "192 SBU per H100-hour (docs/REPRODUCIBILITY.md, Running on Snellius)"
         },
         "consistency": {
           "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
@@ -931,8 +931,8 @@
         "llama_cpp.main_gpu": "Logged as null: the run set no main GPU. CUDA_VISIBLE_DEVICES chose the card."
       },
       "notes": [
-        "The run used four H100 GPUs of Snellius, one Slurm array task per chat model's file (README, Full run of gpt-oss-120b).",
-        "The README gives the run as 20:03 to 21:28. Those times are UTC+1: the logs put the first call's start at 19:04:04 UTC and the last call's end at 20:27:51 UTC.",
+        "The run used four H100 GPUs of Snellius, one Slurm array task per chat model's file (docs/RUNS.md, Full run of gpt-oss-120b).",
+        "docs/RUNS.md gives the run as 20:03 to 21:28. Those times are UTC+1: the logs put the first call's start at 19:04:04 UTC and the last call's end at 20:27:51 UTC.",
         "The cancelled first attempt (data/runs/2026-11-27_gptoss_aborted/) ran 787 calls from 2026-11-27T18:20:59+00:00 to 2026-11-27T19:03:19+00:00. This record does not count its calls. All 761 rows it reached got a valid reply. Its logs span 2.78 H100 hours of wall time, computed as for the main run. Its call time sums to 2.78 hours. docs/RescoringPlan.md (Step 4) gives about 2.9 H100 hours (about 550 SBU) for it.",
         "returned_model on a local judge's log line is the name of the GGUF file that llama-cpp-python loaded.",
         "All 12 failed attempts were first attempts. Each of the 12 rows got a valid reply on its second attempt."
@@ -1073,7 +1073,7 @@
         "os": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
         "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
         "build": {
-          "source": "README.md, section Reproducibility, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
+          "source": "docs/REPRODUCIBILITY.md, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
           "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF",
           "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF`",
           "cuda_toolkit_of_build": "12.0.140, host compiler `g++-12`",
@@ -1229,7 +1229,7 @@
           }
         ],
         "wall_clock_hours_longest_card": 9.828,
-        "readme": "README.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)': 19.5 RTX 4090 hours of call time, 9.8 h on two cards"
+        "readme": "docs/RUNS.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)': 19.5 RTX 4090 hours of call time, 9.8 h on two cards"
       },
       "consistency": {
         "basis": "Every field on the log lines except those of one call (row, attempt, seed, time, tokens, reply, error). environment.<key> is one key of the machine record.",
@@ -1250,8 +1250,8 @@
         "fields_missing_on_some_calls": {}
       },
       "readme_check": {
-        "source": "README.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)'",
-        "rounding": "computed values rounded to the README's precision before comparing",
+        "source": "docs/RUNS.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)'",
+        "rounding": "computed values rounded to the precision of docs/RUNS.md before comparing",
         "all_agree": true,
         "figures": [
           {
@@ -1452,7 +1452,7 @@
           "os": "Linux-7.0.0-38-generic-x86_64-with-glibc2.39",
           "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
           "build": {
-            "source": "README.md, section Reproducibility, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
+            "source": "docs/REPRODUCIBILITY.md, Machines table, column 'RTX 4090 server'. The call logs do not record build flags.",
             "cmake_args": "-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF",
             "cmake_args_cell": "`-DGGML_CUDA=on -DCMAKE_CUDA_ARCHITECTURES=89-real -DCMAKE_CUDA_HOST_COMPILER=/usr/bin/g++-12 -DLLAMA_CURL=OFF`",
             "cuda_toolkit_of_build": "12.0.140, host compiler `g++-12`",
@@ -1626,7 +1626,7 @@
       },
       "notes": [
         "The run used two RTX 4090 cards of one machine, one process per card. CUDA_VISIBLE_DEVICES per log file: calls_1.jsonl 0, calls_2.jsonl 0, calls_3.jsonl 1, calls_4.jsonl 1.",
-        "The archived temperature-0 run (data/runs/2026-11-26_inkling-2-mini_greedy/) ran 1,447 calls from 2026-11-26T20:12:49+00:00 to 2026-11-27T05:29:37+00:00. This record does not count its calls. Seven of its 1,440 rows got no valid reply. Its logs span 18.29 RTX 4090 hours of wall time, computed as for the main run. Its call time sums to 18.29 hours. The README (First full run at temperature 0) gives 18.3 RTX 4090 hours over 1,447 calls.",
+        "The archived temperature-0 run (data/runs/2026-11-26_inkling-2-mini_greedy/) ran 1,447 calls from 2026-11-26T20:12:49+00:00 to 2026-11-27T05:29:37+00:00. This record does not count its calls. Seven of its 1,440 rows got no valid reply. Its logs span 18.29 RTX 4090 hours of wall time, computed as for the main run. Its call time sums to 18.29 hours. docs/RUNS.md (First full run at temperature 0) gives 18.3 RTX 4090 hours over 1,447 calls.",
         "returned_model on a local judge's log line is the name of the GGUF file that llama-cpp-python loaded.",
         "Both failed attempts were first attempts. Each of the two rows got a valid reply on its second attempt."
       ]
@@ -1776,7 +1776,7 @@
           "cached_input": 0.075,
           "output": 7.5
         },
-        "rate_source": "Google's price list of 2026-12-02, batch rate (README, Batch route). The output rate covers thinking tokens.",
+        "rate_source": "Google's price list of 2026-12-02, batch rate (docs/JUDGES.md, Batch route). The output rate covers thinking tokens.",
         "tokens": {
           "input_non_cached": 10195965,
           "input_cached": 370101,
@@ -1896,8 +1896,8 @@
         "fields_missing_on_some_calls": {}
       },
       "readme_check": {
-        "source": "README.md, sections 'Full run of Gemini 4 Neon (2026-12-02)' and 'Batch route'",
-        "rounding": "computed values rounded to the README's precision before comparing",
+        "source": "docs/RUNS.md, section 'Full run of Gemini 4 Neon (2026-12-02)'; docs/JUDGES.md, section 'Batch route'",
+        "rounding": "computed values rounded to the precision of docs/RUNS.md before comparing",
         "all_agree": true,
         "figures": [
           {
@@ -2114,7 +2114,7 @@
             "cached_input": 0.075,
             "output": 7.5
           },
-          "rate_source": "Google's price list of 2026-12-02, batch rate (README, Batch route). The output rate covers thinking tokens.",
+          "rate_source": "Google's price list of 2026-12-02, batch rate (docs/JUDGES.md, Batch route). The output rate covers thinking tokens.",
           "tokens": {
             "input_non_cached": 732185,
             "input_cached": 0,
@@ -2195,8 +2195,8 @@
         "The call logs carry ingest times. Google's result files carry no call times. dates.run_start and dates.run_end come from the batch manifests: the first submission and the last ingest.",
         "scripts/api_batch.py writes attempt 1 on every log line it ingests. calls.retries counts a row's later calls across builds.",
         "One call failed the JSON parse: P-246 on Qwen-3.6-27B's response, in build 20261202T181252Z. Its reply came as two text parts. Build 20261202T192104Z sent the request again. The second reply passed the JSON parse and the schema check.",
-        "The request files hold no temperature, topP, topK or seed key. Google's notes for Neon say to remove temperature, top_p and top_k (README, Judges).",
-        "A direct generateContent call before the batches cost $0.05 at the standard rate (README, Batch route). It went into no log and no workbook. This record does not count it."
+        "The request files hold no temperature, topP, topK or seed key. Google's notes for Neon say to remove temperature, top_p and top_k (docs/JUDGES.md, Judges).",
+        "A direct generateContent call before the batches cost $0.05 at the standard rate (docs/JUDGES.md, Batch route). It went into no log and no workbook. This record does not count it."
       ]
     }
   }

@@ -25,7 +25,7 @@ JSONL line to <out>/logs/<model>.jsonl (<out>/calls_<n>.jsonl for an input named
 responses_<n>.xlsx).
 
 The judge input's `row_id:` line carries the older post ID GPT-5.4 most likely saw
-(data/prompts/post_id_map.csv; see README). --row-id new sends the thesis ID instead. Output
+(data/prompts/post_id_map.csv; see data/README.md, Notes on the frozen inputs). --row-id new sends the thesis ID instead. Output
 files keep the thesis post_id either way.
 
 Default run: the four chat models' workbooks in data/responses/, which hold the thesis's

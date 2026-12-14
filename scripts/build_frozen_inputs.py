@@ -212,7 +212,7 @@ def main() -> None:
     text = "".join(f"{h}  {rel}\n" for rel, h in sums)
     print(f"\nChecksums\n  {put(SUMS_PATH, text.encode(), args.force):5}  {SUMS_PATH}  ({len(sums)} files)")
 
-    print("\nFor the README:")
+    print("\nFor README.md (prompt) and data/README.md (labels):")
     for rel, h in sums:
         if rel.startswith("data/thesis/gpt54_labels/") or rel == PROMPT_PATH:
             print(f"  {h}  {rel}")

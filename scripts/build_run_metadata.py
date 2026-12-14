@@ -15,13 +15,13 @@ One record per judge, in the order of scripts/build_labels_long.py:
 Every figure a call log holds is computed from the log. For each run-level field (model,
 settings, weights, build, machine) the script checks that all calls agree. A field that
 differs between calls keeps its distinct values with their call counts. Build flags are not
-in the logs; they come from the Machines table of README.md (section Reproducibility).
+in the logs; they come from the Machines table of docs/REPRODUCIBILITY.md.
 
 Each judge also gets a `retest` record for Step 6, built the same way from
 data/runs/2026-12-02_retest/judgments/<judge>/. A retest that has not run yet, or is still
 running, gets the calls found so far.
 
-The README's figures for the main runs (calls, tokens, cost, hours) are checked against the
+The figures of docs/RUNS.md for the main runs (calls, tokens, cost, hours) are checked against the
 computed ones. `readme_check` lists each pair, and the summary prints the pairs that differ.
 
 The script calls no API and writes only data/analysis/run_metadata.json.
@@ -51,7 +51,7 @@ import rs_score_responses as R  # noqa: E402
 import draw_retest_sample as D  # noqa: E402
 
 OUT = L.ANALYSIS / "run_metadata.json"
-README = L.REPO / "README.md"
+MACHINES_DOC = L.REPO / "docs" / "REPRODUCIBILITY.md"
 THESIS_SCRIPT = L.REPO / "scripts" / "thesis" / "rs_score_responses.py"
 
 # Keys in rs_score_responses.JUDGES, in the order of build_labels_long.py.
@@ -71,10 +71,10 @@ RETEST = D.OUT                   # Step 6: data/runs/2026-12-02_retest/
 RETEST_SEED_BASE = 20261202      # --seed of the open judges' second run
 NEON_JOB = "judge-gemini"
 
-# Google's price list of 2026-12-02, batch rate, USD per million tokens (README, Batch route).
+# Google's price list of 2026-12-02, batch rate, USD per million tokens (docs/JUDGES.md, Batch route).
 # The output rate covers thinking tokens.
 NEON_BATCH_USD = {"input": 1.50, "cached_input": 0.075, "output": 7.50}
-SBU_PER_H100_HOUR = 192          # Snellius gpu_h100 (README, Running on Snellius)
+SBU_PER_H100_HOUR = 192          # Snellius gpu_h100 (docs/REPRODUCIBILITY.md, Running on Snellius)
 
 # Log fields that belong to one call. Every other field describes the run and should hold one
 # value over all calls.
@@ -220,8 +220,8 @@ def labels_block(folder: Path) -> dict:
 
 
 def readme_machines() -> Optional[dict[str, dict[str, str]]]:
-    """README.md's Machines table (section Reproducibility) as {column: {row label: cell}}."""
-    lines = README.read_text(encoding="utf-8").splitlines()
+    """The Machines table of docs/REPRODUCIBILITY.md as {column: {row label: cell}}."""
+    lines = MACHINES_DOC.read_text(encoding="utf-8").splitlines()
     start = next((i for i, line in enumerate(lines) if line.startswith("**Machines.**")), None)
     if start is None:
         return None
@@ -486,12 +486,12 @@ def seed_check(calls: list[dict]) -> dict:
 
 
 def build_record(gpu: Any, llama_system_info: Any) -> dict:
-    """Build flags and CUDA toolkit from the README's Machines table. The column is the one
+    """Build flags and CUDA toolkit from the Machines table of docs/REPRODUCIBILITY.md. The column is the one
     whose GPU row names the GPU model of the logs."""
-    source = "README.md, section Reproducibility, Machines table"
+    source = "docs/REPRODUCIBILITY.md, Machines table"
     machines = readme_machines()
     if machines is None:
-        return {"source": source, "cmake_args": None, "problem": "Machines table not found in README.md"}
+        return {"source": source, "cmake_args": None, "problem": "Machines table not found in docs/REPRODUCIBILITY.md"}
     columns = [col for col, rows in machines.items() if isinstance(gpu, str)
                and gpu in next((cell for label, cell in rows.items() if label.startswith("GPU")), "")]
     if len(columns) != 1:
@@ -601,7 +601,7 @@ def gpu_hours_block(calls: list[dict], spans: list[dict], gpu: Any, per_card: bo
                                                      default=None)
     if isinstance(gpu, str) and "H100" in gpu:
         block["sbu_from_wall_hours"] = round(wall / 3600 * SBU_PER_H100_HOUR)
-        block["sbu_rate"] = f"{SBU_PER_H100_HOUR} SBU per H100-hour (README, Running on Snellius)"
+        block["sbu_rate"] = f"{SBU_PER_H100_HOUR} SBU per H100-hour (docs/REPRODUCIBILITY.md, Running on Snellius)"
     return block
 
 
@@ -620,7 +620,7 @@ def neon_cost(calls: list[dict]) -> dict:
     }
     return {
         "rate_usd_per_million_tokens": NEON_BATCH_USD,
-        "rate_source": "Google's price list of 2026-12-02, batch rate (README, Batch route). "
+        "rate_source": "Google's price list of 2026-12-02, batch rate (docs/JUDGES.md, Batch route). "
                        "The output rate covers thinking tokens.",
         "tokens": {"input_non_cached": inp - cached, "input_cached": cached, "output": out},
         "usd": {k: round(v, 4) for k, v in usd.items()},
@@ -836,13 +836,13 @@ def thesis_request() -> dict:
 
 
 # ============================================================
-# README figures
+# Figures of docs/RUNS.md
 # ============================================================
 
 README_SECTIONS = {
-    "gptoss": "README.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)'",
-    "inkling-2-mini": "README.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)'",
-    "gemini-4-neon": "README.md, sections 'Full run of Gemini 4 Neon (2026-12-02)' and 'Batch route'",
+    "gptoss": "docs/RUNS.md, section 'Full run of gpt-oss-120b (Step 4, 2026-11-27)'",
+    "inkling-2-mini": "docs/RUNS.md, section 'Full run of Inkling 2 Mini at temperature 1.0 (Step 4, 2026-11-27)'",
+    "gemini-4-neon": "docs/RUNS.md, section 'Full run of Gemini 4 Neon (2026-12-02)'; docs/JUDGES.md, section 'Batch route'",
 }
 README_HOURS = {
     "gptoss": "5.3 H100 hours in all (about 1,020 SBU)",
@@ -858,7 +858,7 @@ def build_cost(rec: dict, build_id: str) -> Optional[float]:
     return next((b["cost_usd"] for b in rec["batches"]["builds"] if b["build_id"] == build_id), None)
 
 
-# (figure, README value, decimals the README rounds to, value from the record)
+# (figure, value in docs/RUNS.md, decimals it rounds to, value from the record)
 README_FIGURES: dict[str, list[tuple[str, float, int, Callable[[dict], Any]]]] = {
     "gptoss": [
         ("calls", 1452, 0, lambda r: r["calls"]["calls"]),
@@ -873,7 +873,7 @@ README_FIGURES: dict[str, list[tuple[str, float, int, Callable[[dict], Any]]]] =
         ("seconds per call, mean over all calls", 13.0, 1, lambda r: r["gpu_hours"]["mean_seconds_per_call"]),
         ("H100 hours, from wall_hours", 5.3, 1, lambda r: r["gpu_hours"]["wall_hours"]),
         ("H100 hours, from call_hours", 5.3, 1, lambda r: r["gpu_hours"]["call_hours"]),
-        ("SBU (README: about 1,020), from wall_hours", 1020, -1, lambda r: r["gpu_hours"]["sbu_from_wall_hours"]),
+        ("SBU (docs/RUNS.md: about 1,020), from wall_hours", 1020, -1, lambda r: r["gpu_hours"]["sbu_from_wall_hours"]),
     ],
     "inkling-2-mini": [
         ("calls", 1442, 0, lambda r: r["calls"]["calls"]),
@@ -918,7 +918,7 @@ def readme_check(key: str, rec: dict) -> Optional[dict]:
         rows.append({"figure": figure, "readme": readme, "computed": shown,
                      "computed_unrounded": value, "agrees": shown == readme})
     return {"source": README_SECTIONS[key],
-            "rounding": "computed values rounded to the README's precision before comparing",
+            "rounding": "computed values rounded to the precision of docs/RUNS.md before comparing",
             "all_agree": all(r["agrees"] for r in rows), "figures": rows}
 
 
@@ -1028,7 +1028,7 @@ def gpt54_record() -> dict:
                               "IDs of later calls with the same model string and settings.",
         "settings.seed": "The thesis request sent no seed.",
         "settings.row_id_source": "The thesis did not record which post IDs its judge inputs carried. "
-                                  "README (Notes on the frozen inputs) finds the older IDs most likely.",
+                                  "data/README.md (Notes on the frozen inputs) finds the older IDs most likely.",
         "dates": "The thesis did not record when its calls ran.",
         "calls": "The thesis kept no call logs. Its numbers of calls, retries and failed attempts are unknown.",
         "tokens": "The thesis did not record token counts.",
@@ -1046,7 +1046,7 @@ def gpt54_record() -> dict:
         "a rate limit or a timeout). On any other error, a JSON parse error included, it left the row blank "
         "for a later resume. No count of either case survives.",
         "Archive copies with the same labels (data/thesis/older_ids/) reached the thesis repo on 2026-07-09 "
-        "(README, Notes on the frozen inputs). The thesis calls therefore ran on or before that date.",
+        "(data/README.md, Notes on the frozen inputs). The thesis calls therefore ran on or before that date.",
         # The note on returned model IDs is added in main(), once the retest record exists.
     ]
     rec["_smoke_day"] = smoke_day
@@ -1076,15 +1076,15 @@ def local_record(key: str) -> tuple[dict, Optional[dict]]:
                                        "(about 550 SBU) for it.")
         notes += [
             "The run used four H100 GPUs of Snellius, one Slurm array task per chat model's file "
-            "(README, Full run of gpt-oss-120b).",
-            f"The README gives the run as 20:03 to 21:28. Those times are UTC+1: the logs put the first "
+            "(docs/RUNS.md, Full run of gpt-oss-120b).",
+            f"docs/RUNS.md gives the run as 20:03 to 21:28. Those times are UTC+1: the logs put the first "
             f"call's start at {start[11:19]} UTC and the last call's end at {end[11:19]} UTC.",
             note,
         ]
     else:
         cards = {s["file"]: s["cuda_visible_devices"] for s in rec["gpu_hours"]["per_log_file"]}
         note, archived = archived_note(GREEDY_INKLING, "The archived temperature-0 run", "RTX 4090",
-                                       "The README (First full run at temperature 0) gives 18.3 RTX 4090 "
+                                       "docs/RUNS.md (First full run at temperature 0) gives 18.3 RTX 4090 "
                                        "hours over 1,447 calls.")
         notes += [
             "The run used two RTX 4090 cards of one machine, one process per card. CUDA_VISIBLE_DEVICES per "
@@ -1138,8 +1138,8 @@ def neon_record() -> dict:
     notes += [
         ("The request files hold no temperature, topP, topK or seed key. " if not sent else
          "The request files hold these sampling keys: " + ", ".join(sent) + ". ")
-        + "Google's notes for Neon say to remove temperature, top_p and top_k (README, Judges).",
-        "A direct generateContent call before the batches cost $0.05 at the standard rate (README, Batch route). "
+        + "Google's notes for Neon say to remove temperature, top_p and top_k (docs/JUDGES.md, Judges).",
+        "A direct generateContent call before the batches cost $0.05 at the standard rate (docs/JUDGES.md, Batch route). "
         "It went into no log and no workbook. This record does not count it.",
     ]
     rec["notes"] = notes
@@ -1328,7 +1328,7 @@ def summary(judges: dict[str, dict], archived: dict[str, Optional[dict]]) -> Non
         print(f"  {slug:<15} {rt['calls_found']:>4} calls found; {rt['status']}{extra}")
 
     print("\narchived runs (notes only):")
-    plan = {"gptoss": "plan: about 2.9 H100 h", "inkling-2-mini": "README: 18.3 RTX 4090 h"}
+    plan = {"gptoss": "plan: about 2.9 H100 h", "inkling-2-mini": "docs/RUNS.md: 18.3 RTX 4090 h"}
     for key, a in archived.items():
         if a:
             print(f"  {L.judge_slug(key):<15} {a['calls']:,} calls, {a['wall_hours']:.2f} h wall, "
@@ -1337,9 +1337,9 @@ def summary(judges: dict[str, dict], archived: dict[str, Optional[dict]]) -> Non
     differing = [(slug, f) for slug, r in judges.items() if r.get("readme_check")
                  for f in r["readme_check"]["figures"] if not f["agrees"]]
     compared = sum(len(r["readme_check"]["figures"]) for r in judges.values() if r.get("readme_check"))
-    print(f"\nREADME check: {compared} figures compared, {len(differing)} differ")
+    print(f"\ndocs/RUNS.md check: {compared} figures compared, {len(differing)} differ")
     for slug, f in differing:
-        print(f"  {slug}: {f['figure']}: README {f['readme']}, computed {f['computed']} ({f['computed_unrounded']})")
+        print(f"  {slug}: {f['figure']}: docs/RUNS.md {f['readme']}, computed {f['computed']} ({f['computed_unrounded']})")
 
     several = [(slug, part, field) for slug, r in judges.items()
                for part, rec in (("main run", r), ("retest", r["retest"]))

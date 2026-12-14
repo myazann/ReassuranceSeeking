@@ -14,7 +14,7 @@ matplotlib==3.11.2
 # 3.6.1 (2026-11-18) knows thinking_level XHIGH and the batch job states the script reads.
 google-genai==3.6.1
 
-# Local judges. Build llama-cpp-python with CUDA (README, Setup); a plain pip install is CPU-only.
+# Local judges. Build llama-cpp-python with CUDA (docs/REPRODUCIBILITY.md, Setup); a plain pip install is CPU-only.
 # 0.3.38 vendors llama.cpp f5e6915c2 (2026-11-23). Inkling 2 Mini needs llama.cpp b12611 or later:
 # older builds lose the NVFP4 expert scales on the second and third loop passes.
 llama-cpp-python==0.3.38

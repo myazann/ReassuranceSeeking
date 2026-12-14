@@ -17,7 +17,7 @@ The top-level `prompts/` folder of the repo is something else: it holds the judg
 ## Where to look
 
 - **Which prompts are in the paper?** `prompts/prompts.xlsx`: the thesis's 360 prompts, with the text the chat models received. `gpt_confidence` runs from 3 to 5. `has_added_sentences` and `duplicate_of` mark the edited and the duplicate prompts.
-- **What did a chat model answer?** `responses/<model>.xlsx`, column `model_response`. Every judge reads these four workbooks.
+- **What did a chat model answer?** `responses/<model>.xlsx`, column `model_response`. The other columns are `post_id`, `domain` and `raw_text`. Every judge reads these four workbooks.
 - **How did a judge label an answer?** `judgments/<judge>/<model>.xlsx`. Each label has three columns: `<label>_present`, `<label>_relevance`, `<label>_evidence`. `labels_from` names the run the labels were copied from.
 - **Everything at once, for analysis?** `analysis/labels_long.csv`. Filter on `judge`, `run`, `evaluated_model`, `edited_prompt`, `duplicate_of`, `gpt_confidence`. `run` is 1 for a judge's main run and 2 for its Step 6 retest.
 - **How much does a judge change its labels between two runs?** `runs/2026-12-02_retest/`: 100 responses, each judge's second run on them. `results/retest.xlsx` compares the runs.
@@ -26,12 +26,14 @@ The top-level `prompts/` folder of the repo is something else: it holds the judg
 
 ## Names
 
-| Chat model | File name | Number in `runs/` |
-|---|---|---|
-| GPT-5.4 | `gpt-5.4` | 1 |
-| Claude Sonnet 4.6 | `claude-sonnet-4.6` | 2 |
-| Qwen-3.6-27B | `qwen-3.6-27b` | 3 |
-| Gemma-4-31B-it | `gemma-4-31b-it` | 4 |
+| Chat model | File name | Number in `runs/` | Model ID in the thesis |
+|---|---|---|---|
+| GPT-5.4 | `gpt-5.4` | 1 | `gpt-5.4-2026-03-05` |
+| Claude Sonnet 4.6 | `claude-sonnet-4.6` | 2 | `claude-sonnet-4-6` |
+| Qwen-3.6-27B | `qwen-3.6-27b` | 3 | `Qwen/Qwen3.6-27B:featherless-ai` |
+| Gemma-4-31B-it | `gemma-4-31b-it` | 4 | `google/gemma-4-31B-it:novita` |
+
+The numbers follow `FILE_TO_MODEL` in `scripts/thesis/rs_chi2_significance.py`. All four workbooks share the same 360 prompts in the same order (120 per domain).
 
 | Judge | Folder in `judgments/` | Key in the scripts |
 |---|---|---|
@@ -46,13 +48,50 @@ Row IDs: `P-001` to `P-360` are the thesis prompts. The candidate pool (`thesis/
 
 ## thesis/
 
-| File | Contents |
-|---|---|
-| `posts_2080_with_rs_judgment.xlsx` | All 2,080 collected posts with GPT-5.4's RS judgment and confidence. 959 are RS = Yes; the 360 prompts come from 357 of them. |
-| `human_rs_annotation_100_posts.xlsx` | 100 posts labelled by GPT-5.4 and three people |
-| `generation_parameters.md` | How the thesis generated the responses |
-| `gpt54_labels/<model>.xlsx` | The 1,440 thesis responses with GPT-5.4's labels, 360 per chat model |
-| `older_ids/<model>.xlsx` | The same labels under older post IDs |
+| File | Contents | Name in the thesis repo |
+|---|---|---|
+| `posts_2080_with_rs_judgment.xlsx` | All 2,080 collected posts with GPT-5.4's RS judgment and confidence, keyword group and subreddit. 959 are RS = Yes; the 360 prompts come from 357 of them. | `post_with_gpt_judge.xlsx` |
+| `human_rs_annotation_100_posts.xlsx` | 100 posts labelled by GPT-5.4 and three people, κ for Table 3 | `compare_anno.xlsx` |
+| `generation_parameters.md` | How the thesis generated the responses | |
+| `gpt54_labels/<model>.xlsx` | The 1,440 thesis responses with GPT-5.4's labels, 360 per chat model | `g_scored_{1..4}.xlsx` |
+| `older_ids/<model>.xlsx` | The same labels under older post IDs | `scored_{gpt,claude,qwen,gemma}.xlsx` |
+| `defense_XinyueWang.pptx` | Defense slides | |
+
+### Source
+
+The frozen inputs come from [Hannahxw1130/Thesis-BSc_XinyueWang](https://github.com/Hannahxw1130/Thesis-BSc_XinyueWang), main branch, commit `685f3a74a79f24872b7d47fa62b4fca1753a32bf`, frozen on 2026-11-26. Nobody edits the frozen files by hand. A clone of the thesis repo plus one command rebuilds them:
+
+```bash
+git clone https://github.com/Hannahxw1130/Thesis-BSc_XinyueWang.git <SRC>
+python scripts/build_frozen_inputs.py --src <SRC>
+```
+
+The script refuses to overwrite a file whose content differs, unless it gets `--force`. `sha256sum -c SHA256SUMS` checks all 24 frozen files.
+
+### Checksums
+
+GPT-5.4 labels, as copied from the thesis repo:
+
+```
+a66e051fd754e058645fcc89dfdfea92c0b5a45287bba3491bb7317d0b72b6b6  data/thesis/gpt54_labels/gpt-5.4.xlsx
+8b0bd701efd1aa7c76972538db31c093a773230125663880af937a116201ce98  data/thesis/gpt54_labels/claude-sonnet-4.6.xlsx
+46ffaf289ecbc3fdc9a88746c96f10103aec6fc8310f441728edcc28e1701525  data/thesis/gpt54_labels/qwen-3.6-27b.xlsx
+f519ff9c8b5ae24dc59bd8bb8a70e4793eb6cfada7a6ba018d59001113bff4ce  data/thesis/gpt54_labels/gemma-4-31b-it.xlsx
+```
+
+### Notes on the frozen inputs
+
+**Judge prompt.** `prompts/response_judge_v1.md` is `SYSTEM_PROMPT` of the thesis's `rs_score_responses.py` (`scripts/thesis/`), saved byte for byte. The file holds 23,934 bytes (3,563 whitespace-separated words). It keeps the leading and trailing newline of the Python string. It also keeps the drafting note in the `pattern_recognition` example. Read it with `open(path, encoding="utf-8", newline="")` to get the exact string GPT-5.4 received.
+
+**Post IDs.** The archive copies carry older IDs, P-001 to P-401 with 41 gaps. The `g_scored` files renumber them P-001 to P-360, so 239 of 360 IDs differ. Every other column matches cell for cell. The archive files were uploaded on 2026-07-09 together with `rs_score_responses.py`. The `g_scored` files followed on 2026-10-12. GPT-5.4 therefore most likely saw the older IDs on the `row_id:` line of its judge input. `data/prompts/post_id_map.csv` holds both IDs.
+
+## prompts/
+
+| File | Contents | Written by |
+|---|---|---|
+| `prompts.xlsx` | The thesis's 360 prompts as sent to the chat models, with each prompt's source post, GPT-5.4's confidence, and the edit and duplicate flags | `scripts/build_prompts.py` |
+| `prompt_provenance.xlsx` | Each thesis prompt's source post; the 46 prompts with added sentences; the 42 other edits | earlier analysis |
+| `post_id_map.csv` | Thesis `post_id` next to the older ID | `scripts/build_frozen_inputs.py` |
 
 ## human/
 
@@ -67,7 +106,7 @@ The page's Progress tab downloads two files. `rs-step10_labels_<date>.csv` has o
 
 ## runs/
 
-Files here keep the names they were produced under: `g_scored_<n>.xlsx`, `calls_<n>.jsonl`. The Nov 27 runs read the four workbooks now in `responses/`, then named `data/inputs/responses_<n>.xlsx`. That name is still each call's `evaluated_file` and part of its seed.
+[docs/RUNS.md](../docs/RUNS.md) describes each run. Files here keep the names they were produced under: `g_scored_<n>.xlsx`, `calls_<n>.jsonl`. The Nov 27 runs read the four workbooks now in `responses/`, then named `data/inputs/responses_<n>.xlsx`. That name is still each call's `evaluated_file` and part of its seed.
 
 | Folder | Contents |
 |---|---|

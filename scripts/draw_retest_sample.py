@@ -17,7 +17,7 @@ Writes data/runs/2026-12-02_retest/:
     <model>.xlsx     the drawn rows of data/responses/<model>.xlsx, unchanged and in their order
 
 A judge reads the four workbooks with --in and writes to judgments/<judge>/ in the same
-folder (README, Step 6). A workbook keeps its model's file name, so a sampled judge's seeds
+folder (docs/RUNS.md, Retest on 100 responses). A workbook keeps its model's file name, so a sampled judge's seeds
 follow the usual scheme under the retest's own base seed.
 
 Usage:

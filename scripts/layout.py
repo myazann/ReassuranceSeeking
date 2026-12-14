@@ -52,6 +52,7 @@ ID_MAP = PROMPTS_DIR / "post_id_map.csv"
 # Step 10: human annotation (scripts/draw_human_sample.py, scripts/build_annotation_page.py)
 HUMAN_SAMPLE = HUMAN / "sample.csv"      # the key: item_id -> prompt and chat model
 HUMAN_DRAW = HUMAN / "draw.json"         # seeds and Neon's counts in the accepted draw
+HUMAN_LABELS_GLOB = "rs-step10_labels_*.csv"   # the annotation page's labels download, one per date
 
 # runs on the thesis's 360 prompts (2026-11-27), as produced: g_scored_<n>.xlsx, calls_<n>.jsonl
 THESIS_SET_RUNS = {

@@ -101,7 +101,7 @@ Each figure below pools 11,520 present/absent decisions: 8 labels × 1,440 respo
 | GPT-5.4 and gpt-oss-120b | 9,009 (78.2%) |
 | gpt-oss-120b and Inkling 2 Mini | 8,536 (74.1%) |
 
-The first row is in the README. The other two were computed on Dec 2 from the `g_scored` workbooks and are saved nowhere else.
+The first row is in `docs/RUNS.md`. The other two were computed on Dec 2 from the `g_scored` workbooks and are saved nowhere else.
 
 Step 5 also recorded two things that bear on agreement:
 
@@ -125,7 +125,14 @@ Items that cannot land by Dec 4 on today's facts:
 - Reverting the 46 edited prompts (Step 11, option 1). It takes half a day and needs Xinyue's answers. Option 2 (keep and disclose, about 1 h) fits before Dec 4.
 - The mitigation run. The agreed timeline marks it first to drop.
 
-Before Dec 11: make the repo private or strip it, then follow the README's release checklist.
+Before Dec 11: make the repo private or strip it, then follow the release checklist below.
+
+**Release checklist** (moved from the README on Dec 14):
+
+- Remove names and the source-repo URL from `README.md`, `data/README.md` and `docs/`.
+- Delete `data/thesis/defense_XinyueWang.pptx`, `docs/TIMELINE.md`, `docs/paper-progress.html` and `docs/RescoringPlan.md`.
+- Check the scripts and workbooks for names.
+- Replace the Snellius project path in `docs/REPRODUCIBILITY.md` (Running on Snellius).
 
 ## Scope on Dec 2: the thesis's 360 prompts
 
@@ -142,7 +149,7 @@ The status tables above were read at commit `d193003`. Later on Dec 2:
 
 - Gemini 4 Neon became the main judge. gpt-oss-120b and Inkling 2 Mini became the secondary judges (plan version 6).
 - Neon labelled all 1,440 responses through Google's Batch API, for $33.89. Checks 1–4 of Step 5 ran on its labels (`results/qc_gemini-4-neon.md`). Check 5 has not run for Neon.
-- Step 6: the 100 retest responses were drawn (`data/runs/2026-12-02_retest/`). GPT-5.4, Neon and Inkling 2 Mini rescored them. gpt-oss-120b's retest needs an H100 on Snellius (README, Retest on 100 responses).
+- Step 6: the 100 retest responses were drawn (`data/runs/2026-12-02_retest/`). GPT-5.4, Neon and Inkling 2 Mini rescored them. gpt-oss-120b's retest needs an H100 on Snellius (`docs/RUNS.md`, Retest on 100 responses).
 - Step 7: `labels_long.csv` holds the four judges' first runs and the retest rows. `run_metadata.json` sits beside it.
 - Step 8: the agreement and self-preference tables exist, with a draft for the Results section (`results/step8/`). The pairwise agreement figures above are now in `results/step8/agreement.xlsx`.
 - Step 9: Tables 6–8 with paired tests, the domain models and Figures 2–5 exist for all four judges (`results/step9/`, `results/figures/`). Their final prompt set waits for Step 11.

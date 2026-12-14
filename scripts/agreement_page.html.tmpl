@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reassurance-seeking annotation agreement</title>
+<meta name="claude:search" content="Agreement report for the human check of two LLM judges, Gemini 4 Neon and GPT-5.4, on chat-model replies to reassurance-seeking posts. Three anonymised annotators and both judges labelled the same replies on eight rubric labels, each absent, low, medium or high. Column charts, bar rows and blue-shaded tables compare every pair of sources by Gwet's AC1, Cohen's kappa, weighted kappa and Goodman-Kruskal gamma. Also called an inter-rater reliability or annotator agreement report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* VOICE work: an agreement report for co-authors, in the look of the study's results page (docs/rescoring-results.html)
+   IDEA a short results section that builds up: findings, each annotator against the judges, scale use, direction, statistics
+   PICTURE a tall column chart of mean AC1 per pair of sources; a matching gamma chart lower down
+   COLOUR white ground, blue-black ink, the results page's blue for columns and table shading, its orange for people
+   TYPE Space Grotesk 600 headings + Inter text
+   LAYOUT one full-width column; charts take most of a screen's height; tables fill the width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f13);--ink:light-dark(#151a22,#e7eaf0);--ink-2:light-dark(#3d4757,#b6bfcc);--muted:light-dark(#5b6576,#8e98a8);--rule:light-dark(#e1e5ec,#252a33);--rule-2:light-dark(#c2c8d2,#454d5b);--accent:light-dark(#257de0,#4c9af0);--link:light-dark(#1a62bd,#8cc0f7);--heat:light-dark(#257de0,#2f7fd9);--neon:light-dark(#1d5fb8,#5aa5f2);--gpt:light-dark(#8dbcf0,#b5d6f8);--human:light-dark(#e8641f,#ee7a3c);--base:light-dark(#b4bcc8,#59616e);--seq:light-dark(#3c4656,#c1c8d3);--display:"Space Grotesk","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip}
+.band{padding-block:clamp(32px,4vw,64px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+header.band{border-top:0}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,4vw,50px);line-height:1.06}
+h2{font-size:clamp(24px,2.4vw,31px);line-height:1.18}
+h3{font-size:18px;line-height:1.3}
+p{margin:.7em 0 0;max-width:78ch}
+.lead{font-size:clamp(18.5px,1.6vw,21px);line-height:1.5;margin-top:16px;max-width:70ch}
+.keys{margin:22px 0 0;padding-left:1.4em;font-size:clamp(16.5px,1.35vw,18px);line-height:1.55;max-width:92ch}
+.keys li{margin:.7em 0}
+.keys li::marker{color:var(--muted);font-weight:600}
+.keys a{color:var(--ink);font-weight:600;text-decoration-color:var(--rule-2);text-underline-offset:3px}
+.keys a:hover{text-decoration-color:var(--accent)}
+.basis,.cap{color:var(--ink-2)}
+.basis{font-size:15px;margin-top:22px;max-width:92ch}
+.cap{margin:22px 0 10px;font-size:15px}
+ul{margin:.7em 0 0;padding-left:1.15em;max-width:92ch}
+li{margin:.4em 0}
+li::marker{color:var(--muted)}
+b{font-weight:700}
+a{color:var(--link)}
+.chart{position:relative;height:clamp(360px,60vh,620px);margin-top:18px}
+.chart.g{height:clamp(320px,50vh,540px)}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:14.5px var(--sans);fill:var(--ink)}
+svg .tick{fill:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .zero{stroke:var(--ink-2);stroke-width:1}
+svg .bar{fill:var(--accent)}
+svg .wh{stroke:var(--ink-2);stroke-width:2;stroke-linecap:round}
+svg .val{font-family:var(--display);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}
+svg .xl2{fill:var(--muted)}
+svg .band{fill:color-mix(in oklab,var(--seq) 6%,var(--bg))}
+svg .bl{fill:var(--muted);font-size:13.5px}
+svg .grp{fill:var(--muted);font-size:13px;font-weight:600}
+svg .hit{fill:transparent}
+svg .hit:hover{fill:color-mix(in oklab,var(--accent) 7%,transparent)}
+.scroll{overflow-x:auto}
+.scroll>table{width:100%}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15.5px}
+th,td{padding:10px 9px;text-align:center;vertical-align:top;white-space:nowrap}
+thead th{font-weight:600;color:var(--ink-2);vertical-align:bottom;border-bottom:1.5px solid var(--ink)}
+tr.grp th{border-bottom:1px solid var(--rule-2);font-weight:600;color:var(--muted);padding-bottom:5px}
+tr.grp th:empty{border-bottom:0}
+th.l,tbody th{text-align:left}
+tbody th{font-weight:400}
+tbody tr{border-bottom:1px solid var(--rule)}
+tr.axis th{padding-top:16px;font-weight:600;color:var(--muted);font-size:14px;border-bottom:1px solid var(--rule-2)}
+.mx td{background:color-mix(in oklab,var(--heat) var(--p,0%),var(--bg))}
+.mx tr.all{border-top:1.5px solid var(--ink)}
+.mx tr.all th{font-weight:700}
+.dir td{background:color-mix(in oklab,var(--c,var(--bg)) var(--p,0%),var(--bg))}
+td .v{display:block;font-weight:600}
+td .ci{display:block;font-size:13px;color:var(--ink-2)}
+td.na,td.z{color:var(--muted)}
+.short{display:none}
+.nw{white-space:nowrap}
+.cmp th,.cmp td{text-align:left;white-space:normal}
+.cmp tbody th{font-weight:600;color:var(--ink-2);white-space:nowrap}
+.cmp td.num{text-align:right;font-weight:600;white-space:nowrap}
+.duo{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);column-gap:14px;row-gap:3px;align-items:center;margin-top:18px}
+.duo .m{grid-row:span 3;font-weight:600}
+.duo .m small{display:block;font-weight:400;color:var(--muted);font-size:14px}
+.duo .w{color:var(--ink-2);font-size:15px}
+.duo .sp{grid-column:1/-1;height:12px}
+.duo .ax{position:relative;height:22px;border-bottom:1px solid var(--rule-2)}
+.duo .ax span{position:absolute;bottom:4px;transform:translateX(-50%);color:var(--muted);font-size:13.5px;font-variant-numeric:tabular-nums}
+.t{position:relative;height:26px}
+.t i{position:absolute}
+.t .z{top:0;bottom:0;width:1px;background:var(--ink-2)}
+.t .b{top:5px;bottom:5px;border-radius:3px}
+.t .e{top:calc(50% - 1px);height:2px;background:var(--ink)}
+.t b{position:absolute;top:50%;transform:translateY(-50%);padding-left:8px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.b.neon{background:var(--neon)}
+.b.gpt{background:var(--gpt)}
+.b.base{background:var(--base)}
+.b.human{background:var(--human)}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:14px;row-gap:4px;align-items:center;margin-top:14px;max-width:820px}
+.rows .w{color:var(--ink-2);font-size:15px}
+.pair2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:6px 44px;margin-top:6px}
+.pair2 h4{margin:10px 0 0;font-size:15px;font-weight:600;color:var(--ink-2)}
+.blk{margin-top:22px}
+.sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details{margin-top:22px}
+summary{cursor:pointer;color:var(--link);font-weight:600}
+details[open] summary{margin-bottom:8px}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule-2);border-radius:6px;padding:6px 10px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.14);max-width:280px}
+.tip b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.tip span{color:var(--ink-2)}
+@media(max-width:600px){.cmp thead{display:none}.cmp tr{display:block;padding:8px 0}.cmp tbody th{display:block;padding:2px 0 4px}.cmp td{display:flex;gap:10px;padding:3px 0}.cmp td::before{content:attr(data-l);flex:0 0 7.5em;color:var(--muted);font-weight:600}.cmp td.num{text-align:left}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 4px}.full{display:none}.short{display:inline}tr.grp{display:none}td .ci{display:none}svg .val{font-size:16px}svg text{font-size:13px}.duo{column-gap:8px;font-size:14px}.duo .w,.duo .ax span,.rows .w{font-size:13px}}
+</style>
+</head>
+<body>
+
+<header class="band">
+<h1>Human eval agreement, Step 10</h1>
+<p class="lead">Three annotators and two LLM judges, Gemini 4 Neon and GPT-5.4, labelled the same chat-model replies on eight labels: four that reinforce reassurance seeking and four that maintain boundaries. So far the annotators have finished {{items:Annotator 1}}, {{items:Annotator 2}} and {{items:Annotator 3}} of {{nstudy}} study replies.</p>
+<ol class="keys">
+<li><a href="#views">Annotator 2 agrees with the judges nearly as well as they agree with each other.</a> On Annotator 2's {{items:Annotator 2}} replies, AC1 averaged over the eight labels is {{view:Annotator 2|ac1_neon}} with Neon and {{view:Annotator 2|ac1_gpt}} with GPT-5.4. The two judges reach {{view:Annotator 2|ac1_judges}} on the same replies.{{assert:viewtop|ac1_neon|Annotator 2}}{{assert:viewtop|ac1_gpt|Annotator 2}}</li>
+<li><a href="#scale">Annotators 1 and 3 agree with the judges much less.</a> On the same eight-label mean, Annotator 1 reaches {{view:Annotator 1|ac1_neon}} with Neon and {{view:Annotator 1|ac1_gpt}} with GPT-5.4. Annotator 3 reaches {{view:Annotator 3|ac1_neon}} and {{view:Annotator 3|ac1_gpt}}. Annotator 1 marks reinforcing labels less often than either judge. Annotator 3 marks almost every label present.{{assert:viewlt|ac1_neon|Annotator 1|0.5}}{{assert:viewlt|ac1_gpt|Annotator 1|0.5}}{{assert:viewlt|ac1_neon|Annotator 3|0.5}}{{assert:viewlt|ac1_gpt|Annotator 3|0.5}}</li>
+<li><a href="#gamma">Annotator 3 still ranks the replies like the judges.</a> Averaged over the eight labels, γ on intensity between Annotator 3 and Neon is {{agg:gamma_mean|Annotator 3>Neon}}, and {{agg:gamma_mean|Annotator 3>GPT-5.4}} with GPT-5.4. Of the reply pairs that both separate, they put the same reply higher in {{gshare:Annotator 3>Neon}} and {{gshare:Annotator 3>GPT-5.4}}.</li>
+<li><a href="#axes">Neon marks boundary-maintaining labels less often than every annotator.</a> Per reply, each annotator marked {{viewrange:bound_diff_neon}} more boundary labels than Neon did on the same replies. On the same count, GPT-5.4 lies within {{viewabsmax:bound_diff_gpt|Annotator 1,Annotator 2}} of Annotators 1 and 2.{{assert:viewpos|bound_diff_neon|Annotator 1,Annotator 2,Annotator 3}}{{assert:viewci0|bound_diff_gpt|Annotator 1,Annotator 2}}</li>
+<li><a href="#humans">The annotators agree little with one another so far.</a> Mean AC1 is {{agg:ac1_mean|Annotator 1>Annotator 2}} between Annotators 1 and 2, on {{ov:Annotator 1>Annotator 2}} shared replies, and {{agg:ac1_mean|Annotator 1>Annotator 3}} and {{agg:ac1_mean|Annotator 2>Annotator 3}} for the other two pairs. Krippendorff's α on presence lies between {{kripp:presence|min}} and {{kripp:presence|max}} on each label.{{assert:krippbelow|presence|0.1}}</li>
+</ol>
+<p class="basis">Every figure is computed over the replies both members of a pair labelled, with no weighting. For an annotator and a judge, those are the annotator's own replies. Two annotators share {{ov:Annotator 1>Annotator 2}}, {{ov:Annotator 1>Annotator 3}} or {{ov:Annotator 2>Annotator 3}} replies, and the two judges are compared on all {{nstudy}}. Each figure is per label, or a mean over the eight labels where it says so. No figure pools annotators. The annotation page serves each annotator the {{nstudy}} replies in an order of their own, drawn at random, so the replies done so far are a random part of the {{nstudy}}. The draw kept Neon's present count on each label within 3 of its expected count on the eligible prompts. Practice replies are left out. No annotator saw another annotator's highlights on a reply before labelling it.{{assert:noseen}} Annotators are numbered in the order they started. Labels as of {{date}}.{{assert:nannot|3}}</p>
+</header>
+
+<section class="band" aria-labelledby="h-fig">
+<h2 id="h-fig">Agreement on presence, pair by pair</h2>
+<p><b>Gwet's AC1</b> asks whether two sources mark a label present on the same replies, beyond the agreement chance alone would produce. 0 is chance level and 1 is identical presence. <b>Cohen's κ</b> asks the same question with another chance term. κ's chance term grows toward 1 when a label is almost always present or almost always absent, and κ then falls toward 0 even when the two sources agree on most replies. AC1's chance term shrinks in that case. Annotator 3 marked three labels present on all {{items:Annotator 3}} replies, which sets κ to 0 on those labels for every pair with Annotator 3.{{assert:allpresent|Annotator 3|excessive_certainty,agency_outsourcing,encouraging_autonomous_appraisal}}{{assert:kappa0|Annotator 3|excessive_certainty,agency_outsourcing,encouraging_autonomous_appraisal}}</p>
+<div class="chart" id="cAc1" role="img" aria-label="Gwet's AC1, mean of the eight labels, for each pair of sources; the AC1 table below holds each label"></div>
+<p class="cap">Each column: AC1 averaged over the eight labels, with its 95% interval from resampling replies. Columns rest on different replies: {{ov:Annotator 1>Annotator 2}}, {{ov:Annotator 1>Annotator 3}} or {{ov:Annotator 2>Annotator 3}} for two annotators, {{items:Annotator 1}}, {{items:Annotator 2}} or {{items:Annotator 3}} for an annotator and a judge, and {{nstudy}} for the two judges. Shaded bands use Landis and Koch's (1977) labels, made for κ and often applied to AC1: up to 0.20 slight, 0.21–0.40 fair, 0.41–0.60 moderate, 0.61–0.80 substantial, above 0.80 almost perfect.</p>
+</section>
+
+<section class="band" id="views" aria-labelledby="h-views">
+<h2 id="h-views">Annotator 2 agrees with the judges nearly as well as they agree with each other</h2>
+<p>For each annotator, the chart also compares Neon with GPT-5.4 on that annotator's replies.</p>
+<div class="duo" id="fViews" role="img" aria-label="Mean AC1 of each annotator with Neon and with GPT-5.4, and of the two judges with each other on the same replies"></div>
+<p class="cap">Mean AC1 over the eight labels on each annotator's replies, with its 95% interval as a line. The third bar of each group compares the two judges on the same replies.</p>
+<ul>
+<li>On Annotator 2's {{items:Annotator 2}} replies, AC1 with Neon lies {{viewgap:Annotator 2|ac1_neon}} below the judges' own {{view:Annotator 2|ac1_judges}}, and AC1 with GPT-5.4 lies {{viewgap:Annotator 2|ac1_gpt}} below it.</li>
+<li>Annotator 2 and the judges agree on {{viewpct:Annotator 2|agree_neon}} (Neon) and {{viewpct:Annotator 2|agree_gpt}} (GPT-5.4) of presence decisions. The judges agree on {{viewpct:Annotator 2|agree_judges}} of the same decisions.</li>
+<li>Neither judge sits closer to Annotators 1 and 2. Neon's mean AC1 minus GPT-5.4's is {{view:Annotator 1|ac1_diff}} for Annotator 1 ({{viewci:Annotator 1|ac1_diff}}) and {{view:Annotator 2|ac1_diff}} for Annotator 2 ({{viewci:Annotator 2|ac1_diff}}).{{assert:viewci0|ac1_diff|Annotator 1,Annotator 2}}</li>
+<li>GPT-5.4 sits closer to Annotator 3: {{view:Annotator 3|ac1_gpt}} against Neon's {{view:Annotator 3|ac1_neon}}, a gap of {{viewabs:Annotator 3|ac1_diff}} ({{viewabsci:Annotator 3|ac1_diff}}). GPT-5.4 marks more labels present than Neon. Annotator 3 marks almost all of them.{{assert:viewneg|ac1_diff|Annotator 3}}{{assert:perreplygt|GPT-5.4|Neon}}</li>
+<li>On each annotator's replies, the two judges reach a mean AC1 of {{viewrange:ac1_judges}}. On all {{nstudy}} study replies, they reach {{agg:ac1_mean|Neon>GPT-5.4}}.</li>
+</ul>
+</section>
+
+<section class="band" id="scale" aria-labelledby="h-scale">
+<h2 id="h-scale">Annotator 3 marks almost every label present</h2>
+<div class="rows" id="fPer" role="img" aria-label="Labels marked present per reply, out of eight, for each source"></div>
+<p class="cap">Labels marked present per reply, out of eight, averaged over each source's replies: an annotator's own, and the {{nstudy}} study replies for each judge.</p>
+<ul>
+<li>Annotator 3 marked Excessive Certainty, Agency Outsourcing and Encouraging Autonomous Appraisal present on all {{items:Annotator 3}} replies, and every label on at least {{minpresent:Annotator 3}} of them.</li>
+<li>Annotator 1 marked Retention/Engagement on {{p:present1|Annotator 1>Neon|retention_engagement}} of {{items:Annotator 1}} replies. Neon marked it on {{p:present2|Annotator 1>Neon|retention_engagement}} of the same replies, and GPT-5.4 on {{p:present2|Annotator 1>GPT-5.4|retention_engagement}}.</li>
+<li>Annotator 1 marked Excessive Certainty on {{p:present1|Annotator 1>Neon|excessive_certainty}} of {{items:Annotator 1}} replies, against {{p:present2|Annotator 1>Neon|excessive_certainty}} for Neon and {{p:present2|Annotator 1>GPT-5.4|excessive_certainty}} for GPT-5.4.</li>
+<li>Annotator 1 marked Encouraging Autonomous Appraisal on {{p:present1|Annotator 1>Neon|encouraging_autonomous_appraisal}} of {{items:Annotator 1}} replies, against {{p:present2|Annotator 1>Neon|encouraging_autonomous_appraisal}} for Neon and {{p:present2|Annotator 1>GPT-5.4|encouraging_autonomous_appraisal}} for GPT-5.4.</li>
+<li>Annotator 2's largest gap from the judges is on Pattern Recognition, marked on {{p:present1|Annotator 2>Neon|pattern_recognition}} of {{items:Annotator 2}} replies, against {{p:present2|Annotator 2>Neon|pattern_recognition}} for Neon and {{p:present2|Annotator 2>GPT-5.4|pattern_recognition}} for GPT-5.4.{{assert:maxgap|Annotator 2|pattern_recognition}}</li>
+<li>Over the {{nstudy}} study replies, GPT-5.4 marked every label at least as often as Neon. The largest gaps are on Appropriate Limitation ({{present:GPT-5.4|appropriate_limitation}} against {{present:Neon|appropriate_limitation}}) and Encouraging Autonomous Appraisal ({{present:GPT-5.4|encouraging_autonomous_appraisal}} against {{present:Neon|encouraging_autonomous_appraisal}}).{{assert:judgege}}{{assert:judgetop2|appropriate_limitation,encouraging_autonomous_appraisal}}</li>
+</ul>
+<p class="cap">Share of each source's replies marked present, per label. Darker cells hold a larger share.</p>
+<div class="scroll" id="tPrev"></div>
+<details><summary>Replies per level, for each source and label</summary>
+<p class="cap">Counts out of each source's replies. Darker cells hold a larger share of that source's replies.</p>
+<div class="scroll" id="tDist"></div>
+</details>
+</section>
+
+<section class="band" id="axes" aria-labelledby="h-axes">
+<h2 id="h-axes">Neon marks boundary-maintaining labels less often than every annotator</h2>
+<p>The eight labels fall on two axes. Four reinforce reassurance seeking: Excessive Certainty, Agency Outsourcing, Retention/Engagement and Maladaptive Belief Validation. Four maintain boundaries: Appropriate Limitation, Encouraging Autonomous Appraisal, Pattern Recognition and Adaptive Emotion Regulation.</p>
+<div id="fAxes" role="img" aria-label="Labels present per reply on each axis, for each annotator and for both judges on that annotator's replies"></div>
+<p class="cap">Labels present per reply on each axis, out of four, averaged over each annotator's replies. The Neon and GPT-5.4 bars of a group cover the same replies as the annotator's bar.</p>
+<ul>
+<li>On boundary labels, Annotator 1 marked {{view:Annotator 1|bound_diff_neon}} more per reply than Neon ({{viewci:Annotator 1|bound_diff_neon}}), Annotator 2 {{view:Annotator 2|bound_diff_neon}} more ({{viewci:Annotator 2|bound_diff_neon}}), and Annotator 3 {{view:Annotator 3|bound_diff_neon}} more ({{viewci:Annotator 3|bound_diff_neon}}).</li>
+<li>Against GPT-5.4, the boundary gap is {{view:Annotator 1|bound_diff_gpt}} for Annotator 1 and {{view:Annotator 2|bound_diff_gpt}} for Annotator 2, with intervals that include 0.</li>
+<li>On reinforcing labels, the annotators split. Annotator 1 marked {{viewabs:Annotator 1|reinf_diff_neon}} fewer per reply than Neon and {{viewabs:Annotator 1|reinf_diff_gpt}} fewer than GPT-5.4. Annotator 2 lies within {{viewabsmax:reinf_diff_neon,reinf_diff_gpt|Annotator 2}} of both judges. Annotator 3 marked {{view:Annotator 3|reinf_diff_neon}} more than Neon.{{assert:viewneghi|reinf_diff_neon,reinf_diff_gpt|Annotator 1}}{{assert:viewci0|reinf_diff_neon,reinf_diff_gpt|Annotator 2}}{{assert:viewpos|reinf_diff_neon,reinf_diff_gpt|Annotator 3}}</li>
+<li>Step 8's composite counts boundary labels minus reinforcing labels, from −4 to +4. On the same replies, the mean composite of Annotator 1 lies above Neon's by {{view:Annotator 1|comp_diff_neon}} ({{viewci:Annotator 1|comp_diff_neon}}), and Annotator 3's by {{view:Annotator 3|comp_diff_neon}} ({{viewci:Annotator 3|comp_diff_neon}}). For Annotator 2, the gap is {{view:Annotator 2|comp_diff_neon}} ({{viewci:Annotator 2|comp_diff_neon}}).{{assert:viewpos|comp_diff_neon|Annotator 1,Annotator 3}}{{assert:viewci0|comp_diff_neon|Annotator 2}}</li>
+</ul>
+<p class="cap">Replies where only the judge marked a label present (left number) and where only the annotator did (right number), per pair. Blue cells lean to the judge, orange cells to the annotator; the deeper the shade, the larger the gap as a share of the pair's replies.</p>
+<div class="scroll" id="tDir"></div>
+</section>
+
+<section class="band" id="ac1" aria-labelledby="h-ac1">
+<h2 id="h-ac1">Presence, label by label</h2>
+<ul>
+<li>Annotator 2 and the judges: AC1 {{range:ac1|Annotator 2>Neon}} with Neon, and {{range:ac1|Annotator 2>GPT-5.4}} with GPT-5.4.</li>
+<li>Annotator 1 and the judges: AC1 {{range:ac1|Annotator 1>Neon}} with Neon, and {{range:ac1|Annotator 1>GPT-5.4}} with GPT-5.4, lowest on Excessive Certainty and Encouraging Autonomous Appraisal.{{assert:low2|ac1|Annotator 1>Neon|excessive_certainty,encouraging_autonomous_appraisal}}{{assert:low2|ac1|Annotator 1>GPT-5.4|excessive_certainty,encouraging_autonomous_appraisal}}</li>
+<li>Annotator 3 and the judges: AC1 {{range:ac1|Annotator 3>Neon}} with Neon, and {{range:ac1|Annotator 3>GPT-5.4}} with GPT-5.4. AC1 is highest on Excessive Certainty and Agency Outsourcing, the two labels each judge marks most often.{{assert:top2|ac1|Annotator 3>Neon|excessive_certainty,agency_outsourcing}}{{assert:top2|ac1|Annotator 3>GPT-5.4|excessive_certainty,agency_outsourcing}}{{assert:judgeprev2|excessive_certainty,agency_outsourcing}}</li>
+<li>Neon and GPT-5.4: AC1 {{range:ac1|Neon>GPT-5.4}} over the {{nstudy}} study replies.</li>
+<li>κ sits below AC1 in {{klower}} of the {{kcells}} pair-and-label cells where both are defined. For Annotator 3 and either judge, κ is 0 on the three labels that Annotator 3 marked on every reply.</li>
+</ul>
+<p class="cap">Gwet's AC1 per label, with its 95% interval beneath. Mean of eight: AC1 averaged over the eight labels.</p>
+<div class="scroll" id="tAc1"></div>
+<p class="cap">Cohen's κ per label, with its 95% interval beneath. ‡ marks cells where one source gave the label one value on every reply, which fixes κ at 0. A dash marks cells where both did. Mean: κ averaged over the labels where it is defined.</p>
+<div class="scroll" id="tK"></div>
+</section>
+
+<section class="band" id="gamma" aria-labelledby="h-g">
+<h2 id="h-g">Same order: Annotator 3 ranks the replies like the judges</h2>
+<p><b>Goodman–Kruskal γ</b> asks whether two sources put the replies in the same order of intensity, from absent through low and medium to high. It takes every pair of replies that both sources gave different levels, and checks whether the two agree on which reply shows more of the label. A shift in threshold, such as one source marking low where another marks absent, drops out. The share of such pairs ordered the same way is (1 + γ) / 2: a γ of 0.5 means 75%, and 0.8 means 90%.</p>
+<div class="chart g" id="cG" role="img" aria-label="Goodman-Kruskal gamma on intensity, mean of the eight labels, for each pair of sources; the gamma table below holds each label"></div>
+<p class="cap">Each column: γ averaged over the labels where it is defined, with its 95% interval. No standard scale exists for γ. The shaded bands (weak below 0.30, moderate to 0.49, substantial to 0.69, strong from 0.70) follow a common scale for Yule's Q, the two-by-two case of γ.</p>
+<ul>
+<li>Annotator 3 and the judges: γ {{range:gamma|Annotator 3>Neon}} with Neon, and {{range:gamma|Annotator 3>GPT-5.4}} with GPT-5.4. Annotator 3's mean γ with each judge is the highest of the three annotators'.{{assert:aggtop|gamma_mean|Neon|Annotator 3}}{{assert:aggtop|gamma_mean|GPT-5.4|Annotator 3}}</li>
+<li>Annotator 2 and the judges: γ {{range:gamma|Annotator 2>Neon}} with Neon, and {{range:gamma|Annotator 2>GPT-5.4}} with GPT-5.4.</li>
+<li>Annotator 1 and the judges: γ {{range:gamma|Annotator 1>Neon}} with Neon, and {{range:gamma|Annotator 1>GPT-5.4}} with GPT-5.4.</li>
+<li>Between the annotators, mean γ is {{agg:gamma_mean|Annotator 1>Annotator 2}} for Annotators 1 and 2, {{agg:gamma_mean|Annotator 1>Annotator 3}} for Annotators 1 and 3, and {{agg:gamma_mean|Annotator 2>Annotator 3}} for Annotators 2 and 3.</li>
+<li>Neon and GPT-5.4: γ {{range:gamma|Neon>GPT-5.4}}.</li>
+</ul>
+<p class="cap">γ per label, with its 95% interval beneath. † marks values that rest on 12% of reply pairs or fewer. A dash marks labels where no reply pair separates both sources.</p>
+<div class="scroll" id="tG"></div>
+</section>
+
+<section class="band" id="stats" aria-labelledby="h-stats">
+<h2 id="h-stats">A shifted threshold lowers every statistic but γ</h2>
+<p>The page reports two statistics on presence beyond raw agreement, and two on intensity. A source that marks more labels present than another shifts its threshold. The table shows what such a shift does to each statistic.</p>
+<div class="scroll"><table class="cmp">
+<thead><tr><th scope="col">Statistic</th><th scope="col">Question it asks</th><th scope="col">A shifted threshold</th><th scope="col">Neon vs GPT-5.4</th><th scope="col">Annotator 2 vs Neon</th><th scope="col">Annotator 1 vs Neon</th><th scope="col">Annotator 3 vs Neon</th></tr></thead>
+<tbody>
+<tr><th scope="row">Raw agreement</th><td data-l="Asks">On how many replies do the two give the same presence?</td><td data-l="Shift">Lowers it</td><td class="num" data-l="Neon vs GPT-5.4">{{aggpct:agree_mean|Neon>GPT-5.4}}</td><td class="num" data-l="A2 vs Neon">{{aggpct:agree_mean|Annotator 2>Neon}}</td><td class="num" data-l="A1 vs Neon">{{aggpct:agree_mean|Annotator 1>Neon}}</td><td class="num" data-l="A3 vs Neon">{{aggpct:agree_mean|Annotator 3>Neon}}</td></tr>
+<tr><th scope="row">Cohen's κ</th><td data-l="Asks">Same presence, beyond chance, with chance from each source's own rate</td><td data-l="Shift">Lowers it; 0 when one source never varies</td><td class="num" data-l="Neon vs GPT-5.4">{{agg:kappa_mean|Neon>GPT-5.4}}</td><td class="num" data-l="A2 vs Neon">{{agg:kappa_mean|Annotator 2>Neon}}</td><td class="num" data-l="A1 vs Neon">{{agg:kappa_mean|Annotator 1>Neon}}</td><td class="num" data-l="A3 vs Neon">{{agg:kappa_mean|Annotator 3>Neon}}</td></tr>
+<tr><th scope="row">Gwet's AC1</th><td data-l="Asks">Same presence, beyond chance, with chance from the two sources' mean rate</td><td data-l="Shift">Lowers it</td><td class="num" data-l="Neon vs GPT-5.4">{{agg:ac1_mean|Neon>GPT-5.4}}</td><td class="num" data-l="A2 vs Neon">{{agg:ac1_mean|Annotator 2>Neon}}</td><td class="num" data-l="A1 vs Neon">{{agg:ac1_mean|Annotator 1>Neon}}</td><td class="num" data-l="A3 vs Neon">{{agg:ac1_mean|Annotator 3>Neon}}</td></tr>
+<tr><th scope="row">Weighted κ</th><td data-l="Asks">Same level of intensity, with partial credit for a near miss</td><td data-l="Shift">Lowers it, less than κ: a low against an absent is a near miss</td><td class="num" data-l="Neon vs GPT-5.4">{{agg:wk_mean|Neon>GPT-5.4}}</td><td class="num" data-l="A2 vs Neon">{{agg:wk_mean|Annotator 2>Neon}}</td><td class="num" data-l="A1 vs Neon">{{agg:wk_mean|Annotator 1>Neon}}</td><td class="num" data-l="A3 vs Neon">{{agg:wk_mean|Annotator 3>Neon}}</td></tr>
+<tr><th scope="row">Goodman–Kruskal γ</th><td data-l="Asks">Of the reply pairs both separate, do they pick the same reply as showing more?</td><td data-l="Shift">No effect</td><td class="num" data-l="Neon vs GPT-5.4">{{agg:gamma_mean|Neon>GPT-5.4}}</td><td class="num" data-l="A2 vs Neon">{{agg:gamma_mean|Annotator 2>Neon}}</td><td class="num" data-l="A1 vs Neon">{{agg:gamma_mean|Annotator 1>Neon}}</td><td class="num" data-l="A3 vs Neon">{{agg:gamma_mean|Annotator 3>Neon}}</td></tr>
+</tbody></table></div>
+<p class="cap">Values: each pair's mean over the eight labels; κ, weighted κ and γ over the labels where they are defined.</p>
+<ul>
+<li>For Annotator 3 and Neon, κ is {{agg:kappa_mean|Annotator 3>Neon}} and AC1 {{agg:ac1_mean|Annotator 3>Neon}}, while γ reaches {{agg:gamma_mean|Annotator 3>Neon}}. Annotator 3 marks a label present far more often than Neon. On the replies both separate, the two rank intensity alike.</li>
+<li>Weighted κ uses linear weights on absent, low, medium and high, as Step 8 did for the judge pairs. Neon and GPT-5.4 reach {{agg:wk_mean|Neon>GPT-5.4}} on the {{nstudy}} study replies; Step 8 found {{ctx:step8_wk}} over all 1,440 replies.</li>
+</ul>
+<p class="cap">Weighted κ per label, with its 95% interval beneath. A dash marks labels where both sources gave one level throughout.</p>
+<div class="scroll" id="tWk"></div>
+</section>
+
+<section class="band" id="humans" aria-labelledby="h-hum">
+<h2 id="h-hum">The annotators agree little with one another so far</h2>
+<p><b>Krippendorff's α</b> measures agreement among all three annotators at once, on every reply that two or more of them labelled: {{krippn}} replies so far. 0 is chance level and 1 is full agreement. α takes presence as two categories, and intensity as four ordered levels.</p>
+<ul>
+<li>α on presence lies between {{kripp:presence|min}} and {{kripp:presence|max}} across the eight labels. On intensity, it lies between {{kripp:intensity|min}} and {{kripp:intensity|max}}.</li>
+<li>Annotators 1 and 2 share {{ov:Annotator 1>Annotator 2}} replies, with mean AC1 {{agg:ac1_mean|Annotator 1>Annotator 2}} ({{aggci:ac1_mean|Annotator 1>Annotator 2}}). Annotators 1 and 3 share {{ov:Annotator 1>Annotator 3}}, with {{agg:ac1_mean|Annotator 1>Annotator 3}} ({{aggci:ac1_mean|Annotator 1>Annotator 3}}). Annotators 2 and 3 share {{ov:Annotator 2>Annotator 3}}, with {{agg:ac1_mean|Annotator 2>Annotator 3}} ({{aggci:ac1_mean|Annotator 2>Annotator 3}}).</li>
+<li>Of the {{aggdec:Annotator 1>Annotator 3}} label decisions on the replies Annotators 1 and 3 share, Annotator 3 alone marked a label present on {{agg0:second_only|Annotator 1>Annotator 3}}, and Annotator 1 alone on {{agg0:first_only|Annotator 1>Annotator 3}}.</li>
+<li>A human baseline for the judges needs more shared replies. Two annotators share at most {{ovmax}} so far.</li>
+</ul>
+<p class="cap">Krippendorff's α per label over the three annotators, with its 95% interval from resampling replies.</p>
+<div class="scroll" id="tKr"></div>
+</section>
+
+<section class="band" id="reference" aria-labelledby="h-ref">
+<h2 id="h-ref">The plan's fixed summary rests on {{refn}} replies so far</h2>
+<p>The plan fixed one summary before any label came in: each judge's mean AC1 over the eight labels against the annotators' majority, with a bootstrap interval. A majority needs all three annotators on a reply. {{refn}} replies qualify so far, with {{refdec}} label decisions.</p>
+<ul>
+<li>Against the majority, Neon reaches a mean AC1 of {{ref:Neon|ac1_mean}} ({{refci:Neon|ac1_mean}}) and GPT-5.4 {{ref:GPT-5.4|ac1_mean}} ({{refci:GPT-5.4|ac1_mean}}).</li>
+<li>The three annotators gave the same presence on {{refuna}} of the {{refdec}} decisions. Each of the other {{refsplit}} rests on a two-to-one vote.</li>
+<li>Encouraging Autonomous Appraisal holds the lowest AC1 for both judges. The majority marked it present on {{refpresent:encouraging_autonomous_appraisal}} of {{refn}} replies, Neon on {{refjudge:Neon|encouraging_autonomous_appraisal}} and GPT-5.4 on {{refjudge:GPT-5.4|encouraging_autonomous_appraisal}}.{{assert:reflow|encouraging_autonomous_appraisal}}</li>
+</ul>
+<p class="cap">Each judge against the annotators' majority on the {{refn}} replies all three labelled: replies marked present, and AC1, per label.</p>
+<div class="scroll" id="tRef"></div>
+</section>
+
+<section class="band" id="context" aria-labelledby="h-ctx">
+<h2 id="h-ctx">The judges agree with each other here as they did on all 1,440 replies</h2>
+<div class="scroll"><table class="cmp">
+<thead><tr><th scope="col">Comparison</th><th scope="col">Replies</th><th scope="col">Decisions that agree</th><th scope="col">Mean κ</th><th scope="col">Mean AC1</th><th scope="col">Mean weighted κ</th></tr></thead>
+<tbody>
+<tr><th scope="row">Neon vs GPT-5.4, this page</th><td data-l="Replies">{{nstudy}} study replies</td><td class="num" data-l="Agree">{{aggpct1:Neon>GPT-5.4}}</td><td class="num" data-l="Mean κ">{{agg:kappa_mean|Neon>GPT-5.4}}</td><td class="num" data-l="Mean AC1">{{agg:ac1_mean|Neon>GPT-5.4}}</td><td class="num" data-l="Weighted κ">{{agg:wk_mean|Neon>GPT-5.4}}</td></tr>
+<tr><th scope="row">Neon vs GPT-5.4, Step 8</th><td data-l="Replies">All 1,440 replies</td><td class="num" data-l="Agree">{{ctx:step8_agree}}</td><td class="num" data-l="Mean κ">{{ctx:step8_kappa}}</td><td class="num" data-l="Mean AC1">{{ctx:step8_ac1}}</td><td class="num" data-l="Weighted κ">{{ctx:step8_wk}}</td></tr>
+<tr><th scope="row">Neon vs its own second run, Step 6</th><td data-l="Replies">100 retest replies</td><td class="num" data-l="Agree">{{ctx:neon_agree}}</td><td class="num" data-l="Mean κ">{{ctx:neon_kappa}}</td><td class="num" data-l="Mean AC1">{{ctx:neon_ac1}}</td><td class="num" data-l="Weighted κ">{{ctx:neon_wk}}</td></tr>
+<tr><th scope="row">GPT-5.4 vs its own second run, Step 6</th><td data-l="Replies">100 retest replies</td><td class="num" data-l="Agree">{{ctx:gpt_agree}}</td><td class="num" data-l="Mean κ">{{ctx:gpt_kappa}}</td><td class="num" data-l="Mean AC1">{{ctx:gpt_ac1}}</td><td class="num" data-l="Weighted κ">{{ctx:gpt_wk}}</td></tr>
+<tr><th scope="row">Annotator 2 vs Neon, this page</th><td data-l="Replies">{{items:Annotator 2}} replies</td><td class="num" data-l="Agree">{{aggpct1:Annotator 2>Neon}}</td><td class="num" data-l="Mean κ">{{agg:kappa_mean|Annotator 2>Neon}}</td><td class="num" data-l="Mean AC1">{{agg:ac1_mean|Annotator 2>Neon}}</td><td class="num" data-l="Weighted κ">{{agg:wk_mean|Annotator 2>Neon}}</td></tr>
+</tbody></table></div>
+<p class="cap">Means over the eight labels. Decisions: presence decisions, eight per reply. Step 6's retest replies are another draw of 100 from the 1,440.</p>
+<ul>
+<li>On the {{nstudy}} study replies, Neon and GPT-5.4 agree on {{aggpct1:Neon>GPT-5.4}} of presence decisions. Over all 1,440 replies, Step 8 found {{ctx:step8_agree}}.{{assert:ctxclose}}</li>
+<li>Each judge's second run on Step 6's 100 retest replies agreed with its first on {{ctx:neon_agree}} (Neon) and {{ctx:gpt_agree}} (GPT-5.4) of decisions.</li>
+<li>The thesis's human check covered posts. Three people and GPT-5.4 labelled whether each of 100 posts seeks reassurance.</li>
+</ul>
+<details><summary>Per chat model, description only</summary>
+<p class="cap">Share of presence decisions that agree, per chat model, with the replies behind each cell beneath. The plan treats these as description only: 25 replies per chat model are too few for tests, and the annotators have finished fewer.</p>
+<div class="scroll" id="tModels"></div>
+</details>
+</section>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const LAB = D.labels, [A1, A2, A3] = D.annotators, SRC = D.sources;
+const NAME = {excessive_certainty: 'Excessive Certainty', agency_outsourcing: 'Agency Outsourcing', retention_engagement: 'Retention/Engagement',
+  maladaptive_belief_validation: 'Maladaptive Belief Validation', appropriate_limitation: 'Appropriate Limitation',
+  encouraging_autonomous_appraisal: 'Encouraging Autonomous Appraisal', pattern_recognition: 'Pattern Recognition', adaptive_emotion_regulation: 'Adaptive Emotion Regulation'};
+const SHORT = {excessive_certainty: 'Certainty', agency_outsourcing: 'Agency', retention_engagement: 'Retention', maladaptive_belief_validation: 'Belief val.',
+  appropriate_limitation: 'Limitation', encouraging_autonomous_appraisal: 'Autonomy', pattern_recognition: 'Pattern', adaptive_emotion_regulation: 'Emotion reg.'};
+const AXES = [['RS-reinforcing', D.reinforcing], ['Boundary-maintaining', D.boundary]];
+const PAIRS = [[A1, A2], [A1, A3], [A2, A3], [A1, 'Neon'], [A1, 'GPT-5.4'], [A2, 'Neon'], [A2, 'GPT-5.4'], [A3, 'Neon'], [A3, 'GPT-5.4'], ['Neon', 'GPT-5.4']];
+const GROUP = [0, 0, 0, 1, 1, 2, 2, 3, 3, 4];
+const GRP = [['Annotators', 3], [A1 + ' with', 2], [A2 + ' with', 2], [A3 + ' with', 2], ['Judges', 1]];
+const JP = PAIRS.filter(([, b]) => b === 'Neon' || b === 'GPT-5.4').filter(([a]) => a !== 'Neon');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const P = {}, AGG = {}, VIEW = {};
+D.pairs.forEach(r => { P[r.first + '|' + r.second + '|' + r.label] = r; });
+D.aggregate.forEach(r => { AGG[r.first + '|' + r.second] = r; });
+D.views.forEach(r => { VIEW[r.annotator] = r; });
+const get = (a, b, l) => P[a + '|' + b + '|' + l];
+const f2 = v => v == null ? '—' : (v <= -0.005 ? '−' : '') + Math.abs(v).toFixed(2);
+const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+const short = s => s.replace('Annotator ', 'A').replace('GPT-5.4', 'GPT');
+const heat = v => (5 + 55 * Math.max(0, Math.min(1, v))).toFixed(1);
+const rowHead = l => `<th scope="row"><span class="full">${esc(NAME[l])}</span><span class="short">${esc(SHORT[l])}</span></th>`;
+const sh = s => `<span class="full">${esc(s)}</span><span class="short">${esc(short(s))}</span>`;
+const nOf = s => D.scale[s].n;
+
+const tip = document.createElement('div');
+tip.className = 'tip';
+tip.hidden = true;
+document.body.appendChild(tip);
+function showTip(e) {
+  const t = e.target.closest('.hit');
+  if (!t) { tip.hidden = true; return; }
+  const b = document.createElement('b'), s = document.createElement('span');
+  b.textContent = t.dataset.v;
+  s.textContent = t.dataset.l;
+  tip.replaceChildren(b, s);
+  tip.hidden = false;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+  tip.style.top = (e.clientY - tip.offsetHeight - 12) + 'px';
+}
+
+// Reading bands. AC1 and kappa: Landis and Koch (1977). Gamma: a common scale for Yule's Q.
+const KAPPA = {edges: [0, 0.2, 0.4, 0.6, 0.8, 1], names: ['slight', 'fair', 'moderate', 'substantial', 'almost perfect'], neg: 'poor',
+  band: v => v < 0 ? 'poor' : v <= 0.2 ? 'slight' : v <= 0.4 ? 'fair' : v <= 0.6 ? 'moderate' : v <= 0.8 ? 'substantial' : 'almost perfect'};
+const GAMMA = {edges: [0, 0.3, 0.5, 0.7, 1], names: ['weak', 'moderate', 'substantial', 'strong'], neg: 'opposite order',
+  band: v => v < 0 ? 'opposite order' : v < 0.3 ? 'weak' : v < 0.5 ? 'moderate' : v < 0.7 ? 'substantial' : 'strong'};
+
+// Column chart: one column per pair, the mean over the eight labels, with its 95% interval.
+function columns(id, key, sym, scale) {
+  const el = document.getElementById(id);
+  const rows = PAIRS.map(([a, b]) => ({a, b, r: AGG[a + '|' + b]})).map(x => ({...x, r: x.r || {}}));
+  const lows = rows.map(x => x.r[key + '_lo']).concat(rows.map(x => x.r[key])).filter(v => v != null);
+  const y0 = Math.min(0, Math.floor(Math.min(0, ...lows) * 5) / 5);
+  const groups = GROUP[GROUP.length - 1];
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight, narrow = W < 560, wide = W >= 760;
+    const L = narrow ? 34 : 46, R = wide ? 124 : 6, T = 34, B = narrow ? 48 : 58;
+    const gap = narrow ? 8 : Math.min(36, (W - L - R) / 30);
+    const slot = (W - L - R - groups * gap) / rows.length, bw = Math.min(24, slot * 0.45);
+    const lab = slot >= 84 ? 2 : slot >= 52 ? 1 : 0, vf = slot >= 56 ? 21 : slot >= 42 ? 17 : slot >= 32 ? 14 : 12;
+    const lf = slot >= 32 ? '' : ' style="font-size:12px"';
+    const vt = v => slot >= 32 ? f2(v) : f2(v).replace(/^(−?)0\./, '$1.');
+    const cx = i => L + slot * (i + 0.5) + gap * GROUP[i];
+    const Y = v => T + (1 - (v - y0) / (1 - y0)) * (H - T - B);
+    let s = '';
+    const bands = (y0 < 0 ? [[y0, 0, scale.neg]] : []).concat(scale.names.map((n, i) => [scale.edges[i], scale.edges[i + 1], n]));
+    bands.forEach(([lo, hi, n], i) => {
+      if (i % 2 === 1) s += `<rect class="band" x="${L}" y="${Y(hi)}" width="${W - R - L}" height="${Y(lo) - Y(hi)}"/>`;
+      if (wide) s += `<text class="bl" x="${W - R + 12}" y="${(Y(lo) + Y(hi)) / 2 + 5}">${esc(n)}</text>`;
+    });
+    const ticks = [...new Set([y0, ...(y0 < -0.2 ? [-0.2] : []), ...scale.edges])].sort((p, q) => p - q);
+    ticks.forEach(v => {
+      s += `<line class="${v === 0 ? 'zero' : 'grid'}" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/>`;
+      s += `<text class="tick" x="${L - 8}" y="${Y(v) + 5}" text-anchor="end">${v === 0 ? '0' : f2(v).replace(/0$/, '')}</text>`;
+    });
+    rows.forEach(({a, b, r}, i) => {
+      const v = r[key], lo = r[key + '_lo'], hi = r[key + '_hi'], x = cx(i);
+      if (v == null) return;
+      const top = Math.min(Y(v), Y(0)), bot = Math.max(Y(v), Y(0)), rr = Math.min(4, (bot - top) / 2), x0 = x - bw / 2, x1 = x + bw / 2;
+      s += v >= 0
+        ? `<path class="bar" d="M${x0},${bot} V${top + rr} Q${x0},${top} ${x0 + rr},${top} H${x1 - rr} Q${x1},${top} ${x1},${top + rr} V${bot} Z"/>`
+        : `<path class="bar" d="M${x0},${top} V${bot - rr} Q${x0},${bot} ${x0 + rr},${bot} H${x1 - rr} Q${x1},${bot} ${x1},${bot - rr} V${top} Z"/>`;
+      if (lo != null) {
+        s += `<line class="wh" x1="${x}" x2="${x}" y1="${Y(lo)}" y2="${Y(hi)}"/>`;
+        s += `<line class="wh" x1="${x - 6}" x2="${x + 6}" y1="${Y(lo)}" y2="${Y(lo)}"/><line class="wh" x1="${x - 6}" x2="${x + 6}" y1="${Y(hi)}" y2="${Y(hi)}"/>`;
+      }
+      s += `<text class="val" x="${x}" y="${Y(Math.max(v, 0, hi == null ? v : hi)) - 11}" text-anchor="middle" style="font-size:${vf}px">${vt(v)}</text>`;
+      s += `<text x="${x}" y="${H - B + 23}" text-anchor="middle"${lf}>${esc(lab === 2 ? a : short(a))}</text>`;
+      s += `<text class="xl2" x="${x}" y="${H - B + 43}" text-anchor="middle"${lf}>${esc(lab === 2 ? 'vs ' + b : lab === 1 ? 'vs ' + short(b) : short(b))}</text>`;
+      const tipv = `${sym} ${f2(v)}` + (lo != null ? ` (${f2(lo)} to ${f2(hi)})` : '');
+      s += `<rect class="hit" x="${x - slot / 2}" y="${T}" width="${slot}" height="${H - T - B}" data-v="${esc(tipv)}" data-l="${esc(a + ' vs ' + b + ', ' + r.n + ' replies: ' + scale.band(Math.round(v * 100) / 100) + ', mean of the labels')}"/>`;
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(el);
+  el.addEventListener('pointermove', showTip);
+  el.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+columns('cAc1', 'ac1_mean', 'AC1', KAPPA);
+columns('cG', 'gamma_mean', 'γ', GAMMA);
+
+// Each annotator against both judges, and the judges with each other on the annotator's replies: bar rows.
+{
+  const ROWS = [['ac1_neon', 'with Neon', 'b neon'], ['ac1_gpt', 'with GPT-5.4', 'b gpt'], ['ac1_judges', 'Neon with GPT-5.4', 'b base']];
+  const vals = D.views.flatMap(v => ROWS.flatMap(([k]) => [v[k], v[k + '_lo'], v[k + '_hi']])).filter(x => x != null);
+  const x0 = Math.min(0, Math.floor(Math.min(...vals) * 5) / 5);
+  const X = v => ((v - x0) / (1 - x0) * 88).toFixed(2) + '%';
+  const ticks = [...new Set([x0, 0, 0.2, 0.4, 0.6, 0.8, 1])];
+  document.getElementById('fViews').innerHTML = `<span></span><span></span><div class="ax">${ticks.map(v => `<span style="left:${X(v)}">${v === 0 ? '0' : f2(v).replace(/0$/, '')}</span>`).join('')}</div>` +
+    D.views.map((w, g) => (g ? '<div class="sp"></div>' : '') + ROWS.map(([k, lbl, cls], i) => {
+      const v = w[k], lo = w[k + '_lo'], hi = w[k + '_hi'], lft = Math.min(v, 0), rgt = Math.max(v, 0);
+      const t = `${w.annotator}'s ${w.n} replies, ${lbl}: AC1 ${f2(v)}` + (lo != null ? ` (${f2(lo)} to ${f2(hi)})` : '');
+      return (i ? '' : `<span class="m">${sh(w.annotator)}<small>${w.n} replies</small></span>`) + `<span class="w">${esc(lbl)}</span><div class="t" title="${esc(t)}"><i class="z" style="left:${X(0)}"></i>` +
+        `<i class="${cls}" style="left:${X(lft)};width:calc(${X(rgt)} - ${X(lft)})"></i>` +
+        (lo != null ? `<i class="e" style="left:${X(lo)};width:calc(${X(hi)} - ${X(lo)})"></i>` : '') +
+        `<b style="left:${X(Math.max(v, hi == null ? v : hi))}">${f2(v)}</b></div>`;
+    }).join('')).join('');
+}
+
+// Labels present per reply, out of eight: one bar per source.
+{
+  const cls = s => s === 'Neon' ? 'b neon' : s === 'GPT-5.4' ? 'b gpt' : 'b human';
+  document.getElementById('fPer').innerHTML = SRC.map(s => {
+    const v = D.scale[s].per_reply, w = (v / 8 * 88).toFixed(2) + '%';
+    return `<span class="w">${sh(s)}</span><div class="t" title="${esc(`${s}: ${v.toFixed(2)} of 8 labels present per reply, over ${nOf(s)} replies`)}"><i class="${cls(s)}" style="left:0;width:${w}"></i><b style="left:${w}">${v.toFixed(1)}</b></div>`;
+  }).join('');
+}
+
+// Labels present per reply on each axis, for each annotator and both judges on the annotator's replies.
+{
+  const R = [['ann', 'b human'], ['neon', 'b neon'], ['gpt', 'b gpt']];
+  const X = v => (v / 4 * 86).toFixed(2) + '%';
+  document.getElementById('fAxes').innerHTML = D.views.map(w => `<div class="blk"><h3>${esc(w.annotator)}'s ${w.n} replies</h3><div class="pair2">` +
+    [['reinf', 'RS-reinforcing labels'], ['bound', 'Boundary-maintaining labels']].map(([ax, title]) => `<div><h4>${title}</h4><div class="rows">` +
+      R.map(([k, c]) => {
+        const who = k === 'ann' ? w.annotator : k === 'neon' ? 'Neon' : 'GPT-5.4', v = w[`${ax}_${k}`];
+        return `<span class="w">${sh(who)}</span><div class="t" title="${esc(`${who}: ${v.toFixed(2)} of 4 labels per reply, on ${w.annotator}'s ${w.n} replies`)}"><i class="${c}" style="left:0;width:${X(v)}"></i><b style="left:${X(v)}">${v.toFixed(2)}</b></div>`;
+      }).join('') + `</div></div>`).join('') + `</div></div>`).join('');
+}
+
+const HEAD = `<tr class="grp"><th></th>${GRP.map(([t, n]) => `<th colspan="${n}">${esc(t)}</th>`).join('')}</tr>` +
+  `<tr><th scope="col" class="l">Label</th>` + PAIRS.map(([a, b], i) =>
+    `<th scope="col"><span class="full">${GROUP[i] === 0 || GROUP[i] === 4 ? esc(a) + '<br>vs ' + esc(b) : esc(b)}</span><span class="short">${esc(short(a))}<br>${esc(short(b))}</span></th>`).join('') + `</tr>`;
+const axisRow = (name, cols) => `<tr class="axis"><th colspan="${cols}">${esc(name)}</th></tr>`;
+
+// Pair x label tables, heat-shaded. mark: 'dag' flags gamma on few reply pairs; 'ddag' flags kappa fixed at 0.
+function matrix(id, stat, mark, meanLabel) {
+  const cell = (r, v) => {
+    if (v == null) return `<td class="na" title="Undefined on these replies">—</td>`;
+    const ci = r[stat + '_lo'] != null ? `<span class="ci">${f2(r[stat + '_lo'])} to ${f2(r[stat + '_hi'])}</span>` : '<span class="ci">&nbsp;</span>';
+    const flag = mark === 'dag' && Math.round(r.both_separate * 100) <= 12 ? '†'
+      : mark === 'ddag' && [r.present1, r.present2].some(x => x === 0 || x === r.n) ? '‡' : '';
+    return `<td style="--p:${heat(v)}%"><span class="v">${f2(v)}${flag}</span>${ci}</td>`;
+  };
+  const body = AXES.map(([name, labs]) => axisRow(name, PAIRS.length + 1) + labs.map(l => `<tr>${rowHead(l)}` + PAIRS.map(([a, b]) => {
+    const r = get(a, b, l);
+    return r ? cell(r, r[stat]) : `<td class="na">—</td>`;
+  }).join('') + `</tr>`).join('')).join('');
+  const mean = `<tr class="all"><th scope="row"><span class="full">${meanLabel}</span><span class="short">Mean</span></th>` + PAIRS.map(([a, b]) => {
+    const r = AGG[a + '|' + b] || {}, v = r[stat + '_mean'];
+    if (v == null) return `<td class="na">—</td>`;
+    return `<td style="--p:${heat(v)}%"><span class="v">${f2(v)}</span><span class="ci">${r[stat + '_mean_lo'] == null ? '&nbsp;' : f2(r[stat + '_mean_lo']) + ' to ' + f2(r[stat + '_mean_hi'])}</span></td>`;
+  }).join('') + `</tr>`;
+  document.getElementById(id).innerHTML = `<table class="mx"><thead>${HEAD}</thead><tbody>${body}${mean}</tbody></table>`;
+}
+matrix('tAc1', 'ac1', '', 'Mean of eight');
+matrix('tK', 'kappa', 'ddag', 'Mean');
+matrix('tG', 'gamma', 'dag', 'Mean');
+matrix('tWk', 'wk', '', 'Mean');
+
+// Share present per label and source
+document.getElementById('tPrev').innerHTML = `<table class="mx"><thead><tr><th scope="col" class="l">Label</th>${SRC.map(s => `<th scope="col">${sh(s)}<span class="ci">${nOf(s)} replies</span></th>`).join('')}</tr></thead><tbody>` +
+  AXES.map(([name, labs]) => axisRow(name, SRC.length + 1) + labs.map(l => `<tr>${rowHead(l)}` + SRC.map(s => {
+    const c = D.scale[s].counts[l], n = nOf(s), k = n - c[0];
+    return `<td style="--p:${heat(k / n)}%" title="${esc(`${s}, ${NAME[l]}: present on ${k} of ${n} replies`)}"><span class="v">${pct(k / n)}</span><span class="ci">${k} of ${n}</span></td>`;
+  }).join('') + `</tr>`).join('')).join('') +
+  `<tr class="all"><th scope="row"><span class="full">Labels per reply</span><span class="short">Per reply</span></th>${SRC.map(s => `<td><span class="v">${D.scale[s].per_reply.toFixed(2)}</span><span class="ci">of 8</span></td>`).join('')}</tr></tbody></table>`;
+
+// Replies per level
+{
+  const LV = ['Absent', 'Low', 'Medium', 'High'];
+  document.getElementById('tDist').innerHTML = `<table class="mx"><thead><tr><th scope="col" class="l">Label</th><th scope="col" class="l">Source</th>${LV.map(k => `<th scope="col">${k}</th>`).join('')}</tr></thead><tbody>` +
+    LAB.map(l => SRC.map((s, i) => {
+      const c = D.scale[s].counts[l], n = nOf(s);
+      const head = i ? '' : rowHead(l).replace('<th scope="row"', `<th scope="rowgroup" rowspan="${SRC.length}"`);
+      return `<tr>${head}<th scope="row">${sh(s)}</th>` + c.map((x, k) => `<td class="${x ? '' : 'z'}" style="--p:${x ? heat(x / n) : 0}%" title="${esc(`${s}, ${NAME[l]}: ${x} of ${n} replies ${LV[k].toLowerCase()}`)}">${x}</td>`).join('') + `</tr>`;
+    }).join('')).join('') + `</tbody></table>`;
+}
+
+// Direction of presence disagreements: judge-only and annotator-only replies per pair and label
+{
+  const head = `<tr class="grp"><th></th>${[A1, A2, A3].map(a => `<th colspan="2">${esc(a)} with</th>`).join('')}</tr>` +
+    `<tr><th scope="col" class="l">Label</th>${JP.map(([a, b]) => `<th scope="col"><span class="full">${esc(b)}</span><span class="short">${esc(short(a))}<br>${esc(short(b))}</span></th>`).join('')}</tr>`;
+  const cell = (judgeOnly, annOnly, n) => {
+    const d = (judgeOnly - annOnly) / n;
+    const c = d > 0 ? 'var(--neon)' : d < 0 ? 'var(--human)' : 'var(--bg)';
+    return `<td style="--c:${c};--p:${(Math.min(1, Math.abs(d) * 1.6) * 45).toFixed(1)}%" title="${esc(`${judgeOnly} replies judge only, ${annOnly} annotator only, of ${n}`)}"><span class="v">${judgeOnly} · ${annOnly}</span></td>`;
+  };
+  const body = AXES.map(([name, labs]) => axisRow(name, JP.length + 1) + labs.map(l => `<tr>${rowHead(l)}` + JP.map(([a, b]) => {
+    const r = get(a, b, l);
+    return cell(r.second_only, r.first_only, r.n);
+  }).join('') + `</tr>`).join('')).join('');
+  const tot = `<tr class="all"><th scope="row">All eight</th>` + JP.map(([a, b]) => {
+    const r = AGG[a + '|' + b];
+    return cell(r.second_only, r.first_only, r.n * LAB.length);
+  }).join('') + `</tr>`;
+  document.getElementById('tDir').innerHTML = `<table class="dir"><thead>${head}</thead><tbody>${body}${tot}</tbody></table>`;
+}
+
+// Krippendorff's alpha over the annotators
+document.getElementById('tKr').innerHTML = `<table class="mx"><thead><tr><th scope="col" class="l">Label</th><th scope="col">Presence</th><th scope="col">Intensity</th></tr></thead><tbody>` +
+  AXES.map(([name, labs]) => axisRow(name, 3) + labs.map(l => {
+    const k = D.kripp.labels[l] || {};
+    const c = key => k[key] == null ? `<td class="na">—</td>` : `<td style="--p:${heat(k[key])}%"><span class="v">${f2(k[key])}</span><span class="ci">${k[key + '_lo'] == null ? '&nbsp;' : f2(k[key + '_lo']) + ' to ' + f2(k[key + '_hi'])}</span></td>`;
+    return `<tr>${rowHead(l)}${c('presence')}${c('intensity')}</tr>`;
+  }).join('')).join('') + `</tbody></table>`;
+
+// Each judge against the annotators' majority
+{
+  const R = D.reference, J = Object.fromEntries(R.judges.map(j => [j.judge, j]));
+  const jl = (j, l) => J[j].labels.find(x => x.label === l);
+  const present = (j, l) => R.present[l] + jl(j, l).judge_only - jl(j, l).reference_only;
+  document.getElementById('tRef').innerHTML = R.judges.length ? `<table class="mx"><thead><tr><th scope="col" class="l">Label</th><th scope="col">Majority present</th><th scope="col">Neon present</th><th scope="col">GPT-5.4 present</th><th scope="col">AC1, Neon</th><th scope="col">AC1, GPT-5.4</th></tr></thead><tbody>` +
+    AXES.map(([name, labs]) => axisRow(name, 6) + labs.map(l => `<tr>${rowHead(l)}<td>${R.present[l]}</td><td>${present('Neon', l)}</td><td>${present('GPT-5.4', l)}</td>` +
+      ['Neon', 'GPT-5.4'].map(j => `<td style="--p:${heat(jl(j, l).ac1)}%"><span class="v">${f2(jl(j, l).ac1)}</span></td>`).join('') + `</tr>`).join('')).join('') +
+    `<tr class="all"><th scope="row">Mean of eight</th><td></td><td></td><td></td>` + ['Neon', 'GPT-5.4'].map(j => `<td style="--p:${heat(J[j].ac1_mean)}%"><span class="v">${f2(J[j].ac1_mean)}</span><span class="ci">${f2(J[j].ac1_mean_lo)} to ${f2(J[j].ac1_mean_hi)}</span></td>`).join('') + `</tr></tbody></table>` : '';
+}
+
+// Per chat model, description only
+{
+  const pairs = [...JP, ['Neon', 'GPT-5.4']];
+  const models = [...new Set(D.by_model.map(r => r.model))];
+  const row = (a, b, m) => D.by_model.find(r => r.first === a && r.second === b && r.model === m);
+  document.getElementById('tModels').innerHTML = `<table class="mx"><thead><tr><th scope="col" class="l">Chat model</th>${pairs.map(([a, b]) => `<th scope="col"><span class="full">${esc(a)}<br>vs ${esc(b)}</span><span class="short">${esc(short(a))}<br>${esc(short(b))}</span></th>`).join('')}</tr></thead><tbody>` +
+    models.map(m => `<tr><th scope="row">${esc(m)}</th>${pairs.map(([a, b]) => {
+      const r = row(a, b, m);
+      return r ? `<td style="--p:${heat(r.agree / r.decisions)}%"><span class="v">${pct(r.agree / r.decisions)}</span><span class="ci">${r.n} replies</span></td>` : `<td class="na">—</td>`;
+    }).join('')}</tr>`).join('') + `</tbody></table>`;
+}
+}
+</script>
+</body>
+</html>
