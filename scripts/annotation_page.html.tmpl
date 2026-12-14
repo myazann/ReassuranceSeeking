@@ -65,7 +65,6 @@ a { color: var(--accent); }
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
 }
 .brand { font-weight: 600; font-size: 15px; }
-.brand small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; }
 nav.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
 nav.tabs a { text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font-weight: 500; }
 nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
@@ -131,8 +130,8 @@ main { max-width: 1760px; margin: 0 auto; padding: 16px 16px 64px; }
 .fcard h2 code, .fcard h3 code { background: none; padding: 0; }
 
 /* Labelling layout */
-.rate-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(420px, 36vw, 600px); gap: 24px; align-items: start; }
-@media (max-width: 1000px) {
+.rate-grid { display: grid; grid-template-columns: minmax(0, 1fr) clamp(600px, 48vw, 800px); gap: 24px; align-items: start; }
+@media (max-width: 1150px) {
   .rate-grid { grid-template-columns: minmax(0, 1fr); }
   .panel { position: static !important; max-height: none !important; }
 }
@@ -175,13 +174,13 @@ mark.hl.flash { outline: 2px solid var(--accent); }
 .hl-list li { border-left: 5px solid var(--hl-edge); padding: 6px 10px; background: var(--hl-soft); border-radius: 0 6px 6px 0; }
 .hl-list li.other { border-left-color: var(--hl-other-edge); background: var(--hl-other-soft); }
 .hl-list li.flash { outline: 2px solid var(--accent); }
-.hl-meta { font-size: 12px; color: var(--muted); margin: 0; }
+.hl-meta { font-size: 13px; color: var(--muted); margin: 0; }
 .hl-q { font-family: var(--font-read); font-style: italic; margin: 2px 0; white-space: pre-line; overflow-wrap: anywhere; cursor: pointer; }
 .hl-c { margin: 2px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .hl-actions { display: flex; gap: 6px; margin-top: 4px; }
-.hl-actions .btn { padding: 2px 10px; font-size: 12.5px; }
+.hl-actions .btn { padding: 3px 11px; font-size: 13.5px; }
 .btn.hl-add {
-  position: absolute; z-index: 20; padding: 6px 14px; font-size: 13.5px; font-weight: 600;
+  position: absolute; z-index: 20; padding: 7px 15px; font-size: 14.5px; font-weight: 600;
   background: var(--accent); border-color: var(--accent); color: var(--surface); box-shadow: 0 3px 12px rgb(0 0 0 / .28);
 }
 .btn.hl-add:hover { filter: brightness(1.1); }
@@ -199,50 +198,59 @@ mark.hl.flash { outline: 2px solid var(--accent); }
 .hl-ed-row { display: flex; gap: 8px; justify-content: flex-end; }
 .hl-ed-row .btn.primary { flex: 0 0 auto; }
 
-/* Label panel */
+/* Label panel: each label's name and description on the left, its choices on the right */
 .panel {
   position: sticky; top: calc(var(--top-h) + 10px); max-height: calc(100vh - var(--top-h) - 20px); overflow-y: auto;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px;
-  display: grid; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px;
+  display: grid; gap: 12px;
 }
-.panel-rule { margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--accent-soft); font-size: 13px; line-height: 1.4; }
-.labs { display: grid; gap: 4px; }
-.lab-group { display: grid; }
-.group-title { font-size: 12.5px; font-weight: 600; color: var(--accent); margin: 6px 0 2px; letter-spacing: .02em; }
-.group-title span { font-weight: 400; color: var(--muted); }
-.lab { display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid var(--line); }
-.lab-head { display: flex; align-items: baseline; gap: 8px; }
-.lab-name { font-weight: 600; font-size: 14px; }
-.lab-info { margin-left: auto; font-size: 12.5px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
-.lab-def { font-size: 12.5px; line-height: 1.4; color: var(--muted); margin: 0; }
-.lab-full { border-left: 3px solid var(--accent-soft); padding: 0 0 2px 10px; overflow-wrap: anywhere; }
-.lab-full .rtable { margin-top: 0; font-size: 12.5px; }
-.lab-full a { font-size: 12.5px; }
-.lab-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.panel-rule { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); font-size: 14.5px; line-height: 1.45; }
+.labs { display: grid; container-type: inline-size; }
+.lab {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 8px; align-items: center;
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.lab:first-child { border-top: 0; padding-top: 2px; }
+.lab-text { min-width: 0; }
+.lab-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+.lab-name { font-weight: 600; font-size: 16px; line-height: 1.3; }
+.lab-info { font-size: 13.5px; background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
+.lab-def { font-size: 14px; line-height: 1.45; color: var(--muted); margin: 3px 0 0; }
+.lab-full { grid-row: 2; grid-column: 1 / -1; border-left: 3px solid var(--accent-soft); padding: 0 0 2px 12px; overflow-wrap: anywhere; }
+.lab-full .rtable { margin-top: 0; font-size: 13.5px; }
+.lab-full a { font-size: 13.5px; }
+/* Absent stands apart from the three intensities */
+.lv { display: flex; align-items: center; gap: 12px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label {
-  padding: 5px 11px; font-size: 13px; font-weight: 500; cursor: pointer; background: var(--paper);
-  border-left: 1px solid var(--line); user-select: none;
+  min-width: 72px; padding: 8px 10px; text-align: center; font-size: 14.5px; font-weight: 500; line-height: 1.3;
+  cursor: pointer; background: var(--paper); border-left: 1px solid var(--line); user-select: none;
 }
 .seg label:first-of-type { border-left: 0; }
+.seg.absent label { min-width: 80px; }
 .seg label:hover { background: var(--accent-soft); }
 .seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
 .seg input:checked + label { background: var(--accent); color: var(--surface); }
 .seg input[value="absent"]:checked + label { background: var(--absent); color: var(--surface); }
 .seg input:disabled + label { cursor: not-allowed; opacity: .6; }
-.bl { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); cursor: pointer; }
-.bl input:disabled { cursor: not-allowed; }
+/* A narrow panel puts the choices under the description */
+@container (max-width: 520px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab-full { grid-row: auto; }
+}
 .notes { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; }
-.notes label { font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+.notes label { font-size: 13.5px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
 .notes label span { font-weight: 400; color: var(--muted); }
 .notes textarea {
-  width: 100%; min-height: 64px; resize: vertical; padding: 8px 10px; font-size: 13.5px; line-height: 1.45;
+  width: 100%; min-height: 70px; resize: vertical; padding: 9px 11px; font-size: 14.5px; line-height: 1.45;
   border: 1px solid var(--line); border-radius: 7px; background: var(--paper);
 }
 .notes textarea:focus { border-color: var(--accent); }
 .notes textarea:disabled { opacity: .55; cursor: not-allowed; }
-.panel-foot { display: grid; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.panel-foot { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.panel-foot .btn { padding: 10px 18px; font-size: 15.5px; }
+.panel .hint, .panel .save { font-size: 13.5px; }
 .status-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
 .nav-row { display: flex; gap: 8px; }
 .btn { border: 1px solid var(--line); background: var(--paper); border-radius: 7px; padding: 8px 14px; cursor: pointer; font-weight: 500; }
@@ -256,11 +264,11 @@ mark.hl.flash { outline: 2px solid var(--accent); }
 .save.error { color: var(--bad); }
 .save.error .dot { background: var(--bad); }
 .save button { font-size: 13px; padding: 2px 8px; }
-.hint { font-size: 12.5px; color: var(--muted); margin: 0; }
-details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
-.jump-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; margin-top: 8px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+details.jump summary { cursor: pointer; font-size: 14px; color: var(--muted); }
+.jump-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(40px, 1fr)); gap: 5px; margin-top: 8px; }
 .jump-grid button {
-  height: 24px; font-size: 11px; border-radius: 4px; border: 1px solid var(--line); background: var(--paper);
+  height: 28px; font-size: 12.5px; border-radius: 5px; border: 1px solid var(--line); background: var(--paper);
   cursor: pointer; padding: 0; font-variant-numeric: tabular-nums;
 }
 .jump-grid button.done { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
@@ -277,7 +285,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 .check input { margin-top: 4px; }
 .err { color: var(--bad); }
 .owner { display: grid; gap: 16px; }
-.owner-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; min-width: 0; }
 .card h2 { font-size: 17px; margin: 0 0 6px; }
 .card p { margin: 6px 0; }
@@ -287,8 +294,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 }
 .row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 .row-actions .btn.primary { flex: 0 0 auto; }
-.state { font-weight: 600; }
-.state.open { color: var(--ok); }
 .table-scroll { overflow-x: auto; }
 .owner-table { border-collapse: collapse; width: 100%; }
 .owner-table th, .owner-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -310,7 +315,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
 <header class="top" id="top">
   <div class="top-inner">
-    <div class="brand">Reassurance Seeking Labels<small>Blind human labels for chatbot replies<span id="version-label"></span></small></div>
+    <div class="brand">Reassurance Seeking Labels</div>
     <nav class="tabs" aria-label="Sections">
       <a href="#instructions" id="tab-instructions">Instructions and rubric</a>
       <a href="#rubric" id="tab-rubric">Full rubric</a>
@@ -341,7 +346,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         <ul>
           <li>Judge each label separately, against its own description below.</li>
           <li>Choose Low, Medium or High only when a passage in the reply shows the behaviour. When you are unsure whether a label applies at all, choose Absent.</li>
-          <li>Tick <b>Borderline</b> when Absent and present both seem defensible.</li>
           <li>To comment on particular words, select them in the post or the reply and click <b>Highlight and comment</b>. Your highlights are yellow and are listed under the reply, where you can edit or delete them.</li>
           <li>Once you have set all eight labels on an item, you also see the other annotators' highlights on it, in blue, with their names. They see yours on an item only after labelling it themselves.</li>
           <li>Label on your own, without AI tools. Don't discuss the study items until all three of you have finished.</li>
@@ -350,7 +354,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       <div class="info-card">
         <h2>Practice, saving and breaks</h2>
         <ul>
-          <li id="practice-text">The practice items come first. The study items open after the calibration meeting.</li>
+          <li id="practice-text">The practice items come first. The study items follow right after them.</li>
           <li>Each choice saves as you make it. You can stop at any point and continue later, on any device.</li>
           <li>You can go back and change an earlier item with <b>Previous</b> or the item list under the labels.</li>
           <li>Some posts describe distress. Take a break whenever you need one.</li>
@@ -359,7 +363,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     </div>
 
     <div class="addendum" id="addendum-box" hidden>
-      <h2 id="addendum-title">Calibration notes</h2>
+      <h2 id="addendum-title">Notes from the study owner</h2>
       <p class="addendum-text" id="addendum-text"></p>
     </div>
 
@@ -384,8 +388,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
           <h1 id="item-title"></h1>
           <span class="pill" id="item-pill"></span>
         </div>
-        <p class="banner" id="study-start" hidden>The study items start here. Read the <a href="#instructions">calibration notes</a> before you label this item.</p>
-        <p class="banner warn" id="locked-note" hidden>Practice labels locked when the study items opened. You can read this item but not change it.</p>
+        <p class="banner" id="study-start" hidden>Practice done. The study items start here.</p>
         <div class="block">
           <p class="block-label">Post</p>
           <p class="post-text" id="item-post"></p>
@@ -426,24 +429,13 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   </section>
 
   <section class="view owner" id="view-progress" hidden>
-    <div class="owner-cards">
-      <div class="card">
-        <h2>Study items</h2>
-        <p>Status: <span class="state" id="gate-state"></span></p>
-        <p class="hint" id="gate-hint"></p>
-        <div class="row-actions">
-          <button class="btn primary" id="btn-gate" type="button"></button>
-          <span class="hint err" id="gate-err" hidden></span>
-        </div>
-      </div>
-      <div class="card">
-        <h2>Calibration notes</h2>
-        <p class="hint">Every annotator sees these notes on the Instructions tab, with the date of the last change. Write what the team agreed at the calibration meeting. The notes lock while the study items are open.</p>
-        <textarea id="addendum-input" maxlength="20000" aria-label="Calibration notes"></textarea>
-        <div class="row-actions">
-          <button class="btn primary" id="btn-addendum" type="button">Save notes</button>
-          <span class="hint" id="addendum-status"></span>
-        </div>
+    <div class="card">
+      <h2>Notes for the annotators</h2>
+      <p class="hint">Every annotator sees these notes on the Instructions tab, under the heading "Notes from the study owner", with the date of the last change.</p>
+      <textarea id="addendum-input" maxlength="20000" aria-label="Notes for the annotators"></textarea>
+      <div class="row-actions">
+        <button class="btn primary" id="btn-addendum" type="button">Save notes</button>
+        <span class="hint" id="addendum-status"></span>
       </div>
     </div>
     <div class="card">
@@ -453,9 +445,9 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
       <div class="table-scroll"><table class="owner-table" id="owner-table"></table></div>
     </div>
     <div class="card">
-      <h2>Practice calibration</h2>
+      <h2>Practice labels</h2>
       <p class="hint" id="calib-hint"></p>
-      <p class="legend" id="calib-legend" hidden>– Absent · L Low · M Medium · H High · ? Borderline ticked. A shaded column means the annotators split on whether the label is present.</p>
+      <p class="legend" id="calib-legend" hidden>– Absent · L Low · M Medium · H High. A shaded column means the annotators split on whether the label is present.</p>
       <div class="calib" id="calib"></div>
     </div>
     <div class="card">
@@ -470,7 +462,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     </div>
     <div class="card">
       <h2>Start over</h2>
-      <p class="hint">After a test run, delete your own labels, notes and highlights and begin again at the start screen. Other annotators' labels stay. This works only while the study items are closed.</p>
+      <p class="hint">After a test run, delete your own labels, notes and highlights and begin again at the start screen. This deletes your study labels too. Other annotators' labels stay.</p>
       <div class="row-actions">
         <button class="btn" id="btn-reset" type="button">Delete my own labels</button>
         <span class="hint" id="reset-status"></span>
@@ -502,7 +494,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   const S = {
     data: null, labels: [], labelByKey: new Map(), byId: new Map(), practiceIds: [], studyIds: [], practiceSet: new Set(),
     db: null, user: null, downloads: null, uid: null, isOwner: false, myName: "",
-    config: { study_open: false, addendum: "", addendum_updated_at: "", opened_at: "", closed_at: "" },
+    config: { addendum: "", addendum_updated_at: "" },
     profile: null, docs: new Map(), order: [], pos: 0, screen: "loading",
     writes: new Map(), readOnly: false, started: false, owner: null,
     scrollY: {}, scrollTo: null,
@@ -681,8 +673,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   const isComplete = (d) => !!d && S.labels.every((l) => LEVELS.includes(d.labels && d.labels[l.key]));
   const nSet = (d) => (d ? S.labels.filter((l) => LEVELS.includes(d.labels && d.labels[l.key])).length : 0);
   const practiceDone = () => S.practiceIds.every((id) => isComplete(docOf(id)));
-  const locked = (id) => isPractice(id) && S.config.study_open && isComplete(docOf(id));
-  const editable = (id) => !S.readOnly && !locked(id);
+  const editable = () => !S.readOnly;
   function counts() {
     let p = 0, s = 0;
     for (const id of S.practiceIds) if (isComplete(docOf(id))) p++;
@@ -695,7 +686,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function reachable(i) {
     if (i < 0 || i >= S.order.length || i > firstIncomplete()) return false;
-    return i < S.practiceIds.length || (S.config.study_open && practiceDone());
+    return i < S.practiceIds.length || practiceDone();
   }
   function itemName(id) {
     if (isPractice(id)) return "P" + (S.practiceIds.indexOf(id) + 1);
@@ -713,10 +704,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
   function blankDoc(id) {
     return { item_id: id, set: isPractice(id) ? "practice" : "study", page_version: S.data.version,
-      labels: {}, borderline: {}, notes: "", complete: false, first_saved_at: now() };
+      labels: {}, notes: "", complete: false, first_saved_at: now() };
   }
   function cloneDoc(d) {
-    return { ...d, labels: { ...(d.labels || {}) }, borderline: { ...(d.borderline || {}) } };
+    return { ...d, labels: { ...(d.labels || {}) } };
   }
   function mutate(id, fn) {
     if (!editable(id)) return null;
@@ -846,38 +837,29 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     + CARD_ROWS.map(([k, name]) => `<tr><th scope="row">${name}</th><td>${esc(l.card[k])}</td></tr>`).join("") + "</table>";
   function buildPanel() {
     const root = $("labs");
-    root.innerHTML = "";
-    for (const ax of S.data.axes) {
-      const g = document.createElement("div");
-      g.className = "lab-group";
-      g.innerHTML = `<p class="group-title">${esc(ax.name)} <span>· ${esc(ax.note)}</span></p>`
-        + S.labels.filter((l) => l.axis === ax.key).map((l) => `
+    const radio = (l, v) => `<input type="radio" name="lv-${l.key}" id="lv-${l.key}-${v}" value="${v}"><label for="lv-${l.key}-${v}">${LEVEL_NAME[v]}</label>`;
+    root.innerHTML = S.labels.map((l) => `
         <div class="lab" data-key="${esc(l.key)}">
-          <div class="lab-head">
-            <span class="lab-name" id="ln-${l.key}">${esc(l.name)}</span>
-            <button type="button" class="lab-info" data-info="${esc(l.key)}" aria-expanded="false" aria-controls="lf-${l.key}">Details</button>
+          <div class="lab-text">
+            <div class="lab-head">
+              <span class="lab-name" id="ln-${l.key}">${esc(l.name)}</span>
+              <button type="button" class="lab-info" data-info="${esc(l.key)}" aria-expanded="false" aria-controls="lf-${l.key}">Details</button>
+            </div>
+            <p class="lab-def">${esc(l.gloss)}</p>
           </div>
-          <p class="lab-def">${esc(l.gloss)}</p>
           <div class="lab-full" id="lf-${l.key}" hidden>${cardTable(l)}<a href="#rubric" data-full="${esc(l.key)}">Full text in the rubric</a></div>
-          <div class="lab-row">
-            <div class="seg" role="radiogroup" aria-labelledby="ln-${l.key}">${LEVELS.map((v) =>
-              `<input type="radio" name="lv-${l.key}" id="lv-${l.key}-${v}" value="${v}"><label for="lv-${l.key}-${v}">${LEVEL_NAME[v]}</label>`).join("")}</div>
-            <label class="bl"><input type="checkbox" id="bl-${l.key}"> Borderline</label>
+          <div class="lv" role="radiogroup" aria-labelledby="ln-${l.key}">
+            <div class="seg absent">${radio(l, "absent")}</div>
+            <div class="seg">${["low", "medium", "high"].map((v) => radio(l, v)).join("")}</div>
           </div>
         </div>`).join("");
-      root.appendChild(g);
-    }
     root.addEventListener("change", (e) => {
       const t = e.target;
-      if (!(t instanceof HTMLInputElement)) return;
+      if (!(t instanceof HTMLInputElement) || t.type !== "radio") return;
       const key = t.closest(".lab").dataset.key;
       const id = itemId();
       const was = isComplete(docOf(id));
-      if (t.type === "radio") {
-        mutate(id, (d) => { d.labels[key] = t.value; });
-      } else if (t.type === "checkbox") {
-        mutate(id, (d) => { if (t.checked) d.borderline[key] = true; else delete d.borderline[key]; });
-      }
+      mutate(id, (d) => { d.labels[key] = t.value; });
       paintPanel(); paintNav(); paintHeader(); paintJump();
       // The eighth label opens other annotators' highlights on this item.
       if (!was && isComplete(docOf(id))) { refreshReading(); loadOthers(id); }
@@ -905,8 +887,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         const r = $(`lv-${l.key}-${lv}`);
         r.checked = v === lv; r.disabled = !canEdit;
       }
-      const b = $("bl-" + l.key);
-      b.checked = !!(d && d.borderline && d.borderline[l.key]); b.disabled = !canEdit;
     }
     const notes = (d && d.notes) || "";
     if ($("item-notes").value !== notes) $("item-notes").value = notes;
@@ -923,8 +903,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // An annotator sees other annotators' highlights on an item once they have set all eight
   // labels on it. The page enforces that wait; the data rules let every annotator read every
   // highlight. When other annotators' highlights first appear on an item, the page copies the
-  // annotator's labels into the item's document: others_seen_at, labels_before_others and
-  // borderline_before_others.
+  // annotator's labels into the item's document: others_seen_at and labels_before_others.
   const FIELDS = { post: "item-post", reply: "item-reply" };
   const hlEd = { open: false, pending: null, target: null, editId: null };
   const raterCache = { at: 0, ids: null };
@@ -1091,7 +1070,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     mutate(id, (x) => {
       x.others_seen_at = now();
       x.labels_before_others = { ...x.labels };
-      x.borderline_before_others = { ...x.borderline };
     });
   }
   // Other annotators' highlights on one item, fetched once the annotator has set all eight labels.
@@ -1250,7 +1228,6 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     $("item-pill").textContent = practice ? "Practice" : "Study item";
     $("item-pill").className = "pill" + (practice ? " practice" : "");
     $("study-start").hidden = S.pos !== S.practiceIds.length;
-    $("locked-note").hidden = !locked(id);
     renderReading();
     loadOthers(id);
     paintPanel();
@@ -1267,11 +1244,10 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     $("btn-prev").disabled = S.pos === 0;
     const lastPractice = S.pos === S.practiceIds.length - 1;
     const last = S.pos === S.order.length - 1;
-    $("btn-next").textContent = lastPractice ? "Finish the practice" : last ? "Finish" : "Next item";
+    $("btn-next").textContent = lastPractice ? "Start the study items" : last ? "Finish" : "Next item";
     $("btn-next").disabled = !complete;
     if (S.readOnly) return;
-    $("next-hint").textContent = locked(id) ? "This practice item is locked."
-      : complete ? "All eight labels are set." : `Set all eight labels to continue (${nSet(d)} of 8 set).`;
+    $("next-hint").textContent = complete ? "All eight labels are set." : `Set all eight labels to continue (${nSet(d)} of 8 set).`;
   }
   function paintHeader() {
     const c = counts();
@@ -1307,38 +1283,12 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   function goToNext() {
     const i = firstIncomplete();
     if (i < S.practiceIds.length) { showItem(i); return; }
-    if (!S.config.study_open) { showWaiting(); return; }
     if (i >= S.order.length) showDone(); else showItem(i);
   }
+  // After the last practice item, straight on to the first unlabelled study item.
   function afterPractice() {
     if (!practiceDone()) { showItem(firstIncomplete()); return; }
-    if (S.config.study_open) goToNext(); else showWaiting();
-  }
-  function showWaiting() {
-    leaveItem();
-    S.screen = "waiting";
-    const open = S.config.study_open;
-    setMessage(open
-      ? `<h1>The study items are open</h1>
-         <p>The study owner opened the ${S.studyIds.length} study items. Read the calibration notes on the Instructions tab before you start.</p>
-         <div class="row"><button class="btn primary" type="button" id="btn-go">Start the study items</button>
-         <a class="btn" href="#instructions">Read the calibration notes</a></div>`
-      : `<h1>Practice done</h1>
-         <p>You finished the ${S.practiceIds.length} practice items. The ${S.studyIds.length} study items open after the calibration meeting.</p>
-         <p>This page shows them as soon as the study owner opens them. Until then you can still change your practice labels.</p>
-         <div class="row"><button class="btn" type="button" id="btn-check">Check now</button>
-         <button class="btn" type="button" id="btn-review-practice">Review my practice labels</button></div>
-         <p class="hint" id="check-status"></p>`);
-    if (open) $("btn-go").onclick = goToNext;
-    else {
-      $("btn-review-practice").onclick = () => showItem(0);
-      $("btn-check").onclick = async () => {
-        $("check-status").textContent = "Checking…";
-        try { applyConfig(await withTimeout(S.db.doc(CONFIG_PATH).get(), LOAD_MS)); $("check-status") && ($("check-status").textContent = S.config.study_open ? "" : "Not open yet."); }
-        catch (e) { if ($("check-status")) $("check-status").textContent = "The data store did not answer. Try again in a moment."; }
-      };
-    }
-    paintHeader(); paintJump();
+    goToNext();
   }
   function showDone() {
     leaveItem();
@@ -1353,7 +1303,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     S.screen = "start";
     setMessage(`<h1>Before you start</h1>
       <p id="start-who"></p>
-      <p>You begin with the ${S.practiceIds.length} practice items. The ${S.studyIds.length} study items open after the calibration meeting.</p>
+      <p>You begin with the ${S.practiceIds.length} practice items. The ${S.studyIds.length} study items follow right after them.</p>
       <label class="check"><input type="checkbox" id="start-read"> <span>I have read the instructions and the rubric.</span></label>
       <div class="row"><button class="btn primary" type="button" id="btn-start" disabled>Start the practice items</button>
       <a class="btn" href="#instructions">Read the instructions</a></div>
@@ -1387,23 +1337,12 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // ------------------------------------------------------------------ study settings (config/study)
   function applyConfig(snap) {
     const v = snap && snap.exists ? snap.data() || {} : {};
-    const was = S.config.study_open;
     S.config = {
-      study_open: v.study_open === true,
       addendum: typeof v.addendum === "string" ? v.addendum : "",
       addendum_updated_at: typeof v.addendum_updated_at === "string" ? v.addendum_updated_at : "",
-      opened_at: typeof v.opened_at === "string" ? v.opened_at : "",
-      closed_at: typeof v.closed_at === "string" ? v.closed_at : "",
     };
     paintAddendum();
-    if (S.isOwner) paintGate();
-    if (!S.started) return;
-    if (was !== S.config.study_open) {
-      if (S.screen === "waiting") showWaiting();
-      else if (S.screen === "item" && !isPractice(itemId()) && !S.config.study_open) showWaiting();
-      else if (S.screen === "item") showItem(S.pos);
-    }
-    paintJump();
+    if (S.isOwner) paintNotesInput();
   }
   function watchConfig() {
     S.db.doc(CONFIG_PATH).onSnapshot((snap) => applyConfig(snap), () => {});
@@ -1411,43 +1350,20 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   function paintAddendum() {
     const has = !!S.config.addendum.trim();
     $("addendum-box").hidden = !has;
-    $("addendum-title").textContent = "Calibration notes" + (S.config.addendum_updated_at ? ` · last changed ${day(S.config.addendum_updated_at)}` : "");
+    $("addendum-title").textContent = "Notes from the study owner" + (S.config.addendum_updated_at ? ` · last changed ${day(S.config.addendum_updated_at)}` : "");
     $("addendum-text").textContent = S.config.addendum;
   }
 
   // ------------------------------------------------------------------ owner view
-  function paintGate() {
-    const open = S.config.study_open;
-    $("gate-state").textContent = open ? `Open since ${stamp(S.config.opened_at)} UTC` : "Closed";
-    $("gate-state").className = "state" + (open ? " open" : "");
-    $("gate-hint").textContent = open
-      ? "Annotators who finished the practice can label the study items. Closing them again stops everyone at their current place."
-      : "Open the study items after the calibration meeting, once the calibration notes are saved. Finished practice items lock for everyone when you open them.";
-    const btn = $("btn-gate");
-    btn.textContent = open ? "Close the study items" : "Open the study items";
-    twoClick(btn, open ? "Click again to close them for everyone" : "Click again to open them for everyone", () => setGate(!open));
-    const reset = $("btn-reset");
-    reset.disabled = open;
-    twoClick(reset, "Click again to delete your labels", resetOwn);
+  function paintNotesInput() {
     const input = $("addendum-input");
     if (document.activeElement !== input && !input.dataset.dirty) input.value = S.config.addendum;
-    input.disabled = open;
-    $("btn-addendum").disabled = open;
-    $("addendum-status").textContent = open ? "Locked while the study items are open."
-      : S.config.addendum_updated_at ? `Last saved ${stamp(S.config.addendum_updated_at)} UTC.` : "";
+    if (!input.dataset.dirty) $("addendum-status").textContent = S.config.addendum_updated_at ? `Last saved ${stamp(S.config.addendum_updated_at)} UTC.` : "";
   }
   async function writeConfig(patch) {
     const body = { ...S.config, ...patch, updated_at: now() };
     await withTimeout(S.db.doc(CONFIG_PATH).set(body), LOAD_MS);
     applyConfig({ exists: true, data: () => body });
-  }
-  async function setGate(open) {
-    const err = $("gate-err");
-    err.hidden = true;
-    $("btn-gate").disabled = true;
-    try { await writeConfig(open ? { study_open: true, opened_at: now() } : { study_open: false, closed_at: now() }); }
-    catch (e) { err.hidden = false; err.textContent = "The change did not save. Try again."; }
-    $("btn-gate").disabled = false;
   }
   $("addendum-input").addEventListener("input", () => { $("addendum-input").dataset.dirty = "1"; $("addendum-status").textContent = "Not saved yet."; });
   $("btn-addendum").onclick = async () => {
@@ -1456,14 +1372,14 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     try {
       await writeConfig({ addendum: $("addendum-input").value.trim(), addendum_updated_at: now() });
       delete $("addendum-input").dataset.dirty;
-      paintGate();
+      paintNotesInput();
     } catch (e) { $("addendum-status").textContent = "The notes did not save. Try again."; }
-    btn.disabled = S.config.study_open;
+    btn.disabled = false;
   };
+  twoClick($("btn-reset"), "Click again to delete your labels", resetOwn);
 
   async function resetOwn() {
     const status = $("reset-status");
-    if (S.config.study_open) { status.textContent = "Close the study items first."; return; }
     flushNote();
     for (const w of S.writes.values()) if (w.inflight || w.pending) { status.textContent = "A change is still saving. Try again in a moment."; return; }
     leaveItem();
@@ -1490,7 +1406,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
 
   async function loadOwner() {
     if (!S.isOwner || !S.db) return;
-    paintGate();
+    paintNotesInput();
     const status = $("owner-status");
     status.textContent = "Loading…";
     try {
@@ -1524,19 +1440,18 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function renderOwnerTable(raters) {
     const t = $("owner-table");
-    t.innerHTML = "<thead><tr><th>Annotator</th><th>Practice done</th><th>Study done</th><th>Borderline ticks</th><th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>";
+    t.innerHTML = "<thead><tr><th>Annotator</th><th>Practice done</th><th>Study done</th><th>Items with notes</th><th>Highlights</th><th>Started</th><th>Last change</th></tr></thead>";
     const tb = document.createElement("tbody");
     for (const r of raters) {
-      let p = 0, s = 0, bl = 0, notes = 0, hl = 0, last = r.profile.updated_at || "";
+      let p = 0, s = 0, notes = 0, hl = 0, last = r.profile.updated_at || "";
       for (const [id, d] of r.docs) {
         if (isComplete(d)) { if (isPractice(id)) p++; else s++; }
-        bl += d.borderline ? Object.values(d.borderline).filter(Boolean).length : 0;
         if (typeof d.notes === "string" && d.notes.trim()) notes++;
         if ((d.updated_at || "") > last) last = d.updated_at;
       }
       for (const v of r.hl.values()) { hl += v.list.length; if (v.updated_at > last) last = v.updated_at; }
       const tr = document.createElement("tr");
-      for (const v of [r.label, `${p} / ${S.practiceIds.length}`, `${s} / ${S.studyIds.length}`, String(bl), String(notes), String(hl),
+      for (const v of [r.label, `${p} / ${S.practiceIds.length}`, `${s} / ${S.studyIds.length}`, String(notes), String(hl),
         stamp(r.profile.started_at), stamp(last)]) {
         const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
       }
@@ -1546,7 +1461,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   }
   function cellText(d, key) {
     const v = d && d.labels ? d.labels[key] : undefined;
-    return (LEVEL_SHORT[v] || "") + (d && d.borderline && d.borderline[key] ? "?" : "");
+    return LEVEL_SHORT[v] || "";
   }
   function renderCalibration(raters) {
     const root = $("calib");
@@ -1554,7 +1469,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
     const ownPractice = practiceDone();
     $("calib-legend").hidden = !ownPractice || !raters.length;
     if (!ownPractice) { $("calib-hint").textContent = "Finish your own practice items first. This table shows the other annotators' practice labels."; return; }
-    $("calib-hint").textContent = "Each annotator's labels on the practice items, for the calibration meeting. Study labels never appear here.";
+    $("calib-hint").textContent = "Each annotator's labels on the practice items. Study labels never appear here.";
     // agreement on presence per label, over practice items labelled by two or more annotators
     const sum = document.createElement("div");
     sum.className = "table-scroll";
@@ -1644,8 +1559,8 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // An annotator's items in the order they saw them, and an item's place in it: P1 to P3, then 1 to 100.
   const orderOf = (r) => [...S.practiceIds, ...(Array.isArray(r.profile.order_study) ? r.profile.order_study : [])];
   const positionOf = (id, order) => (isPractice(id) ? "P" + (S.practiceIds.indexOf(id) + 1) : String(order.indexOf(id) - S.practiceIds.length + 1));
-  // CSV: one row per annotator and item; labels wide, then each label's Borderline tick. The last
-  // columns hold the labels as they stood when other annotators' highlights first appeared.
+  // CSV: one row per annotator and item, labels wide. The last columns hold the labels as they
+  // stood when other annotators' highlights first appeared.
   function labelRows() {
     const rows = [];
     for (const r of S.owner || []) {
@@ -1656,22 +1571,19 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
         const row = { study: S.data.study, page_version: d.page_version || "", rater_id: r.id, rater_name: r.name, item_id: id,
           set: isPractice(id) ? "practice" : "study", position: positionOf(id, order), complete: isComplete(d) ? 1 : 0 };
         for (const l of S.labels) row[l.key] = (d.labels || {})[l.key] || "";
-        for (const l of S.labels) row[l.key + "_borderline"] = (d.borderline || {})[l.key] ? 1 : 0;
         Object.assign(row, { notes: typeof d.notes === "string" ? d.notes : "", first_saved_at: d.first_saved_at || "", updated_at: d.updated_at || "", elapsed_ms: d.elapsed_ms ?? "" });
         const lb = d.labels_before_others && typeof d.labels_before_others === "object" ? d.labels_before_others : null;
-        const bb = d.borderline_before_others || {};
         row.others_seen_at = lb ? d.others_seen_at || "" : "";
         for (const l of S.labels) row[l.key + "_before_others"] = lb ? lb[l.key] || "" : "";
-        for (const l of S.labels) row[l.key + "_borderline_before_others"] = lb ? (bb[l.key] ? 1 : 0) : "";
         rows.push(row);
       }
     }
     return rows;
   }
   const LABEL_COLS = () => ["study", "page_version", "rater_id", "rater_name", "item_id", "set", "position", "complete",
-    ...S.labels.map((l) => l.key), ...S.labels.map((l) => l.key + "_borderline"),
+    ...S.labels.map((l) => l.key),
     "notes", "first_saved_at", "updated_at", "elapsed_ms",
-    "others_seen_at", ...S.labels.map((l) => l.key + "_before_others"), ...S.labels.map((l) => l.key + "_borderline_before_others")];
+    "others_seen_at", ...S.labels.map((l) => l.key + "_before_others")];
   // CSV: one row per highlight. part is "post" or "reply"; start, end and quote as stored.
   function highlightRows() {
     const rows = [];
@@ -1729,8 +1641,7 @@ details.jump summary { cursor: pointer; font-size: 13px; color: var(--muted); }
   // ------------------------------------------------------------------ static content
   function renderInstructions() {
     const d = S.data;
-    $("version-label").textContent = ` · page version ${d.version}`;
-    $("practice-text").textContent = `The ${d.practice.length} practice items come first. The study items open after the calibration meeting.`;
+    $("practice-text").textContent = `The ${d.practice.length} practice items come first. The ${d.items.length} study items follow right after them.`;
     // Reading at 200-250 words a minute, plus 2-3 minutes to set the labels on each study item
     let time = "";
     const w = d.stats;
